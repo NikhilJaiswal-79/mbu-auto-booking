@@ -27,3 +27,6 @@ package-lock.json
 .sync
 history/*.json
 .vite_cache
+
+# Supabase Edge Functions environment variables
+supabase/functions/.env
