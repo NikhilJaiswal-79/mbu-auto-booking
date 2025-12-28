@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import * as React from 'react';
 import { Send, Phone, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -33,12 +33,12 @@ export default function Chat({
   otherUserPhone,
   onClose,
 }: ChatProps) {
-  const [messages, setMessages] = useState<Message[]>([]);
-  const [newMessage, setNewMessage] = useState('');
-  const [loading, setLoading] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
+  const [messages, setMessages] = React.useState<Message[]>([]);
+  const [newMessage, setNewMessage] = React.useState('');
+  const [loading, setLoading] = React.useState(false);
+  const scrollRef = React.useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  React.useEffect(() => {
     loadMessages();
     const unsubscribe = subscribeToMessages(bookingId, (message) => {
       setMessages((prev) => [...prev, message]);
@@ -49,7 +49,7 @@ export default function Chat({
     };
   }, [bookingId]);
 
-  useEffect(() => {
+  React.useEffect(() => {
     // Scroll to bottom when messages change
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
