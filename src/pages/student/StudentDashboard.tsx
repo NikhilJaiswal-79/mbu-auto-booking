@@ -118,10 +118,16 @@ export default function StudentDashboard() {
             <h1 className="text-3xl font-bold">Welcome, {profile?.full_name}!</h1>
             <p className="text-muted-foreground">Manage your bookings and account</p>
           </div>
-          <Button size="lg" onClick={() => navigate('/student/book')} className="w-full md:w-auto">
-            <MapPin className="mr-2 h-5 w-5" />
-            Book a Ride
-          </Button>
+          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto">
+            <Button size="lg" onClick={() => navigate('/student/book')} className="w-full sm:w-auto">
+              <MapPin className="mr-2 h-5 w-5" />
+              Book a Ride
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => navigate('/student/timetable')} className="w-full sm:w-auto">
+              <Calendar className="mr-2 h-5 w-5" />
+              Timetable
+            </Button>
+          </div>
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">

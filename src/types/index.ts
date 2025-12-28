@@ -69,6 +69,7 @@ export interface Booking {
   scheduled_time: string | null;
   accepted_at: string | null;
   completed_at: string | null;
+  is_auto_generated: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -76,4 +77,46 @@ export interface Booking {
 export interface BookingWithDetails extends Booking {
   student?: Profile;
   driver?: Profile;
+}
+
+// Timetable types
+export interface ClassTiming {
+  day: string; // 'monday', 'tuesday', etc.
+  first_class_time: string; // HH:MM format
+  last_class_time: string; // HH:MM format
+}
+
+export interface Timetable {
+  id: string;
+  student_id: string;
+  timetable_data: ClassTiming[]; // Array of day-wise timings
+  file_url: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface StudentLeave {
+  id: string;
+  student_id: string;
+  leave_date: string; // ISO date string
+  reason: string | null;
+  created_at: string;
+}
+
+export interface Holiday {
+  id: string;
+  holiday_date: string; // ISO date string
+  holiday_name: string | null;
+  created_at: string;
+}
+
+export interface AutoBookingSettings {
+  id: string;
+  student_id: string;
+  morning_offset_minutes: number;
+  evening_offset_minutes: number;
+  default_payment_method: PaymentMode;
+  auto_booking_enabled: boolean;
+  created_at: string;
+  updated_at: string;
 }

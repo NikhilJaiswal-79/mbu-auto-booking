@@ -240,3 +240,121 @@ export const deductCredit = async (userId: string): Promise<void> => {
 
   if (error) throw error;
 };
+
+// Timetable APIs
+export const getTimetable = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('timetables')
+    .select('*')
+    .eq('student_id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const saveTimetable = async (userId: string, timetableData: any, fileUrl?: string) => {
+  const { data, error } = await supabase
+    .from('timetables')
+    .upsert({
+      student_id: userId,
+      timetable_data: timetableData,
+      file_url: fileUrl || null,
+      updated_at: new Date().toISOString(),
+    })
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+// Auto-booking settings APIs
+export const getAutoBookingSettings = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('auto_booking_settings')
+    .select('*')
+    .eq('student_id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const saveAutoBookingSettings = async (userId: string, settings: any) => {
+  const { data, error} = await supabase
+    .from('auto_booking_settings')
+    .upsert({
+      student_id: userId,
+      ...settings,
+      updated_at: new Date().toISOString(),
+    })
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+// Leave management APIs
+export const getStudentLeaves = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('student_leaves')
+    .select('*')
+    .eq('student_id', userId)
+    .order('leave_date', { ascending: true });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const addStudentLeave = async (userId: string, leaveDate: string, reason?: string) => {
+  const { data, error } = await supabase
+    .from('student_leaves')
+    .insert({
+      student_id: userId,
+      leave_date: leaveDate,
+      reason: reason || null,
+    })
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const deleteStudentLeave = async (leaveId: string) => {
+  const { error } = await supabase
+    .from('student_leaves')
+    .delete()
+    .eq('id', leaveId);
+
+  if (error) throw error;
+};
+
+// Holiday APIs
+export const getHolidays = async () => {
+  const { data, error } = await supabase
+    .from('holidays')
+    .select('*')
+    .order('holiday_date', { ascending: true });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const addHolidays = async (holidays: Array<{ date: string; name: string }>) => {
+  const { data, error } = await supabase
+    .from('holidays')
+    .upsert(
+      holidays.map(h => ({
+        holiday_date: h.date,
+        holiday_name: h.name,
+      })),
+      { onConflict: 'holiday_date' }
+    )
+    .select();
+
+  if (error) throw error;
+  return data;
+};

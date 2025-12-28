@@ -110,6 +110,7 @@ export default function BookRidePage() {
         scheduled_time: data.booking_type === 'scheduled' ? data.scheduled_time || null : null,
         estimated_fare: null,
         distance_km: null,
+        is_auto_generated: false,
       });
 
       toast.success('Booking created successfully! Waiting for driver acceptance...');

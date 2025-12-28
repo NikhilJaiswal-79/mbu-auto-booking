@@ -7,6 +7,7 @@ import RideHistoryPage from './pages/student/RideHistoryPage';
 import SubscriptionPage from './pages/student/SubscriptionPage';
 import CreditsPage from './pages/student/CreditsPage';
 import StudentProfilePage from './pages/student/StudentProfilePage';
+import TimetableManagement from './pages/student/TimetableManagement';
 import DriverDashboard from './pages/driver/DriverDashboard';
 import DriverHistoryPage from './pages/driver/DriverHistoryPage';
 import DriverProfilePage from './pages/driver/DriverProfilePage';
@@ -59,6 +60,11 @@ const routes: RouteConfig[] = [
     name: 'Credits',
     path: '/student/credits',
     element: <CreditsPage />,
+  },
+  {
+    name: 'Timetable & Auto-Booking',
+    path: '/student/timetable',
+    element: <TimetableManagement />,
   },
   {
     name: 'Student Profile',
