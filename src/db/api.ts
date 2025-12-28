@@ -771,6 +771,76 @@ export const rejectRideRequest = async (requestId: string) => {
   return true;
 };
 
+// Get all ride requests matching a specific route (for riders to see potential passengers)
+export const getMatchingRideRequests = async (
+  pickupLocation: string,
+  dropLocation: string,
+  hostGender: string
+) => {
+  // Get all pending ride requests
+  const { data: allRequests, error: requestsError } = await supabase
+    .from('ride_requests')
+    .select('*, rides!inner(*)')
+    .eq('status', 'pending')
+    .order('created_at', { ascending: false });
+
+  if (requestsError) {
+    console.error('getMatchingRideRequests error:', requestsError);
+    throw requestsError;
+  }
+
+  if (!allRequests || allRequests.length === 0) {
+    return [];
+  }
+
+  // Filter requests where the ride's route matches the specified route
+  const matchingRequests = allRequests.filter(request => {
+    const ride = request.rides;
+    return ride.pickup_location === pickupLocation && 
+           ride.drop_location === dropLocation;
+  });
+
+  if (matchingRequests.length === 0) {
+    return [];
+  }
+
+  // Get all unique requester IDs
+  const requesterIds = [...new Set(matchingRequests.map(r => r.requester_id))];
+
+  // Fetch all requesters
+  const { data: requesters, error: requestersError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, gender, role, mbu_id')
+    .in('id', requesterIds);
+
+  if (requestersError) {
+    console.error('Error fetching requesters:', requestersError);
+  }
+
+  // Create a map of requester ID to requester data
+  const requesterMap = new Map();
+  if (requesters) {
+    requesters.forEach(requester => requesterMap.set(requester.id, requester));
+  }
+
+  // Combine requests with requester data and filter by gender
+  const requestsWithDetails = matchingRequests.map(request => ({
+    id: request.id,
+    ride_id: request.ride_id,
+    requester_id: request.requester_id,
+    pickup_location: request.pickup_location,
+    status: request.status,
+    created_at: request.created_at,
+    updated_at: request.updated_at,
+    requester: requesterMap.get(request.requester_id) || null
+  })).filter(request => {
+    // Only show requests from same gender
+    return request.requester && request.requester.gender === hostGender;
+  });
+
+  return requestsWithDetails;
+};
+
 // Get my ride requests
 export const getMyRideRequests = async (requesterId: string) => {
   // First, get all requests

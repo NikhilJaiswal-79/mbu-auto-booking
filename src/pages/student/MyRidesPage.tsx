@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getMyHostedRides, getRideRequests, getRideParticipants, acceptRideRequest, rejectRideRequest, completeRide, cancelRide } from '@/db/api';
+import { getMyHostedRides, getRideRequests, getRideParticipants, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
 import type { Ride, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
-import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, User, CheckCircle, XCircle } from 'lucide-react';
+import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -24,6 +24,7 @@ export default function MyRidesPage() {
   const [selectedRide, setSelectedRide] = useState<Ride | null>(null);
   const [requests, setRequests] = useState<RideRequestWithDetails[]>([]);
   const [participants, setParticipants] = useState<RideParticipationWithDetails[]>([]);
+  const [matchingRequests, setMatchingRequests] = useState<RideRequestWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
@@ -57,12 +58,16 @@ export default function MyRidesPage() {
 
     try {
       setSelectedRide(ride);
-      const [requestsData, participantsData] = await Promise.all([
+      const [requestsData, participantsData, matchingRequestsData] = await Promise.all([
         getRideRequests(ride.id, profile.gender),
         getRideParticipants(ride.id),
+        getMatchingRideRequests(ride.pickup_location, ride.drop_location, profile.gender),
       ]);
       setRequests(requestsData);
       setParticipants(participantsData);
+      // Filter out requests that are already for this specific ride
+      const otherMatchingRequests = matchingRequestsData.filter(req => req.ride_id !== ride.id);
+      setMatchingRequests(otherMatchingRequests);
     } catch (error) {
       console.error('Failed to load ride details:', error);
       toast.error('Failed to load ride details');
@@ -302,6 +307,53 @@ export default function MyRidesPage() {
                             </div>
                           )}
 
+                          {/* Matching Ride Requests (Students looking for same route) */}
+                          {matchingRequests.length > 0 && (
+                            <div>
+                              <div className="flex items-center gap-2 mb-3">
+                                <Search className="h-5 w-5 text-blue-500" />
+                                <h3 className="font-semibold">Students Looking for This Route</h3>
+                              </div>
+                              <p className="text-sm text-muted-foreground mb-3">
+                                These students are looking for rides matching your route ({getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)})
+                              </p>
+                              <div className="space-y-3">
+                                {matchingRequests.map((request) => (
+                                  <Card key={request.id} className="border-blue-200 dark:border-blue-800">
+                                    <CardContent className="pt-4">
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                          <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                                            <User className="h-5 w-5 text-white" />
+                                          </div>
+                                          <div>
+                                            <p className="font-semibold">{request.requester?.full_name}</p>
+                                            <p className="text-sm text-muted-foreground">
+                                              <Clock className="inline h-3 w-3 mr-1" />
+                                              Requested {new Date(request.created_at).toLocaleString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                hour: '2-digit',
+                                                minute: '2-digit'
+                                              })}
+                                            </p>
+                                            <p className="text-xs text-muted-foreground mt-1">
+                                              <MapPin className="inline h-3 w-3 mr-1" />
+                                              Pickup: {getLocationDisplay(request.pickup_location)}
+                                            </p>
+                                          </div>
+                                        </div>
+                                        <Badge variant="outline" className="text-blue-600 border-blue-600">
+                                          Potential Passenger
+                                        </Badge>
+                                      </div>
+                                    </CardContent>
+                                  </Card>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
                           {/* Confirmed Passengers */}
                           {participants.length > 0 && (
                             <div>
@@ -328,9 +380,9 @@ export default function MyRidesPage() {
                             </div>
                           )}
 
-                          {requests.length === 0 && participants.filter(p => p.role === 'passenger').length === 0 && (
+                          {requests.length === 0 && participants.filter(p => p.role === 'passenger').length === 0 && matchingRequests.length === 0 && (
                             <div className="text-center py-8 text-muted-foreground">
-                              No acceptances or passengers yet
+                              No acceptances, passengers, or matching requests yet
                             </div>
                           )}
                         </div>

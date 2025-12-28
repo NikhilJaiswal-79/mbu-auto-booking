@@ -180,6 +180,10 @@
 ✅ **Strict matching: start address + end address + gender**
 ✅ **New acceptance flow: requestors accept, riders approve**
 ✅ **Saved addresses integration in ride search**
+✅ **Matching ride requests feature for riders**
+✅ **Riders can see students looking for same route**
+✅ **Display student name and request timestamp**
+✅ **Exact address matching with gender filtering**
 ⏳ **Chat and phone display (deferred for later)**
 ⏳ **Google OAuth optional (requires setup)**
 ⏳ **Gemini API key required for AI extraction (user setup needed)**
