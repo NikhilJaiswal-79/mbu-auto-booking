@@ -89,7 +89,15 @@ export default function TimetableManagement() {
 
         if (error) {
           console.error('Extraction error:', error);
-          toast.error('Failed to extract timetable');
+          const errorMsg = await error?.context?.text?.() || error?.message || 'Failed to extract timetable';
+          console.error('Error details:', errorMsg);
+          toast.error(errorMsg);
+          return;
+        }
+
+        if (data?.error) {
+          console.error('API error:', data.error);
+          toast.error(data.error);
           return;
         }
 
@@ -99,6 +107,7 @@ export default function TimetableManagement() {
           setTimetable({ timetable_data: data.timetable });
           toast.success('Timetable extracted and saved successfully!');
         } else {
+          console.error('Unexpected response:', data);
           toast.error('Could not extract timetable data');
         }
       };
@@ -151,7 +160,15 @@ export default function TimetableManagement() {
 
         if (error) {
           console.error('Extraction error:', error);
-          toast.error('Failed to extract holidays');
+          const errorMsg = await error?.context?.text?.() || error?.message || 'Failed to extract holidays';
+          console.error('Error details:', errorMsg);
+          toast.error(errorMsg);
+          return;
+        }
+
+        if (data?.error) {
+          console.error('API error:', data.error);
+          toast.error(data.error);
           return;
         }
 
@@ -160,6 +177,7 @@ export default function TimetableManagement() {
           await loadData();
           toast.success(`${data.holidays.length} holidays extracted and saved!`);
         } else {
+          console.error('Unexpected response:', data);
           toast.error('Could not extract holiday data');
         }
       };

@@ -24,15 +24,18 @@ Deno.serve(async (req) => {
     // Get Gemini API key from environment
     const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
     if (!GEMINI_API_KEY) {
+      console.error("GEMINI_API_KEY environment variable not found");
       return new Response(
-        JSON.stringify({ error: "Gemini API key not configured. Please add GEMINI_API_KEY to Supabase secrets." }),
+        JSON.stringify({ error: "Gemini API key not configured. Please add GEMINI_API_KEY to environment variables." }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
+    console.log("API key found, calling Gemini API...");
+
     // Call official Gemini API for timetable extraction
     const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: {
