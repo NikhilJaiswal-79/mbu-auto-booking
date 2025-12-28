@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { getPendingBookings, getDriverBookings, acceptBooking } from '@/db/api';
 import type { BookingWithDetails } from '@/types';
 import { toast } from 'sonner';
-import { MapPin, Clock, CreditCard, CheckCircle, XCircle, History } from 'lucide-react';
+import { MapPin, Clock, CreditCard, CheckCircle, XCircle, History, RefreshCw } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 export default function DriverDashboard() {
@@ -16,7 +16,9 @@ export default function DriverDashboard() {
   const [pendingBookings, setPendingBookings] = useState<BookingWithDetails[]>([]);
   const [myBookings, setMyBookings] = useState<BookingWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [accepting, setAccepting] = useState<string | null>(null);
+  const [lastRefresh, setLastRefresh] = useState<Date>(new Date());
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -26,25 +28,44 @@ export default function DriverDashboard() {
     }
 
     loadDashboardData();
-    const interval = setInterval(loadDashboardData, 5000);
+    const interval = setInterval(() => {
+      loadDashboardData(true);
+    }, 5000);
     return () => clearInterval(interval);
   }, [user, profile]);
 
-  const loadDashboardData = async () => {
+  const loadDashboardData = async (isAutoRefresh = false) => {
     if (!user) return;
 
     try {
+      if (isAutoRefresh) {
+        setRefreshing(true);
+      }
+
       const [pending, myRides] = await Promise.all([
         getPendingBookings(),
         getDriverBookings(user.id),
       ]);
 
+      // Check for new bookings
+      if (isAutoRefresh && pending.length > pendingBookings.length) {
+        const newBookingsCount = pending.length - pendingBookings.length;
+        toast.success(`${newBookingsCount} new ride request${newBookingsCount > 1 ? 's' : ''} available!`, {
+          duration: 5000,
+        });
+      }
+
       setPendingBookings(pending);
       setMyBookings(myRides.slice(0, 5));
+      setLastRefresh(new Date());
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
+      if (!isAutoRefresh) {
+        toast.error('Failed to load dashboard data');
+      }
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   };
 
@@ -102,12 +123,29 @@ export default function DriverDashboard() {
             <h1 className="text-3xl font-bold">Driver Dashboard</h1>
             <p className="text-muted-foreground">Welcome, {profile?.full_name}!</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex gap-2 items-center">
+            <Button 
+              variant="ghost" 
+              size="sm"
+              onClick={() => loadDashboardData()}
+              disabled={refreshing}
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${refreshing ? 'animate-spin' : ''}`} />
+              {refreshing ? 'Refreshing...' : 'Refresh'}
+            </Button>
             <Button variant="outline" onClick={() => navigate('/driver/history')}>
               <History className="mr-2 h-4 w-4" />
               Ride History
             </Button>
           </div>
+        </div>
+
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <RefreshCw className={`h-3 w-3 ${refreshing ? 'animate-spin' : ''}`} />
+          <span>
+            {refreshing ? 'Checking for new requests...' : `Last updated: ${lastRefresh.toLocaleTimeString()}`}
+          </span>
+          <Badge variant="outline" className="ml-2">Auto-refresh: 5s</Badge>
         </div>
 
         <div className="grid gap-6 md:grid-cols-3">
