@@ -172,6 +172,9 @@
 ✅ **Student ride-sharing feature implemented (BlaBlaCar-style)**
 ✅ **Gender-based ride matching with strict filtering**
 ✅ **Ride-sharing section visible on student dashboard**
+✅ **Gender asked during student registration (not later)**
+✅ **Home/MBU location options (no free text)**
+✅ **Simplified ride matching with predefined locations**
 ⏳ **Chat and phone display (deferred for later)**
 ⏳ **Google OAuth optional (requires setup)**
 ⏳ **Gemini API key required for AI extraction (user setup needed)**

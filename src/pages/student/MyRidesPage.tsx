@@ -27,6 +27,12 @@ export default function MyRidesPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
+  const getLocationDisplay = (location: string) => {
+    if (location === 'home') return '🏠 Home';
+    if (location === 'mbu') return '🎓 MBU';
+    return location;
+  };
+
   useEffect(() => {
     loadRides();
   }, [user]);
@@ -196,7 +202,7 @@ export default function MyRidesPage() {
                       </div>
                       <div>
                         <CardTitle className="text-xl">
-                          {ride.pickup_location} → {ride.drop_location}
+                          {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
                         </CardTitle>
                         <CardDescription>{ride.vehicle_number}</CardDescription>
                       </div>
@@ -264,7 +270,7 @@ export default function MyRidesPage() {
                                             <p className="font-semibold">{request.requester?.full_name}</p>
                                             <p className="text-sm text-muted-foreground">
                                               <MapPin className="inline h-3 w-3 mr-1" />
-                                              {request.pickup_location}
+                                              {getLocationDisplay(request.pickup_location)}
                                             </p>
                                           </div>
                                         </div>

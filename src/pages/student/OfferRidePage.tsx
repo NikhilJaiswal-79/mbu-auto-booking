@@ -18,8 +18,12 @@ const offerRideSchema = z.object({
     required_error: 'Please select vehicle type',
   }),
   vehicle_number: z.string().min(3, 'Vehicle number is required'),
-  pickup_location: z.string().min(3, 'Pickup location is required'),
-  drop_location: z.string().min(3, 'Drop location is required'),
+  pickup_location: z.enum(['home', 'mbu'], {
+    required_error: 'Please select pickup location',
+  }),
+  drop_location: z.enum(['home', 'mbu'], {
+    required_error: 'Please select drop location',
+  }),
   departure_date: z.string().min(1, 'Departure date is required'),
   departure_time: z.string().min(1, 'Departure time is required'),
   total_seats: z.string().min(1, 'Number of seats is required'),
@@ -35,8 +39,8 @@ export default function OfferRidePage() {
     defaultValues: {
       vehicle_type: undefined,
       vehicle_number: '',
-      pickup_location: '',
-      drop_location: '',
+      pickup_location: undefined,
+      drop_location: undefined,
       departure_date: '',
       departure_time: '',
       total_seats: '',
@@ -146,9 +150,17 @@ export default function OfferRidePage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Pickup Location</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Starting point" {...field} />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select pickup location" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="home">🏠 Home</SelectItem>
+                          <SelectItem value="mbu">🎓 MBU</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -160,9 +172,17 @@ export default function OfferRidePage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Drop Location</FormLabel>
-                      <FormControl>
-                        <Input placeholder="Destination" {...field} />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select drop location" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="home">🏠 Home</SelectItem>
+                          <SelectItem value="mbu">🎓 MBU</SelectItem>
+                        </SelectContent>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

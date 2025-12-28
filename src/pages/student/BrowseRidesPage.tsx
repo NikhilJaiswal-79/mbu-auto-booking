@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { getAvailableRides, createRideRequest } from '@/db/api';
 import type { RideWithHost } from '@/types';
 import { toast } from 'sonner';
@@ -30,6 +31,12 @@ export default function BrowseRidesPage() {
   const [requestLoading, setRequestLoading] = useState(false);
   const [selectedRide, setSelectedRide] = useState<RideWithHost | null>(null);
   const [pickupLocation, setPickupLocation] = useState('');
+
+  const getLocationDisplay = (location: string) => {
+    if (location === 'home') return '🏠 Home';
+    if (location === 'mbu') return '🎓 MBU';
+    return location;
+  };
 
   useEffect(() => {
     loadRides();
@@ -185,7 +192,7 @@ export default function BrowseRidesPage() {
                       </div>
                       <div>
                         <CardTitle className="text-xl">
-                          {ride.pickup_location} → {ride.drop_location}
+                          {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
                         </CardTitle>
                         <CardDescription>
                           Hosted by {ride.host?.full_name || 'Unknown'}
@@ -244,7 +251,7 @@ export default function BrowseRidesPage() {
                           <div className="space-y-2 text-sm">
                             <div className="flex items-center gap-2">
                               <MapPin className="h-4 w-4 text-muted-foreground" />
-                              <span>{selectedRide?.pickup_location} → {selectedRide?.drop_location}</span>
+                              <span>{selectedRide && getLocationDisplay(selectedRide.pickup_location)} → {selectedRide && getLocationDisplay(selectedRide.drop_location)}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <User className="h-4 w-4 text-muted-foreground" />
@@ -263,13 +270,15 @@ export default function BrowseRidesPage() {
 
                         <div>
                           <Label htmlFor="pickup">Your Pickup Location</Label>
-                          <Input
-                            id="pickup"
-                            value={pickupLocation}
-                            onChange={(e) => setPickupLocation(e.target.value)}
-                            placeholder="Where should the host pick you up?"
-                            className="mt-2"
-                          />
+                          <Select value={pickupLocation} onValueChange={setPickupLocation}>
+                            <SelectTrigger className="mt-2">
+                              <SelectValue placeholder="Select your pickup location" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="home">🏠 Home</SelectItem>
+                              <SelectItem value="mbu">🎓 MBU</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                       </div>
 
