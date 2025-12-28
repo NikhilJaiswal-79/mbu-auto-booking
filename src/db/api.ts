@@ -82,61 +82,142 @@ export const createBooking = async (booking: Omit<Booking, 'id' | 'created_at' |
 };
 
 export const getStudentBookings = async (studentId: string): Promise<BookingWithDetails[]> => {
-  const { data, error } = await supabase
+  // First, get all bookings
+  const { data: bookings, error: bookingsError } = await supabase
     .from('bookings')
-    .select(`
-      *,
-      driver:profiles!driver_id(id, full_name, phone, role, vehicle_number)
-    `)
+    .select('*')
     .eq('student_id', studentId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getStudentBookings error:', error);
-    throw error;
+  if (bookingsError) {
+    console.error('getStudentBookings error:', bookingsError);
+    throw bookingsError;
   }
-  
-  console.log('getStudentBookings raw data:', data);
-  return Array.isArray(data) ? data : [];
+
+  if (!bookings || bookings.length === 0) {
+    return [];
+  }
+
+  // Get all unique driver IDs
+  const driverIds = [...new Set(bookings.map(b => b.driver_id).filter(Boolean))];
+
+  // Fetch all drivers at once
+  const { data: drivers, error: driversError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, role, vehicle_number')
+    .in('id', driverIds);
+
+  if (driversError) {
+    console.error('Error fetching drivers:', driversError);
+  }
+
+  // Create a map of driver ID to driver data
+  const driverMap = new Map();
+  if (drivers) {
+    drivers.forEach(driver => driverMap.set(driver.id, driver));
+  }
+
+  // Combine bookings with driver data
+  const bookingsWithDetails = bookings.map(booking => ({
+    ...booking,
+    driver: booking.driver_id ? driverMap.get(booking.driver_id) || null : null
+  }));
+
+  console.log('getStudentBookings result:', bookingsWithDetails);
+  return bookingsWithDetails;
 };
 
 export const getDriverBookings = async (driverId: string): Promise<BookingWithDetails[]> => {
-  const { data, error } = await supabase
+  // First, get all bookings
+  const { data: bookings, error: bookingsError } = await supabase
     .from('bookings')
-    .select(`
-      *,
-      student:profiles!student_id(id, full_name, phone, role, mbu_id)
-    `)
+    .select('*')
     .eq('driver_id', driverId)
     .order('created_at', { ascending: false });
 
-  if (error) {
-    console.error('getDriverBookings error:', error);
-    throw error;
+  if (bookingsError) {
+    console.error('getDriverBookings error:', bookingsError);
+    throw bookingsError;
   }
-  
-  console.log('getDriverBookings raw data:', data);
-  return Array.isArray(data) ? data : [];
+
+  if (!bookings || bookings.length === 0) {
+    return [];
+  }
+
+  // Get all unique student IDs
+  const studentIds = [...new Set(bookings.map(b => b.student_id).filter(Boolean))];
+
+  // Fetch all students at once
+  const { data: students, error: studentsError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, role, mbu_id')
+    .in('id', studentIds);
+
+  if (studentsError) {
+    console.error('Error fetching students:', studentsError);
+  }
+
+  // Create a map of student ID to student data
+  const studentMap = new Map();
+  if (students) {
+    students.forEach(student => studentMap.set(student.id, student));
+  }
+
+  // Combine bookings with student data
+  const bookingsWithDetails = bookings.map(booking => ({
+    ...booking,
+    student: booking.student_id ? studentMap.get(booking.student_id) || null : null
+  }));
+
+  console.log('getDriverBookings result:', bookingsWithDetails);
+  return bookingsWithDetails;
 };
 
 export const getPendingBookings = async (): Promise<BookingWithDetails[]> => {
-  const { data, error } = await supabase
+  // First, get all pending bookings
+  const { data: bookings, error: bookingsError } = await supabase
     .from('bookings')
-    .select(`
-      *,
-      student:profiles!student_id(id, full_name, phone, role, mbu_id)
-    `)
+    .select('*')
     .eq('status', 'pending')
     .is('driver_id', null)
-    .order('created_at', { ascending: false });
+    .order('created_at', { ascending: false});
 
-  if (error) {
-    console.error('getPendingBookings error:', error);
-    throw error;
+  if (bookingsError) {
+    console.error('getPendingBookings error:', bookingsError);
+    throw bookingsError;
   }
-  
-  console.log('getPendingBookings raw data:', data);
-  return Array.isArray(data) ? data : [];
+
+  if (!bookings || bookings.length === 0) {
+    return [];
+  }
+
+  // Get all unique student IDs
+  const studentIds = [...new Set(bookings.map(b => b.student_id).filter(Boolean))];
+
+  // Fetch all students at once
+  const { data: students, error: studentsError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, role, mbu_id')
+    .in('id', studentIds);
+
+  if (studentsError) {
+    console.error('Error fetching students:', studentsError);
+  }
+
+  // Create a map of student ID to student data
+  const studentMap = new Map();
+  if (students) {
+    students.forEach(student => studentMap.set(student.id, student));
+  }
+
+  // Combine bookings with student data
+  const bookingsWithDetails = bookings.map(booking => ({
+    ...booking,
+    student: booking.student_id ? studentMap.get(booking.student_id) || null : null
+  }));
+
+  console.log('getPendingBookings result:', bookingsWithDetails);
+  return bookingsWithDetails;
 };
 
 export const acceptBooking = async (bookingId: string, driverId: string): Promise<Booking | null> => {

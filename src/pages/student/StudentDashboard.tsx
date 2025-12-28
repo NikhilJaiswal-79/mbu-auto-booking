@@ -285,8 +285,8 @@ export default function StudentDashboard() {
                       </Badge>
                     </div>
 
-                    {/* Driver Info & Contact (Only for Confirmed/In Progress) */}
-                    {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress') ? (
+                    {/* Driver Info & Contact (Show from confirmed until completed) */}
+                    {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress' || booking.status === 'completed') ? (
                       <div className="p-4 bg-primary/5 border-t border-b">
                         <div className="flex items-center justify-between">
                           <div className="space-y-2">
