@@ -173,6 +173,23 @@ export const cancelBooking = async (bookingId: string, userId: string): Promise<
   return data;
 };
 
+export const completeBooking = async (bookingId: string, userId: string): Promise<Booking | null> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({ 
+      status: 'completed',
+      completed_at: new Date().toISOString()
+    })
+    .eq('id', bookingId)
+    .eq('student_id', userId)
+    .in('status', ['confirmed', 'in_progress'])
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
 // Subscription APIs
 export const getActiveSubscription = async (userId: string): Promise<Subscription | null> => {
   const { data, error } = await supabase

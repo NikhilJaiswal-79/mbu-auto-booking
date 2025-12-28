@@ -5,8 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle } from 'lucide-react';
-import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBooking } from '@/db/api';
+import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle } from 'lucide-react';
+import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBooking, completeBooking } from '@/db/api';
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
 import {
@@ -29,6 +29,7 @@ export default function StudentDashboard() {
   const [credits, setCredits] = useState(0);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState<string | null>(null);
+  const [completing, setCompleting] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -82,6 +83,27 @@ export default function StudentDashboard() {
       toast.error('Failed to cancel booking');
     } finally {
       setCancelling(null);
+    }
+  };
+
+  const handleCompleteBooking = async (bookingId: string) => {
+    if (!user) return;
+
+    try {
+      setCompleting(bookingId);
+      const result = await completeBooking(bookingId, user.id);
+
+      if (result) {
+        toast.success('Ride completed successfully!');
+        loadDashboardData();
+      } else {
+        toast.error('Cannot complete this booking. Please check the status.');
+      }
+    } catch (error) {
+      console.error('Failed to complete booking:', error);
+      toast.error('Failed to complete booking');
+    } finally {
+      setCompleting(null);
     }
   };
 
@@ -247,6 +269,34 @@ export default function StudentDashboard() {
                       <Badge className={getStatusColor(booking.status)}>
                         {booking.status.replace('_', ' ')}
                       </Badge>
+                      {(booking.status === 'confirmed' || booking.status === 'in_progress') && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="default"
+                              size="sm"
+                              disabled={completing === booking.id}
+                            >
+                              <CheckCircle className="h-4 w-4 mr-1" />
+                              {completing === booking.id ? 'Completing...' : 'Complete Ride'}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Complete Ride?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Have you reached your destination? Click confirm to mark this ride as completed.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Not yet</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleCompleteBooking(booking.id)}>
+                                Yes, complete ride
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
                       {(booking.status === 'pending' || booking.status === 'confirmed') && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>

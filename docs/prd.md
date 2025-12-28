@@ -33,31 +33,32 @@ MBU Auto Booking Platform
 - Instant booking
 - Scheduled booking (pre-book with date and time)
 - Automated timetable-based bookings (background service)
-
-#### 2.4.2 Booking Flow
+\n#### 2.4.2 Booking Flow
 
 - Select pickup and drop location (auto-filled from saved addresses)
-- Choose ride type\n- Select payment mode:
-  - Subscription
-  - Credits
-  - Cash/Online\n- Click 'Book Auto' to notify nearby available drivers
-- Option to cancel booking before driver acceptance\n
+- Choose ride type
+- Select payment mode:
+  - Subscription\n  - Credits
+  - Cash/Online
+- Click 'Book Auto' to notify nearby available drivers
+- Option to cancel booking before driver acceptance
+
 #### 2.4.3 Driver Request Interface
 
 - Display incoming ride requests with:
-  - Pickup location\n  - Drop location
+  - Pickup location
+  - Drop location
   - Distance and estimated fare
-  - Payment mode
-  - Ride time (for advance bookings)
+  - Payment mode\n  - Ride time (for advance bookings)
 - Action buttons: Accept Ride / Reject Ride
 - Real-time validation to prevent multiple drivers from accepting the same booking
 
-#### 2.4.4 Acceptance Logic\n
+#### 2.4.4 Acceptance Logic
+
 - System performs atomic check-and-lock operation on booking status
-- Verify booking status is PENDING and not already assigned
-- If booking is available:
-  - Immediately lock the booking
-  - Assign driver to booking\n  - Update booking status to CONFIRMED
+- Verify booking status is PENDING and not already assigned\n- If booking is available:
+  - Immediately lock the booking\n  - Assign driver to booking
+  - Update booking status to CONFIRMED
   - Make booking unavailable to other drivers
   - Notify student with:
     - Driver name
@@ -65,14 +66,16 @@ MBU Auto Booking Platform
     - Estimated arrival time (30 seconds for instant bookings)
 - If booking is already accepted:
   - Display message: 'This booking has already been accepted by another driver'
-  - Remove booking from driver's available requests list
+  - Remove booking from driver's available requests list\n
+#### 2.4.5 Ride Management
 
-#### 2.4.5 Ride Management\n
 - Driver must arrive within 30 seconds after accepting (for instant bookings)
 - Student can cancel booking before driver acceptance
-- Student can end the ride upon reaching destination
+- Once driver arrives and ride is in progress, student sees 'Complete Ride' button
+- Student clicks 'Complete Ride' upon reaching destination to end the ride
+- System updates ride status to COMPLETED
+- Ride details automatically added to ride history for both student and driver
 - Real-time sync between student and driver interfaces
-- Update ride history for both student and driver
 
 ### 2.5 Automated Timetable-Based Booking
 
@@ -80,10 +83,10 @@ MBU Auto Booking Platform
 
 - Once student completes initial setup (login, save address, upload timetable, configure settings), auto booking happens automatically every day
 - No daily confirmation required from student
-- No repeated actions needed\n- System operates as a background service
+- No repeated actions needed
+- System operates as a background service
 
-#### 2.5.2 Timetable Upload and Extraction
-
+#### 2.5.2 Timetable Upload and Extraction\n
 - Students can upload college timetable (PDF or image format)
 - Alternatively, students can manually enter weekly schedule
 - System uses Gemini AI to extract:\n  - First class start time for each day
@@ -95,14 +98,18 @@ MBU Auto Booking Platform
 
 #### 2.5.3 Ride Timing Configuration
 
-- Students define timing offsets in settings menu:\n  - Morning Ride Offset: How many minutes before first class should auto arrive at home
+- Students define timing offsets in settings menu:
+  - Morning Ride Offset: How many minutes before first class should auto arrive at home
   - Evening Ride Offset: How many minutes after last class should auto arrive at college
 - Ride timing calculation:\n  - Morning Ride Time = First Class Start Time − Morning Ride Offset
   - Evening Ride Time = Last Class End Time + Evening Ride Offset
-\n#### 2.5.4 Automatic Daily Booking Logic
-
-- Nightly scheduled job runs every day at 8:00 PM\n- For each eligible student, system:\n  1. Checks timetable for next day
-  2. Verifies next day is not:\n     - A leave day (student-added leave)\n     - An official holiday (from academic calendar)
+\n#### 2.5.4 Automatic Daily Booking Logic\n
+- Nightly scheduled job runs every day at 8:00 PM
+- For each eligible student, system:
+  1. Checks timetable for next day
+  2. Verifies next day is not:
+     - A leave day (student-added leave)
+     - An official holiday (from academic calendar)
      - Saturday or Sunday (default holidays)
   3. Automatically creates advance bookings for:
      - Morning ride (Home → MBU)
@@ -112,51 +119,58 @@ MBU Auto Booking Platform
 
 #### 2.5.5 Payment Method Selection for Auto Bookings
 
-- Students set default payment method in settings:\n  - Subscription (if active)
-  - Credits\n  - Cash/Online
+- Students set default payment method in settings:
+  - Subscription (if active)
+  - Credits
+  - Cash/Online
 - Payment selection logic:
-  - If Subscription is active → use subscription
-  - Else if Credits are available → use credits
+  - If Subscription is active → use subscription\n  - Else if Credits are available → use credits
   - Else → fallback to cash/online
 
-### 2.6 Leave and Holiday Management
-
+### 2.6 Leave and Holiday Management\n
 #### 2.6.1 Student Leave Feature
 
-- Students can add leave dates through the app
-- Leave options:
-  - Single day leave
-  - Date range leave
+- Students access 'Manage Leaves' option in settings menu or main navigation
+- Leave management interface displays:
+  - Calendar view showing current month
+  - List of previously added leave dates
+  - 'Add Leave' button\n- Leave options:
+  - Single day leave: Select date from calendar
+  - Date range leave: Select start date and end date
+- Students can view, edit, or delete existing leave entries
 - On leave days:
   - No auto bookings generated
   - No driver requests sent
-\n#### 2.6.2 AI-Based Holiday Detection
 
-- Students upload academic calendar PDF from college
+#### 2.6.2 AI-Based Holiday Detection
+
+- Students access 'Upload Academic Calendar' option in settings menu\n- Upload interface allows PDF file selection
 - PDF contains monthly calendars in tabular format with dates in rows
-- Gemini AI scans the calendar PDF and automatically:\n  - Identifies dates marked as holidays
+- After upload, system displays 'Extract Holidays' button
+- Gemini AI scans the calendar PDF and automatically:
+  - Identifies dates marked as holidays
   - Marks those dates as official holidays in the system
-- On official holidays:\n  - No auto bookings generated
+  - Displays extracted holiday list for student review
+- Students can view extracted holidays in 'Holidays' section under settings
+- On official holidays:
+  - No auto bookings generated
   - Saturday and Sunday are default holidays
-
-### 2.7 Driver Side – Night Advance Requests
-
-#### 2.7.1 Driver Notification Flow
-
+\n### 2.7 Driver Side – Night Advance Requests\n
+#### 2.7.1 Driver Notification Flow\n
 - At 8:00 PM, drivers receive list of next-day ride requests
 - Each request displays:
-  - Pickup location\n  - Drop location
-  - Ride time
-  - Distance and estimated fare
-  - Payment mode
+  - Pickup location
+  - Drop location
+  - Ride time\n  - Distance and estimated fare\n  - Payment mode
 \n#### 2.7.2 Driver Acceptance Rules
 \n- Drivers can:
   - Accept request
-  - Ignore request\n  - Reject request
-- Once driver accepts:
-  - Booking assigned to that driver
+  - Ignore request
+  - Reject request
+- Once driver accepts:\n  - Booking assigned to that driver
   - Status updated to CONFIRMED
-  - Booking removed from other drivers' lists\n  - Student receives confirmation notification
+  - Booking removed from other drivers' lists
+  - Student receives confirmation notification
 
 ### 2.8 Payment Modes
 
@@ -166,8 +180,8 @@ MBU Auto Booking Platform
 - Pricing based on distance between home and MBU
 - Example plans:
   - ₹999 for 1 month
-  - ₹2499 for 3 months\n- Applicable only for home-to-MBU and MBU-to-home routes
-- Online payment only (dummy payment page)
+  - ₹2499 for 3 months
+- Applicable only for home-to-MBU and MBU-to-home routes\n- Online payment only (dummy payment page)
 
 #### 2.8.2 Credits-Based System
 
@@ -179,19 +193,24 @@ MBU Auto Booking Platform
 - Low-balance alerts in UI
 - Credits never expire
 - Applicable only for home-to-MBU and MBU-to-home routes
-- Online payment only (dummy payment page)\n
-#### 2.8.3 Cash Payment
+- Online payment only (dummy payment page)
+\n#### 2.8.3 Cash Payment
 
 - Available for on-the-spot rides or advance bookings
 - Applicable for all routes
-\n### 2.9 Address Management
+
+### 2.9 Address Management
 
 - Students can enter and save home address
 - Quick selection of saved addresses during booking
-- Support for multiple saved addresses (Home, Hostel, Relative)
-\n### 2.10 Ride History\n
-- Maintain complete ride history for students\n- Maintain complete ride history for drivers
+- Support for multiple saved addresses (Home, Hostel, Relative)\n
+### 2.10 Ride History
+
+- Maintain complete ride history for students
+- Maintain complete ride history for drivers
 - Display past bookings with details
+- Ride history automatically updated when student clicks 'Complete Ride'
+- History shows ride status: Completed, Cancelled, or In Progress
 
 ### 2.11 Theme Settings
 
@@ -205,38 +224,48 @@ MBU Auto Booking Platform
 ### 3.1 Development Standards
 
 - Use official SDK or REST API (no platform-specific abstractions)
-- Expose all backend and frontend code as editable source files
-- Store all keys and secrets in environment variables (.env) only
+- Expose all backend and frontend code as editable source files\n- Store all keys and secrets in environment variables (.env) only
 - Keep secret-dependent logic in the backend
-\n### 3.2 Local Development
 
-- Project must run locally in VS Code
+### 3.2 Local Development
+\n- Project must run locally in VS Code
 - Standard commands: npm install, npm run dev
 - Integration must remain functional when cloned and run outside the platform
 
-### 3.3 Real-time Synchronization
+### 3.3 Gemini API Integration Setup
+
+- Obtain Gemini API key from Google AI Studio (https://makersuite.google.com/app/apikey)
+- Create .env file in project root directory\n- Add the following line to .env file:
+  - GEMINI_API_KEY=your_api_key_here\n- Replace 'your_api_key_here' with actual API key
+- Ensure .env file is added to .gitignore to prevent key exposure
+- Backend code should read API key from environment variable using process.env.GEMINI_API_KEY
+- Never hardcode API key in source files
+
+### 3.4 Real-time Synchronization
 
 - Changes made on student side must reflect on driver side in real-time
-- Changes made on driver side must reflect on student side in real-time
-- Maintain consistent booking status across both interfaces
+- Changes made on driver side must reflect on student side in real-time\n- Maintain consistent booking status across both interfaces
 - Implement atomic operations to prevent race conditions during booking acceptance
 
-### 3.4 Scheduled Background Jobs
+### 3.5 Scheduled Background Jobs
 
 - Implement nightly scheduled job at 8:00 PM for automatic booking generation
 - Job must check timetables, leaves, and holidays for all eligible students
-- Generate advance bookings and notify drivers\n\n### 3.5 AI Integration
+- Generate advance bookings and notify drivers
 
-- Integrate Gemini AI for:\n  - Timetable extraction from PDF/image uploads
+### 3.6 AI Integration
+
+- Integrate Gemini AI for:
+  - Timetable extraction from PDF/image uploads
   - Academic calendar parsing for holiday detection
 - Ensure accurate extraction of class timings and holiday dates
 
 ## 4. Business Rules
 
 ### 4.1 Verification Requirements
+\n- All rides must have MBU as either pickup or drop location\n
+### 4.2 Booking Cancellation
 
-- All rides must have MBU as either pickup or drop location
-\n### 4.2 Booking Cancellation\n
 - Students can cancel bookings only before driver acceptance
 - Once driver accepts, cancellation is not allowed
 - Cancelled bookings are removed from driver request lists immediately
@@ -245,19 +274,22 @@ MBU Auto Booking Platform
 
 - Notify nearby available drivers for instant bookings
 - Auto-assign driver before ride time for scheduled bookings
-- Send reminder notifications to assigned drivers
-- Prevent multiple drivers from accepting the same booking through atomic locking mechanism
+- Send reminder notifications to assigned drivers\n- Prevent multiple drivers from accepting the same booking through atomic locking mechanism
 
-### 4.4 Automated Booking Rules
-
+### 4.4 Automated Booking Rules\n
 - Auto bookings generated only for weekdays (Monday to Friday)
 - Saturday and Sunday are default holidays
-- No bookings generated on student leave days or official holidays
-- Students must complete initial setup (address, timetable, settings) for auto booking to activate
+- No bookings generated on student leave days or official holidays\n- Students must complete initial setup (address, timetable, settings) for auto booking to activate
+\n### 4.5 Ride Completion Rules
+
+- 'Complete Ride' button appears only after ride status changes to IN_PROGRESS
+- Only student can mark ride as completed
+- Once completed, ride cannot be reopened or modified
+- Completed rides automatically appear in ride history with timestamp
 
 ## 5. Design Style
 
 - Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents
-- Layout: Card-based design with clear separation between booking options, ride details, and payment methods; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, and payment preferences
+- Layout: Card-based design with clear separation between booking options, ride details, and payment methods; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, and payment preferences
 - Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, and clear iconography for ride status indicators
-- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress), animated transitions for booking confirmations, prominent call-to-action buttons with hover effects, theme toggle switch in settings menu, and calendar interface for leave and holiday management
+- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, and 'Extract Holidays' action button after academic calendar upload

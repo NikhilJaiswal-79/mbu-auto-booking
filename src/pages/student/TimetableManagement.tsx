@@ -6,9 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Upload, Calendar, Settings, Clock, FileText } from 'lucide-react';
+import { Upload, Calendar, Settings, Clock, FileText, Trash2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { getTimetable, saveTimetable, getAutoBookingSettings, saveAutoBookingSettings } from '@/db/api';
+import { getTimetable, saveTimetable, getAutoBookingSettings, saveAutoBookingSettings, getStudentLeaves, addStudentLeave, deleteStudentLeave, getHolidays, addHolidays } from '@/db/api';
 import { supabase } from '@/db/supabase';
 
 export default function TimetableManagement() {
@@ -22,6 +22,10 @@ export default function TimetableManagement() {
     default_payment_method: 'cash',
     auto_booking_enabled: false,
   });
+  const [leaves, setLeaves] = useState<any[]>([]);
+  const [holidays, setHolidays] = useState<any[]>([]);
+  const [newLeaveDate, setNewLeaveDate] = useState('');
+  const [newLeaveReason, setNewLeaveReason] = useState('');
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -37,9 +41,11 @@ export default function TimetableManagement() {
     if (!user) return;
 
     try {
-      const [timetableData, settingsData] = await Promise.all([
+      const [timetableData, settingsData, leavesData, holidaysData] = await Promise.all([
         getTimetable(user.id),
         getAutoBookingSettings(user.id),
+        getStudentLeaves(user.id),
+        getHolidays(),
       ]);
 
       if (timetableData) {
@@ -49,6 +55,9 @@ export default function TimetableManagement() {
       if (settingsData) {
         setSettings(settingsData);
       }
+
+      setLeaves(leavesData);
+      setHolidays(holidaysData);
     } catch (error) {
       console.error('Failed to load data:', error);
     }
@@ -118,6 +127,87 @@ export default function TimetableManagement() {
     }
   };
 
+  const handleHolidayUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setLoading(true);
+
+      const reader = new FileReader();
+      reader.onloadend = async () => {
+        const base64Data = reader.result?.toString().split(',')[1];
+        if (!base64Data) {
+          toast.error('Failed to read file');
+          return;
+        }
+
+        const { data, error } = await supabase.functions.invoke('extract-holidays', {
+          body: {
+            imageData: base64Data,
+            mimeType: file.type,
+          },
+        });
+
+        if (error) {
+          console.error('Extraction error:', error);
+          toast.error('Failed to extract holidays');
+          return;
+        }
+
+        if (data?.success && data?.holidays) {
+          await addHolidays(data.holidays);
+          await loadData();
+          toast.success(`${data.holidays.length} holidays extracted and saved!`);
+        } else {
+          toast.error('Could not extract holiday data');
+        }
+      };
+
+      reader.readAsDataURL(file);
+    } catch (error) {
+      console.error('Upload error:', error);
+      toast.error('Failed to upload calendar');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAddLeave = async () => {
+    if (!user || !newLeaveDate) {
+      toast.error('Please select a date');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await addStudentLeave(user.id, newLeaveDate, newLeaveReason);
+      setNewLeaveDate('');
+      setNewLeaveReason('');
+      await loadData();
+      toast.success('Leave added successfully!');
+    } catch (error) {
+      console.error('Add leave error:', error);
+      toast.error('Failed to add leave');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDeleteLeave = async (leaveId: string) => {
+    try {
+      setLoading(true);
+      await deleteStudentLeave(leaveId);
+      await loadData();
+      toast.success('Leave deleted successfully!');
+    } catch (error) {
+      console.error('Delete leave error:', error);
+      toast.error('Failed to delete leave');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getDayName = (day: string) => {
     return day.charAt(0).toUpperCase() + day.slice(1);
   };
@@ -133,10 +223,18 @@ export default function TimetableManagement() {
         </div>
 
         <Tabs defaultValue="timetable" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="timetable">
               <Calendar className="h-4 w-4 mr-2" />
               Timetable
+            </TabsTrigger>
+            <TabsTrigger value="holidays">
+              <FileText className="h-4 w-4 mr-2" />
+              Holidays
+            </TabsTrigger>
+            <TabsTrigger value="leaves">
+              <Clock className="h-4 w-4 mr-2" />
+              Leaves
             </TabsTrigger>
             <TabsTrigger value="settings">
               <Settings className="h-4 w-4 mr-2" />
@@ -298,6 +396,157 @@ export default function TimetableManagement() {
                     <p className="text-xs text-muted-foreground">
                       Rides will be automatically booked every day at 8:00 PM for the next day based on your timetable.
                     </p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="holidays">
+            <Card>
+              <CardHeader>
+                <CardTitle>Academic Calendar</CardTitle>
+                <CardDescription>
+                  Upload your academic calendar to automatically extract holidays
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="border-2 border-dashed rounded-lg p-8 text-center">
+                  <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+                  <Label htmlFor="calendar-upload" className="cursor-pointer">
+                    <div className="text-sm font-medium mb-2">
+                      Upload Academic Calendar
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      PNG, JPG or PDF (MAX. 10MB)
+                    </div>
+                  </Label>
+                  <Input
+                    id="calendar-upload"
+                    type="file"
+                    accept="image/*,.pdf"
+                    className="hidden"
+                    onChange={handleHolidayUpload}
+                    disabled={loading}
+                  />
+                </div>
+
+                {loading && (
+                  <div className="text-center py-4">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+                    <p className="text-sm text-muted-foreground mt-2">Extracting holidays...</p>
+                  </div>
+                )}
+
+                {holidays.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="font-semibold">Holidays ({holidays.length})</h3>
+                    <div className="grid gap-2 max-h-96 overflow-y-auto">
+                      {holidays.map((holiday: any) => (
+                        <div key={holiday.id} className="flex items-center justify-between p-3 border rounded-lg">
+                          <div>
+                            <div className="font-medium">
+                              {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                              })}
+                            </div>
+                            {holiday.holiday_name && (
+                              <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-4 bg-muted rounded-lg">
+                  <p className="text-sm font-medium mb-2">ℹ️ Note</p>
+                  <p className="text-xs text-muted-foreground">
+                    Saturdays and Sundays are automatically considered holidays. No auto-bookings will be created for weekends.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="leaves">
+            <Card>
+              <CardHeader>
+                <CardTitle>Manage Leaves</CardTitle>
+                <CardDescription>
+                  Add your leave dates to prevent automatic bookings
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-4">
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div>
+                      <Label htmlFor="leave-date">Leave Date</Label>
+                      <Input
+                        id="leave-date"
+                        type="date"
+                        value={newLeaveDate}
+                        onChange={(e) => setNewLeaveDate(e.target.value)}
+                        min={new Date().toISOString().split('T')[0]}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="leave-reason">Reason (Optional)</Label>
+                      <Input
+                        id="leave-reason"
+                        type="text"
+                        placeholder="e.g., Sick leave, Personal"
+                        value={newLeaveReason}
+                        onChange={(e) => setNewLeaveReason(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button onClick={handleAddLeave} disabled={loading || !newLeaveDate} className="w-full">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Leave
+                  </Button>
+                </div>
+
+                {leaves.length > 0 && (
+                  <div className="space-y-4">
+                    <h3 className="font-semibold">Your Leaves ({leaves.length})</h3>
+                    <div className="grid gap-2 max-h-96 overflow-y-auto">
+                      {leaves.map((leave: any) => (
+                        <div key={leave.id} className="flex items-center justify-between p-3 border rounded-lg">
+                          <div>
+                            <div className="font-medium">
+                              {new Date(leave.leave_date).toLocaleDateString('en-US', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                              })}
+                            </div>
+                            {leave.reason && (
+                              <div className="text-sm text-muted-foreground">{leave.reason}</div>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteLeave(leave.id)}
+                            disabled={loading}
+                          >
+                            <Trash2 className="h-4 w-4 text-destructive" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {leaves.length === 0 && (
+                  <div className="text-center py-8 text-muted-foreground">
+                    <p>No leaves added yet</p>
                   </div>
                 )}
               </CardContent>
