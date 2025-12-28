@@ -7,6 +7,7 @@ import { AuthProvider, useAuth } from '@/contexts/AuthContext';
 import { RouteGuard } from '@/components/common/RouteGuard';
 import { Toaster } from '@/components/ui/toaster';
 import { Toaster as Sonner } from '@/components/ui/sonner';
+import { ThemeProvider } from '@/components/theme-provider';
 
 function RootRedirect() {
   const { user, profile, loading } = useAuth();
@@ -39,31 +40,33 @@ function RootRedirect() {
 
 const App: React.FC = () => {
   return (
-    <Router>
-      <AuthProvider>
-        <RouteGuard>
-          <IntersectObserver />
-          <div className="flex flex-col min-h-screen">
-            <Header />
-            <main className="flex-grow">
-              <Routes>
-                <Route path="/" element={<RootRedirect />} />
-                {routes.map((route, index) => (
-                  <Route
-                    key={index}
-                    path={route.path}
-                    element={route.element}
-                  />
-                ))}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </main>
-          </div>
-          <Toaster />
-          <Sonner />
-        </RouteGuard>
-      </AuthProvider>
-    </Router>
+    <ThemeProvider defaultTheme="system" storageKey="mbu-auto-theme">
+      <Router>
+        <AuthProvider>
+          <RouteGuard>
+            <IntersectObserver />
+            <div className="flex flex-col min-h-screen">
+              <Header />
+              <main className="flex-grow">
+                <Routes>
+                  <Route path="/" element={<RootRedirect />} />
+                  {routes.map((route, index) => (
+                    <Route
+                      key={index}
+                      path={route.path}
+                      element={route.element}
+                    />
+                  ))}
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Routes>
+              </main>
+            </div>
+            <Toaster />
+            <Sonner />
+          </RouteGuard>
+        </AuthProvider>
+      </Router>
+    </ThemeProvider>
   );
 };
 

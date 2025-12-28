@@ -80,11 +80,17 @@ export default function DriverDashboard() {
         toast.success('Booking accepted! Please arrive within 30 seconds.');
         loadDashboardData();
       } else {
-        toast.error('Booking already accepted by another driver');
+        toast.error('This booking was just accepted by another driver. Refreshing...', {
+          description: 'The booking is no longer available. Please check for new requests.',
+        });
+        // Refresh immediately to remove the accepted booking
+        setTimeout(() => loadDashboardData(), 1000);
       }
     } catch (error) {
       console.error('Failed to accept booking:', error);
-      toast.error('Failed to accept booking');
+      toast.error('Failed to accept booking', {
+        description: 'Please try again or refresh the page.',
+      });
     } finally {
       setAccepting(null);
     }

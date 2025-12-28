@@ -56,6 +56,18 @@
   - [x] Enhance driver dashboard with refresh indicators
   - [x] Add toast notifications for new bookings
   - [x] Test cross-device synchronization
+- [x] Step 14: Improve booking acceptance and add cancel feature
+  - [x] Improve error handling for booking already accepted
+  - [x] Add auto-refresh after failed acceptance
+  - [x] Implement cancel booking API function
+  - [x] Add cancel button to student dashboard
+  - [x] Add confirmation dialog for cancellation
+- [x] Step 15: Implement dark mode
+  - [x] Create theme provider with context
+  - [x] Create theme toggle component
+  - [x] Add theme toggle to header
+  - [x] Support light, dark, and system themes
+  - [x] Persist theme preference in localStorage
 
 ## Notes
 - No external APIs available for this project
@@ -73,6 +85,9 @@
 - Email/Password authentication works immediately for testing
 - **Booking Sync Fixed:** Drivers can now see pending bookings from students on different devices
 - **RLS Policies Updated:** Separate policies for students and drivers to view bookings
+- **Cancel Booking:** Students can cancel pending/confirmed bookings with confirmation dialog
+- **Dark Mode:** Full dark mode support with light/dark/system theme options
+- **Improved Error Handling:** Better messages for booking conflicts with auto-refresh
 
 ## Documentation Created
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
@@ -85,10 +100,14 @@
 - `GOOGLE_SIGNIN_FIXED.md` - Summary of Google Sign-In fix
 - `README_AUTHENTICATION.md` - Comprehensive authentication guide
 - `BOOKING_SYNC_FIXED.md` - Detailed explanation of booking synchronization fix
+- `LATEST_UPDATES.md` - Complete guide for all latest features and fixes
 
 ## Current Status
 ✅ **Application is fully functional**
 ✅ **Can test immediately with Email/Password**
 ✅ **Booking synchronization working across devices**
 ✅ **Real-time updates with visual feedback**
+✅ **Cancel booking feature for students**
+✅ **Dark mode with light mode toggle**
+✅ **Improved error handling for drivers**
 ⏳ **Google OAuth optional (requires setup)**

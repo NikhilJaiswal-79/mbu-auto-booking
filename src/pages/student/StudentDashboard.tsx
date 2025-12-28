@@ -5,10 +5,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, CreditCard, MapPin, History, User, Home } from 'lucide-react';
-import { getStudentBookings, getActiveSubscription, getUserCredits } from '@/db/api';
+import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle } from 'lucide-react';
+import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBooking } from '@/db/api';
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 export default function StudentDashboard() {
   const { user, profile } = useAuth();
@@ -17,6 +28,7 @@ export default function StudentDashboard() {
   const [subscription, setSubscription] = useState<Subscription | null>(null);
   const [credits, setCredits] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [cancelling, setCancelling] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -26,13 +38,15 @@ export default function StudentDashboard() {
     }
 
     loadDashboardData();
+    const interval = setInterval(loadDashboardData, 5000);
+    return () => clearInterval(interval);
   }, [user, profile]);
 
   const loadDashboardData = async () => {
     if (!user) return;
 
     try {
-      setLoading(true);
+      setLoading(false);
       const [bookingsData, subscriptionData, creditsData] = await Promise.all([
         getStudentBookings(user.id),
         getActiveSubscription(user.id),
@@ -44,9 +58,30 @@ export default function StudentDashboard() {
       setCredits(creditsData);
     } catch (error) {
       console.error('Failed to load dashboard data:', error);
-      toast.error('Failed to load dashboard data');
+      if (loading) {
+        toast.error('Failed to load dashboard data');
+      }
+    }
+  };
+
+  const handleCancelBooking = async (bookingId: string) => {
+    if (!user) return;
+
+    try {
+      setCancelling(bookingId);
+      const result = await cancelBooking(bookingId, user.id);
+
+      if (result) {
+        toast.success('Booking cancelled successfully');
+        loadDashboardData();
+      } else {
+        toast.error('Cannot cancel this booking. It may already be in progress or completed.');
+      }
+    } catch (error) {
+      console.error('Failed to cancel booking:', error);
+      toast.error('Failed to cancel booking');
     } finally {
-      setLoading(false);
+      setCancelling(null);
     }
   };
 
@@ -202,9 +237,39 @@ export default function StudentDashboard() {
                         )}
                       </div>
                     </div>
-                    <Badge className={getStatusColor(booking.status)}>
-                      {booking.status.replace('_', ' ')}
-                    </Badge>
+                    <div className="flex items-center gap-2">
+                      <Badge className={getStatusColor(booking.status)}>
+                        {booking.status.replace('_', ' ')}
+                      </Badge>
+                      {(booking.status === 'pending' || booking.status === 'confirmed') && (
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              disabled={cancelling === booking.id}
+                            >
+                              <XCircle className="h-4 w-4 mr-1" />
+                              {cancelling === booking.id ? 'Cancelling...' : 'Cancel'}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>Cancel Booking?</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                Are you sure you want to cancel this booking? This action cannot be undone.
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>No, keep it</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => handleCancelBooking(booking.id)}>
+                                Yes, cancel booking
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                      )}
+                    </div>
                   </div>
                 ))}
               </div>

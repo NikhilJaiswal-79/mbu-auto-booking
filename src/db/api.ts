@@ -159,6 +159,20 @@ export const updateBookingStatus = async (bookingId: string, status: string): Pr
   return data;
 };
 
+export const cancelBooking = async (bookingId: string, userId: string): Promise<Booking | null> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({ status: 'cancelled' })
+    .eq('id', bookingId)
+    .eq('student_id', userId)
+    .in('status', ['pending', 'confirmed'])
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
 // Subscription APIs
 export const getActiveSubscription = async (userId: string): Promise<Subscription | null> => {
   const { data, error } = await supabase
