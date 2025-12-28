@@ -553,13 +553,26 @@ export const createRide = async (rideData: {
 };
 
 // Get available rides (with gender filtering)
-export const getAvailableRides = async (userGender: string, destination?: string) => {
-  // First, get all rides
-  const { data: rides, error: ridesError } = await supabase
+export const getAvailableRides = async (
+  userGender: string, 
+  startAddress?: string, 
+  endAddress?: string
+) => {
+  // Build query with address filters if provided
+  let query = supabase
     .from('rides')
     .select('*')
     .in('status', ['open', 'full'])
-    .gte('departure_date', new Date().toISOString().split('T')[0])
+    .gte('departure_date', new Date().toISOString().split('T')[0]);
+
+  // Apply address filters if both are provided
+  if (startAddress && endAddress) {
+    query = query
+      .eq('pickup_location', startAddress)
+      .eq('drop_location', endAddress);
+  }
+
+  const { data: rides, error: ridesError } = await query
     .order('departure_date', { ascending: true })
     .order('departure_time', { ascending: true });
 
@@ -592,20 +605,13 @@ export const getAvailableRides = async (userGender: string, destination?: string
   }
 
   // Combine rides with host data and filter by gender
-  let ridesWithHosts = rides.map(ride => ({
+  const ridesWithHosts = rides.map(ride => ({
     ...ride,
     host: hostMap.get(ride.host_id) || null
   })).filter(ride => {
     // Only show rides from same gender
     return ride.host && ride.host.gender === userGender;
   });
-
-  // Filter by destination if provided
-  if (destination) {
-    ridesWithHosts = ridesWithHosts.filter(ride => 
-      ride.drop_location.toLowerCase().includes(destination.toLowerCase())
-    );
-  }
 
   return ridesWithHosts;
 };

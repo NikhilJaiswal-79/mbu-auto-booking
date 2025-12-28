@@ -175,6 +175,11 @@
 ✅ **Gender asked during student registration (not later)**
 ✅ **Home/MBU location options (no free text)**
 ✅ **Simplified ride matching with predefined locations**
+✅ **Enhanced search with address-based matching**
+✅ **Explicit Search button with start/end address dropdowns**
+✅ **Strict matching: start address + end address + gender**
+✅ **New acceptance flow: requestors accept, riders approve**
+✅ **Saved addresses integration in ride search**
 ⏳ **Chat and phone display (deferred for later)**
 ⏳ **Google OAuth optional (requires setup)**
 ⏳ **Gemini API key required for AI extraction (user setup needed)**

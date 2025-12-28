@@ -241,22 +241,22 @@ export default function MyRidesPage() {
                           onClick={() => loadRideDetails(ride)}
                         >
                           <Users className="mr-2 h-4 w-4" />
-                          View Requests ({ride.status === 'open' ? 'Pending' : 'All'})
+                          View Acceptances ({ride.status === 'open' ? 'Pending' : 'All'})
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
                         <DialogHeader>
-                          <DialogTitle>Ride Requests & Passengers</DialogTitle>
+                          <DialogTitle>Ride Acceptances & Passengers</DialogTitle>
                           <DialogDescription>
-                            Manage requests for your ride
+                            Manage acceptances for your ride
                           </DialogDescription>
                         </DialogHeader>
 
                         <div className="space-y-6">
-                          {/* Pending Requests */}
+                          {/* Pending Acceptances */}
                           {requests.length > 0 && (
                             <div>
-                              <h3 className="font-semibold mb-3">Pending Requests</h3>
+                              <h3 className="font-semibold mb-3">Pending Acceptances</h3>
                               <div className="space-y-3">
                                 {requests.map((request) => (
                                   <Card key={request.id}>
@@ -330,7 +330,7 @@ export default function MyRidesPage() {
 
                           {requests.length === 0 && participants.filter(p => p.role === 'passenger').length === 0 && (
                             <div className="text-center py-8 text-muted-foreground">
-                              No requests or passengers yet
+                              No acceptances or passengers yet
                             </div>
                           )}
                         </div>

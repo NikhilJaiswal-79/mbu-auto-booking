@@ -6,10 +6,10 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { getAvailableRides, createRideRequest } from '@/db/api';
-import type { RideWithHost } from '@/types';
+import { getAvailableRides, createRideRequest, getAddresses } from '@/db/api';
+import type { RideWithHost, Address } from '@/types';
 import { toast } from 'sonner';
-import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, Search, User } from 'lucide-react';
+import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, Search, User, RefreshCw } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -25,9 +25,10 @@ export default function BrowseRidesPage() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [rides, setRides] = useState<RideWithHost[]>([]);
-  const [filteredRides, setFilteredRides] = useState<RideWithHost[]>([]);
-  const [searchDestination, setSearchDestination] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [addresses, setAddresses] = useState<Address[]>([]);
+  const [startAddress, setStartAddress] = useState('');
+  const [endAddress, setEndAddress] = useState('');
+  const [loading, setLoading] = useState(false);
   const [requestLoading, setRequestLoading] = useState(false);
   const [selectedRide, setSelectedRide] = useState<RideWithHost | null>(null);
   const [pickupLocation, setPickupLocation] = useState('');
@@ -35,43 +36,65 @@ export default function BrowseRidesPage() {
   const getLocationDisplay = (location: string) => {
     if (location === 'home') return '🏠 Home';
     if (location === 'mbu') return '🎓 MBU';
+    // Check if it's a saved address
+    const address = addresses.find(addr => addr.id === location || addr.address_line === location);
+    if (address) {
+      return `📍 ${address.address_type}: ${address.address_line}`;
+    }
     return location;
   };
 
   useEffect(() => {
-    loadRides();
-  }, [profile]);
+    loadAddresses();
+  }, [user]);
 
-  useEffect(() => {
-    if (searchDestination) {
-      const filtered = rides.filter(ride =>
-        ride.drop_location.toLowerCase().includes(searchDestination.toLowerCase())
-      );
-      setFilteredRides(filtered);
-    } else {
-      setFilteredRides(rides);
+  const loadAddresses = async () => {
+    if (!user) return;
+    try {
+      const data = await getAddresses(user.id);
+      setAddresses(data || []);
+    } catch (error) {
+      console.error('Error loading addresses:', error);
+      toast.error('Failed to load addresses');
     }
-  }, [searchDestination, rides]);
+  };
 
-  const loadRides = async () => {
+  const handleSearch = async () => {
     if (!profile?.gender) {
-      toast.error('Please update your profile with gender information');
+      toast.error('Please set your gender in profile first');
       navigate('/student/profile');
       return;
     }
 
+    if (!startAddress || !endAddress) {
+      toast.error('Please select both start and end addresses');
+      return;
+    }
+
+    setLoading(true);
     try {
-      setLoading(true);
-      const data = await getAvailableRides(profile.gender);
+      const data = await getAvailableRides(profile.gender, startAddress, endAddress);
       // Filter out rides hosted by current user
       const filteredData = data.filter(ride => ride.host_id !== user?.id);
       setRides(filteredData);
-      setFilteredRides(filteredData);
+      if (filteredData.length === 0) {
+        toast.info('No matching rides found');
+      } else {
+        toast.success(`Found ${filteredData.length} matching ride(s)`);
+      }
     } catch (error) {
-      console.error('Failed to load rides:', error);
-      toast.error('Failed to load rides');
+      console.error('Error searching rides:', error);
+      toast.error('Failed to search rides');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleRefresh = () => {
+    if (startAddress && endAddress) {
+      handleSearch();
+    } else {
+      toast.info('Please select addresses and click Search');
     }
   };
 
@@ -79,7 +102,7 @@ export default function BrowseRidesPage() {
     if (!user || !selectedRide) return;
 
     if (!pickupLocation.trim()) {
-      toast.error('Please enter your pickup location');
+      toast.error('Please select your pickup location');
       return;
     }
 
@@ -90,16 +113,19 @@ export default function BrowseRidesPage() {
         requester_id: user.id,
         pickup_location: pickupLocation,
       });
-      toast.success('Ride request sent!');
+      toast.success('Ride accepted! Waiting for rider approval.');
       setSelectedRide(null);
       setPickupLocation('');
-      await loadRides();
+      // Refresh to update the list
+      if (startAddress && endAddress) {
+        await handleSearch();
+      }
     } catch (error: any) {
-      console.error('Failed to request ride:', error);
+      console.error('Failed to accept ride:', error);
       if (error.message?.includes('duplicate')) {
-        toast.error('You have already requested this ride');
+        toast.error('You have already accepted this ride');
       } else {
-        toast.error('Failed to send request');
+        toast.error('Failed to accept ride');
       }
     } finally {
       setRequestLoading(false);
@@ -145,35 +171,75 @@ export default function BrowseRidesPage() {
           <p className="text-muted-foreground">Find rides shared by fellow students</p>
         </div>
 
-        {/* Search Bar */}
+        {/* Search Section */}
         <Card className="mb-6">
-          <CardContent className="pt-6">
-            <div className="flex gap-4">
-              <div className="flex-1 relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  placeholder="Search by destination..."
-                  value={searchDestination}
-                  onChange={(e) => setSearchDestination(e.target.value)}
-                  className="pl-10"
-                />
+          <CardHeader>
+            <CardTitle>Search for Rides</CardTitle>
+            <CardDescription>Select your start and end addresses to find matching rides</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-2 mb-4">
+              <div>
+                <Label className="mb-2 block">Start Address</Label>
+                <Select value={startAddress} onValueChange={setStartAddress}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select start address" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="home">🏠 Home</SelectItem>
+                    <SelectItem value="mbu">🎓 MBU</SelectItem>
+                    {addresses.map((addr) => (
+                      <SelectItem key={addr.id} value={addr.id}>
+                        📍 {addr.address_type + ": " + addr.address_line}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-              <Button onClick={loadRides} variant="outline">
+              <div>
+                <Label className="mb-2 block">End Address</Label>
+                <Select value={endAddress} onValueChange={setEndAddress}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select end address" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="home">🏠 Home</SelectItem>
+                    <SelectItem value="mbu">🎓 MBU</SelectItem>
+                    {addresses.map((addr) => (
+                      <SelectItem key={addr.id} value={addr.id}>
+                        📍 {addr.address_type + ": " + addr.address_line}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button 
+                onClick={handleSearch} 
+                className="flex-1 bg-green-500 hover:bg-green-600"
+                disabled={loading || !startAddress || !endAddress}
+              >
+                <Search className="mr-2 h-4 w-4" />
+                Search Rides
+              </Button>
+              <Button onClick={handleRefresh} variant="outline" disabled={loading}>
+                <RefreshCw className="mr-2 h-4 w-4" />
                 Refresh
               </Button>
             </div>
           </CardContent>
         </Card>
 
-        {filteredRides.length === 0 ? (
+        {rides.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
               <Car className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
               <h3 className="text-lg font-semibold mb-2">No rides available</h3>
               <p className="text-muted-foreground mb-4">
-                {searchDestination
-                  ? 'No rides found for your search. Try a different destination.'
-                  : 'Check back later or offer your own ride!'}
+                {startAddress && endAddress
+                  ? 'No rides found matching your addresses. Try different locations or offer your own ride!'
+                  : 'Select your start and end addresses, then click Search to find matching rides.'}
               </p>
               <Button onClick={() => navigate('/student/rides/offer')} className="bg-green-500 hover:bg-green-600">
                 Offer a Ride
@@ -182,7 +248,7 @@ export default function BrowseRidesPage() {
           </Card>
         ) : (
           <div className="grid gap-4">
-            {filteredRides.map((ride) => (
+            {rides.map((ride) => (
               <Card key={ride.id}>
                 <CardHeader>
                   <div className="flex items-start justify-between">
@@ -234,14 +300,14 @@ export default function BrowseRidesPage() {
                         disabled={ride.status === 'full'}
                         className="bg-green-500 hover:bg-green-600"
                       >
-                        Request Ride
+                        Accept Ride
                       </Button>
                     </DialogTrigger>
                     <DialogContent>
                       <DialogHeader>
-                        <DialogTitle>Request Ride</DialogTitle>
+                        <DialogTitle>Accept Ride</DialogTitle>
                         <DialogDescription>
-                          Send a request to join this ride
+                          Confirm you want to join this ride
                         </DialogDescription>
                       </DialogHeader>
 
@@ -288,7 +354,7 @@ export default function BrowseRidesPage() {
                           disabled={requestLoading}
                           className="bg-green-500 hover:bg-green-600"
                         >
-                          {requestLoading ? 'Sending...' : 'Send Request'}
+                          {requestLoading ? 'Accepting...' : 'Confirm & Accept'}
                         </Button>
                       </DialogFooter>
                     </DialogContent>
