@@ -1,0 +1,228 @@
+import { supabase } from './supabase';
+import type { Profile, Address, Booking, BookingWithDetails, Subscription, Credit, AddressType, PaymentMode } from '@/types';
+
+// Profile APIs
+export const getProfile = async (userId: string): Promise<Profile | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .select('*')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const updateProfile = async (userId: string, updates: Partial<Profile>): Promise<Profile | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .update(updates)
+    .eq('id', userId)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+// Address APIs
+export const getAddresses = async (userId: string): Promise<Address[]> => {
+  const { data, error } = await supabase
+    .from('addresses')
+    .select('*')
+    .eq('user_id', userId)
+    .order('is_default', { ascending: false });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const createAddress = async (address: Omit<Address, 'id' | 'created_at' | 'updated_at'>): Promise<Address | null> => {
+  const { data, error } = await supabase
+    .from('addresses')
+    .insert(address)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const updateAddress = async (addressId: string, updates: Partial<Address>): Promise<Address | null> => {
+  const { data, error } = await supabase
+    .from('addresses')
+    .update(updates)
+    .eq('id', addressId)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const deleteAddress = async (addressId: string): Promise<void> => {
+  const { error } = await supabase
+    .from('addresses')
+    .delete()
+    .eq('id', addressId);
+
+  if (error) throw error;
+};
+
+// Booking APIs
+export const createBooking = async (booking: Omit<Booking, 'id' | 'created_at' | 'updated_at' | 'status' | 'driver_id' | 'accepted_at' | 'completed_at'>): Promise<Booking | null> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .insert({ ...booking, status: 'pending' })
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const getStudentBookings = async (studentId: string): Promise<BookingWithDetails[]> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(`
+      *,
+      driver:driver_id(*)
+    `)
+    .eq('student_id', studentId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const getDriverBookings = async (driverId: string): Promise<BookingWithDetails[]> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(`
+      *,
+      student:student_id(*)
+    `)
+    .eq('driver_id', driverId)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const getPendingBookings = async (): Promise<BookingWithDetails[]> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .select(`
+      *,
+      student:student_id(*)
+    `)
+    .eq('status', 'pending')
+    .is('driver_id', null)
+    .order('created_at', { ascending: false });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const acceptBooking = async (bookingId: string, driverId: string): Promise<Booking | null> => {
+  const { data, error } = await supabase
+    .from('bookings')
+    .update({
+      driver_id: driverId,
+      status: 'confirmed',
+      accepted_at: new Date().toISOString()
+    })
+    .eq('id', bookingId)
+    .eq('status', 'pending')
+    .is('driver_id', null)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const updateBookingStatus = async (bookingId: string, status: string): Promise<Booking | null> => {
+  const updates: { status: string; completed_at?: string } = { status };
+  if (status === 'completed') {
+    updates.completed_at = new Date().toISOString();
+  }
+
+  const { data, error } = await supabase
+    .from('bookings')
+    .update(updates)
+    .eq('id', bookingId)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+// Subscription APIs
+export const getActiveSubscription = async (userId: string): Promise<Subscription | null> => {
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('is_active', true)
+    .gte('end_date', new Date().toISOString())
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const createSubscription = async (subscription: Omit<Subscription, 'id' | 'created_at'>): Promise<Subscription | null> => {
+  const { data, error } = await supabase
+    .from('subscriptions')
+    .insert(subscription)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+// Credits APIs
+export const getUserCredits = async (userId: string): Promise<number> => {
+  const { data, error } = await supabase
+    .from('credits')
+    .select('credits_remaining')
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error) throw error;
+  return data?.credits_remaining || 0;
+};
+
+export const purchaseCredits = async (credit: Omit<Credit, 'id' | 'created_at'>): Promise<Credit | null> => {
+  const { data, error } = await supabase
+    .from('credits')
+    .insert(credit)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const deductCredit = async (userId: string): Promise<void> => {
+  const currentCredits = await getUserCredits(userId);
+  if (currentCredits <= 0) {
+    throw new Error('Insufficient credits');
+  }
+
+  const { error } = await supabase
+    .from('credits')
+    .update({ credits_remaining: currentCredits - 1 })
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .limit(1);
+
+  if (error) throw error;
+};

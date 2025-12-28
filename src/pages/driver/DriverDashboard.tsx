@@ -1,0 +1,257 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { getPendingBookings, getDriverBookings, acceptBooking } from '@/db/api';
+import type { BookingWithDetails } from '@/types';
+import { toast } from 'sonner';
+import { MapPin, Clock, CreditCard, CheckCircle, XCircle, History } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+
+export default function DriverDashboard() {
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const [pendingBookings, setPendingBookings] = useState<BookingWithDetails[]>([]);
+  const [myBookings, setMyBookings] = useState<BookingWithDetails[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [accepting, setAccepting] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!user || !profile) return;
+    if (profile.role !== 'driver') {
+      navigate('/student/dashboard');
+      return;
+    }
+
+    loadDashboardData();
+    const interval = setInterval(loadDashboardData, 5000);
+    return () => clearInterval(interval);
+  }, [user, profile]);
+
+  const loadDashboardData = async () => {
+    if (!user) return;
+
+    try {
+      const [pending, myRides] = await Promise.all([
+        getPendingBookings(),
+        getDriverBookings(user.id),
+      ]);
+
+      setPendingBookings(pending);
+      setMyBookings(myRides.slice(0, 5));
+    } catch (error) {
+      console.error('Failed to load dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAcceptBooking = async (bookingId: string) => {
+    if (!user) return;
+
+    try {
+      setAccepting(bookingId);
+      const result = await acceptBooking(bookingId, user.id);
+
+      if (result) {
+        toast.success('Booking accepted! Please arrive within 30 seconds.');
+        loadDashboardData();
+      } else {
+        toast.error('Booking already accepted by another driver');
+      }
+    } catch (error) {
+      console.error('Failed to accept booking:', error);
+      toast.error('Failed to accept booking');
+    } finally {
+      setAccepting(null);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-500';
+      case 'confirmed':
+        return 'bg-blue-500';
+      case 'in_progress':
+        return 'bg-green-500';
+      case 'completed':
+        return 'bg-gray-500';
+      case 'cancelled':
+        return 'bg-red-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-accent/5 via-background to-primary/5">
+      <div className="container py-8 space-y-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Driver Dashboard</h1>
+            <p className="text-muted-foreground">Welcome, {profile?.full_name}!</p>
+          </div>
+          <div className="flex gap-2">
+            <Button variant="outline" onClick={() => navigate('/driver/history')}>
+              <History className="mr-2 h-4 w-4" />
+              Ride History
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Requests</CardTitle>
+              <Clock className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{pendingBookings.length}</div>
+              <p className="text-xs text-muted-foreground">Available to accept</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Rides</CardTitle>
+              <History className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{myBookings.length}</div>
+              <p className="text-xs text-muted-foreground">Completed rides</p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Vehicle</CardTitle>
+              <CreditCard className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{profile?.vehicle_number}</div>
+              <p className="text-xs text-muted-foreground">Auto-rickshaw</p>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Incoming Ride Requests</CardTitle>
+            <CardDescription>Accept rides to start earning</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {pendingBookings.length === 0 ? (
+              <Alert>
+                <AlertDescription>
+                  No pending ride requests at the moment. New requests will appear here automatically.
+                </AlertDescription>
+              </Alert>
+            ) : (
+              <div className="space-y-4">
+                {pendingBookings.map((booking) => (
+                  <Card key={booking.id} className="border-2 border-accent/50">
+                    <CardContent className="pt-6">
+                      <div className="space-y-4">
+                        <div className="flex items-start justify-between">
+                          <div className="space-y-2 flex-1">
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-4 w-4 text-primary" />
+                              <span className="font-medium">Pickup:</span>
+                              <span>{booking.pickup_location}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-4 w-4 text-accent" />
+                              <span className="font-medium">Drop:</span>
+                              <span>{booking.drop_location}</span>
+                            </div>
+                            <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                              <span className="flex items-center gap-1">
+                                <Clock className="h-3 w-3" />
+                                {new Date(booking.created_at).toLocaleString()}
+                              </span>
+                              <span className="flex items-center gap-1">
+                                <CreditCard className="h-3 w-3" />
+                                {booking.payment_mode}
+                              </span>
+                            </div>
+                            {booking.student && (
+                              <div className="text-sm">
+                                <span className="font-medium">Student:</span> {booking.student.full_name}
+                              </div>
+                            )}
+                          </div>
+                        </div>
+                        <div className="flex gap-2">
+                          <Button
+                            onClick={() => handleAcceptBooking(booking.id)}
+                            disabled={accepting === booking.id}
+                            className="flex-1"
+                          >
+                            <CheckCircle className="mr-2 h-4 w-4" />
+                            {accepting === booking.id ? 'Accepting...' : 'Accept Ride'}
+                          </Button>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Rides</CardTitle>
+            <CardDescription>Your accepted and completed rides</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {myBookings.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>No rides yet. Accept requests above to get started!</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {myBookings.map((booking) => (
+                  <div key={booking.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                        <span className="font-medium">{booking.pickup_location}</span>
+                        <span className="text-muted-foreground">→</span>
+                        <span className="font-medium">{booking.drop_location}</span>
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {new Date(booking.created_at).toLocaleString()}
+                        </span>
+                        {booking.student && (
+                          <span>Student: {booking.student.full_name}</span>
+                        )}
+                      </div>
+                    </div>
+                    <Badge className={getStatusColor(booking.status)}>
+                      {booking.status.replace('_', ' ')}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

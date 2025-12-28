@@ -1,0 +1,217 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Calendar, Clock, CreditCard, MapPin, History, User, Home } from 'lucide-react';
+import { getStudentBookings, getActiveSubscription, getUserCredits } from '@/db/api';
+import type { BookingWithDetails, Subscription } from '@/types';
+import { toast } from 'sonner';
+
+export default function StudentDashboard() {
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const [bookings, setBookings] = useState<BookingWithDetails[]>([]);
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
+  const [credits, setCredits] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user || !profile) return;
+    if (profile.role !== 'student') {
+      navigate('/driver/dashboard');
+      return;
+    }
+
+    loadDashboardData();
+  }, [user, profile]);
+
+  const loadDashboardData = async () => {
+    if (!user) return;
+
+    try {
+      setLoading(true);
+      const [bookingsData, subscriptionData, creditsData] = await Promise.all([
+        getStudentBookings(user.id),
+        getActiveSubscription(user.id),
+        getUserCredits(user.id),
+      ]);
+
+      setBookings(bookingsData.slice(0, 5));
+      setSubscription(subscriptionData);
+      setCredits(creditsData);
+    } catch (error) {
+      console.error('Failed to load dashboard data:', error);
+      toast.error('Failed to load dashboard data');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'pending':
+        return 'bg-yellow-500';
+      case 'confirmed':
+        return 'bg-blue-500';
+      case 'in_progress':
+        return 'bg-green-500';
+      case 'completed':
+        return 'bg-gray-500';
+      case 'cancelled':
+        return 'bg-red-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
+      <div className="container py-8 space-y-8">
+        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <h1 className="text-3xl font-bold">Welcome, {profile?.full_name}!</h1>
+            <p className="text-muted-foreground">Manage your bookings and account</p>
+          </div>
+          <Button size="lg" onClick={() => navigate('/student/book')} className="w-full md:w-auto">
+            <MapPin className="mr-2 h-5 w-5" />
+            Book a Ride
+          </Button>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-3">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Active Subscription</CardTitle>
+              <CreditCard className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              {subscription ? (
+                <div>
+                  <div className="text-2xl font-bold">{subscription.plan_name}</div>
+                  <p className="text-xs text-muted-foreground">
+                    Valid until {new Date(subscription.end_date).toLocaleDateString()}
+                  </p>
+                </div>
+              ) : (
+                <div>
+                  <div className="text-2xl font-bold">No Plan</div>
+                  <Button variant="link" className="p-0 h-auto" onClick={() => navigate('/student/subscription')}>
+                    Subscribe now
+                  </Button>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Available Credits</CardTitle>
+              <CreditCard className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{credits} Credits</div>
+              <Button variant="link" className="p-0 h-auto" onClick={() => navigate('/student/credits')}>
+                Purchase more
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Rides</CardTitle>
+              <History className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{bookings.length}</div>
+              <Button variant="link" className="p-0 h-auto" onClick={() => navigate('/student/history')}>
+                View history
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Quick Actions</CardTitle>
+            <CardDescription>Manage your account and bookings</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <Button variant="outline" className="h-24 flex-col" onClick={() => navigate('/student/book')}>
+                <Calendar className="h-6 w-6 mb-2" />
+                <span>Book Now</span>
+              </Button>
+              <Button variant="outline" className="h-24 flex-col" onClick={() => navigate('/student/addresses')}>
+                <Home className="h-6 w-6 mb-2" />
+                <span>Manage Addresses</span>
+              </Button>
+              <Button variant="outline" className="h-24 flex-col" onClick={() => navigate('/student/history')}>
+                <History className="h-6 w-6 mb-2" />
+                <span>Ride History</span>
+              </Button>
+              <Button variant="outline" className="h-24 flex-col" onClick={() => navigate('/student/profile')}>
+                <User className="h-6 w-6 mb-2" />
+                <span>My Profile</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Bookings</CardTitle>
+            <CardDescription>Your latest ride requests</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {bookings.length === 0 ? (
+              <div className="text-center py-8 text-muted-foreground">
+                <p>No bookings yet</p>
+                <Button variant="link" onClick={() => navigate('/student/book')}>
+                  Book your first ride
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {bookings.map((booking) => (
+                  <div key={booking.id} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="flex-1 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-muted-foreground" />
+                        <span className="font-medium">{booking.pickup_location}</span>
+                        <span className="text-muted-foreground">→</span>
+                        <span className="font-medium">{booking.drop_location}</span>
+                      </div>
+                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                        <span className="flex items-center gap-1">
+                          <Clock className="h-3 w-3" />
+                          {new Date(booking.created_at).toLocaleString()}
+                        </span>
+                        {booking.driver && (
+                          <span>Driver: {booking.driver.full_name}</span>
+                        )}
+                      </div>
+                    </div>
+                    <Badge className={getStatusColor(booking.status)}>
+                      {booking.status.replace('_', ' ')}
+                    </Badge>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
