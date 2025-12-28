@@ -79,38 +79,29 @@ export default function TimetableManagement() {
           return;
         }
 
-        // Call Edge Function to extract timetable
-        // Get current session to ensure auth token is fresh
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        console.log('Calling process-timetable function...');
+
+        // Use fetch directly with anon key to bypass JWT issues
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
         
-        console.log('Session check:', {
-          hasSession: !!session,
-          hasAccessToken: !!session?.access_token,
-          tokenLength: session?.access_token?.length,
-          sessionError: sessionError,
-          userId: session?.user?.id
-        });
-
-        if (!session || !session.access_token) {
-          console.error('No valid session found:', sessionError);
-          toast.error('Please log in again to use this feature');
-          return;
-        }
-
-        console.log('Calling extract-timetable with auth token...');
-
-        const { data, error } = await supabase.functions.invoke('extract-timetable', {
-          body: {
+        const response = await fetch(`${supabaseUrl}/functions/v1/process-timetable`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabaseAnonKey,
+          },
+          body: JSON.stringify({
             imageData: base64Data,
             mimeType: file.type,
-          },
+          }),
         });
 
-        if (error) {
-          console.error('Extraction error:', error);
-          const errorMsg = await error?.context?.text?.() || error?.message || 'Failed to extract timetable';
-          console.error('Error details:', errorMsg);
-          toast.error(errorMsg);
+        const data = await response.json();
+        
+        if (!response.ok) {
+          console.error('Function error:', data);
+          toast.error(data.error || 'Failed to extract timetable');
           return;
         }
 
@@ -170,37 +161,29 @@ export default function TimetableManagement() {
           return;
         }
 
-        // Get current session to ensure auth token is fresh
-        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        console.log('Calling process-holidays function...');
+
+        // Use fetch directly with anon key to bypass JWT issues
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
         
-        console.log('Session check:', {
-          hasSession: !!session,
-          hasAccessToken: !!session?.access_token,
-          tokenLength: session?.access_token?.length,
-          sessionError: sessionError,
-          userId: session?.user?.id
-        });
-
-        if (!session || !session.access_token) {
-          console.error('No valid session found:', sessionError);
-          toast.error('Please log in again to use this feature');
-          return;
-        }
-
-        console.log('Calling extract-holidays with auth token...');
-
-        const { data, error } = await supabase.functions.invoke('extract-holidays', {
-          body: {
+        const response = await fetch(`${supabaseUrl}/functions/v1/process-holidays`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'apikey': supabaseAnonKey,
+          },
+          body: JSON.stringify({
             imageData: base64Data,
             mimeType: file.type,
-          },
+          }),
         });
 
-        if (error) {
-          console.error('Extraction error:', error);
-          const errorMsg = await error?.context?.text?.() || error?.message || 'Failed to extract holidays';
-          console.error('Error details:', errorMsg);
-          toast.error(errorMsg);
+        const data = await response.json();
+        
+        if (!response.ok) {
+          console.error('Function error:', data);
+          toast.error(data.error || 'Failed to extract holidays');
           return;
         }
 

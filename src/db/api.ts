@@ -375,3 +375,53 @@ export const addHolidays = async (holidays: Array<{ date: string; name: string }
   if (error) throw error;
   return data;
 };
+
+// Chat/Messages APIs
+export const getMessages = async (bookingId: string) => {
+  const { data, error } = await supabase
+    .from('messages')
+    .select('*')
+    .eq('booking_id', bookingId)
+    .order('created_at', { ascending: true });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const sendMessage = async (bookingId: string, senderId: string, senderRole: 'student' | 'driver', message: string) => {
+  const { data, error } = await supabase
+    .from('messages')
+    .insert({
+      booking_id: bookingId,
+      sender_id: senderId,
+      sender_role: senderRole,
+      message,
+    })
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const subscribeToMessages = (bookingId: string, callback: (message: any) => void) => {
+  const channel = supabase
+    .channel(`messages:${bookingId}`)
+    .on(
+      'postgres_changes',
+      {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'messages',
+        filter: `booking_id=eq.${bookingId}`,
+      },
+      (payload) => {
+        callback(payload.new);
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
+};

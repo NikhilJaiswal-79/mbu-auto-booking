@@ -5,10 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle } from 'lucide-react';
+import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle, MessageCircle, Phone } from 'lucide-react';
 import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBooking, completeBooking } from '@/db/api';
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
+import Chat from '@/components/Chat';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -30,6 +31,7 @@ export default function StudentDashboard() {
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [completing, setCompleting] = useState<string | null>(null);
+  const [chatBookingId, setChatBookingId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -261,7 +263,20 @@ export default function StudentDashboard() {
                           {new Date(booking.created_at).toLocaleString()}
                         </span>
                         {booking.driver && (
-                          <span>Driver: {booking.driver.full_name}</span>
+                          <div className="flex flex-col gap-1">
+                            <span>Driver: {booking.driver.full_name}</span>
+                            {(booking.status === 'confirmed' || booking.status === 'in_progress') && booking.driver.phone && (
+                              <div className="flex items-center gap-1">
+                                <Phone className="h-3 w-3" />
+                                <a
+                                  href={`tel:${booking.driver.phone}`}
+                                  className="text-primary hover:underline text-xs"
+                                >
+                                  {booking.driver.phone}
+                                </a>
+                              </div>
+                            )}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -269,6 +284,16 @@ export default function StudentDashboard() {
                       <Badge className={getStatusColor(booking.status)}>
                         {booking.status.replace('_', ' ')}
                       </Badge>
+                      {(booking.status === 'confirmed' || booking.status === 'in_progress') && booking.driver && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setChatBookingId(booking.id)}
+                        >
+                          <MessageCircle className="h-4 w-4 mr-1" />
+                          Chat
+                        </Button>
+                      )}
                       {(booking.status === 'confirmed' || booking.status === 'in_progress') && (
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
@@ -333,6 +358,23 @@ export default function StudentDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Chat Component */}
+      {chatBookingId && (() => {
+        const booking = bookings.find(b => b.id === chatBookingId);
+        if (!booking || !booking.driver || !user) return null;
+        
+        return (
+          <Chat
+            bookingId={chatBookingId}
+            currentUserId={user.id}
+            currentUserRole="student"
+            otherUserName={booking.driver.full_name || 'Driver'}
+            otherUserPhone={booking.driver.phone || ''}
+            onClose={() => setChatBookingId(null)}
+          />
+        );
+      })()}
     </div>
   );
 }

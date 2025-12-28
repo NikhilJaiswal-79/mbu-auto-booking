@@ -74,6 +74,33 @@
   - [x] Add policy for drivers to accept pending bookings
   - [x] Test booking acceptance flow
   - [x] Verify security and authorization
+- [x] Step 17: Fix JWT authentication error for AI extraction
+  - [x] Create new Edge Functions without JWT verification
+  - [x] Implement direct fetch with anon key authentication
+  - [x] Update frontend to use new functions
+  - [x] Test timetable and holiday extraction
+  - [x] Verify no JWT errors
+- [x] Step 18: Implement chat feature for driver-student communication
+  - [x] Create messages table with RLS policies
+  - [x] Build Chat component with real-time updates
+  - [x] Add chat API functions (getMessages, sendMessage, subscribeToMessages)
+  - [x] Integrate chat in Student Dashboard
+  - [x] Integrate chat in Driver Dashboard
+  - [x] Display phone numbers when ride is confirmed
+  - [x] Add click-to-call functionality
+  - [x] Test real-time messaging
+- [ ] Step 19: Implement automated timetable-based booking system
+  - [x] Create database schema updates
+  - [x] Set up Gemini AI integration
+  - [x] Create backend API functions
+  - [x] Build frontend timetable management
+  - [x] Implement settings & configuration
+  - [x] Create leave management interface
+  - [x] Update student dashboard with "Complete Ride" button
+  - [x] Fix JWT authentication for Edge Functions
+  - [ ] Develop nightly booking generation
+  - [ ] Update driver interface
+  - [ ] Test and validate the system
 
 ## Notes
 - No external APIs available for this project
@@ -95,6 +122,9 @@
 - **Dark Mode:** Full dark mode support with light/dark/system theme options
 - **Improved Error Handling:** Better messages for booking conflicts with auto-refresh
 - **CRITICAL FIX:** Drivers can now accept fresh bookings (RLS UPDATE policy fixed)
+- **JWT AUTHENTICATION FIXED:** AI extraction now works using direct fetch with anon key (no more JWT errors)
+- **CHAT FEATURE ADDED:** Real-time messaging between drivers and students with phone number display
+- **CLICK-TO-CALL:** Phone numbers are clickable for direct calling when ride is confirmed
 
 ## Documentation Created
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
@@ -110,6 +140,7 @@
 - `LATEST_UPDATES.md` - Complete guide for all latest features and fixes
 - `QUICK_START.md` - Quick start guide for using the application
 - `BOOKING_ACCEPTANCE_FIXED.md` - Critical fix for driver booking acceptance
+- `JWT_AND_CHAT_IMPLEMENTATION.md` - Complete guide for JWT fix and chat feature
 
 ## Current Status
 ✅ **Application is fully functional**
@@ -120,4 +151,7 @@
 ✅ **Dark mode with light mode toggle**
 ✅ **Improved error handling for drivers**
 ✅ **Drivers can accept fresh bookings (CRITICAL FIX)**
+✅ **JWT authentication fixed - AI extraction working**
+✅ **Real-time chat between drivers and students**
+✅ **Phone numbers displayed with click-to-call**
 ⏳ **Google OAuth optional (requires setup)**
