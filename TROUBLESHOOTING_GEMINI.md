@@ -13,6 +13,34 @@ If you're seeing these error messages, follow these steps to diagnose and fix th
 
 ### Common Error Messages:
 
+#### Error: "Invalid JWT" or "code: 401"
+**Cause**: Authentication token issue - either you're not logged in, or the session has expired.
+
+**Solution**:
+1. Make sure you're logged in to the application
+2. Refresh the page (Ctrl+F5 or Cmd+Shift+R)
+3. If the error persists, log out and log back in
+4. Clear browser cache and cookies, then log in again
+5. Check browser console for more details
+
+#### Error: "Missing authorization header"
+**Cause**: The authentication token is not being sent with the request.
+
+**Solution**:
+1. Ensure you're logged in
+2. Refresh the page
+3. Try logging out and back in
+4. Check if your browser is blocking cookies
+
+#### Error: "Unauthorized"
+**Cause**: Your authentication token is invalid or expired.
+
+**Solution**:
+1. Log out and log back in
+2. Clear browser cache and cookies
+3. Try a different browser
+4. Contact support if the issue persists
+
 #### Error: "Gemini API key not configured"
 **Cause**: The GEMINI_API_KEY environment variable is not set in the platform.
 
