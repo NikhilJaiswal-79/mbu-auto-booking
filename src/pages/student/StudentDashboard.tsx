@@ -10,6 +10,7 @@ import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBookin
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
 import Chat from '@/components/Chat';
+import { testBookingQuery } from '@/test/testBookingQuery';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -55,6 +56,20 @@ export default function StudentDashboard() {
         getActiveSubscription(user.id),
         getUserCredits(user.id),
       ]);
+
+      // Debug: Log the first booking to see structure
+      if (bookingsData.length > 0) {
+        console.log('=== BOOKING DATA DEBUG ===');
+        console.log('First booking:', bookingsData[0]);
+        console.log('Booking status:', bookingsData[0].status);
+        console.log('Driver object:', bookingsData[0].driver);
+        console.log('Driver type:', typeof bookingsData[0].driver);
+        console.log('Is driver array?:', Array.isArray(bookingsData[0].driver));
+        if (bookingsData[0].driver) {
+          console.log('Driver phone:', bookingsData[0].driver.phone);
+        }
+        console.log('=========================');
+      }
 
       setBookings(bookingsData.slice(0, 5));
       setSubscription(subscriptionData);
@@ -150,6 +165,9 @@ export default function StudentDashboard() {
             <Button size="lg" variant="outline" onClick={() => navigate('/student/timetable')} className="w-full sm:w-auto">
               <Calendar className="mr-2 h-5 w-5" />
               Timetable
+            </Button>
+            <Button size="lg" variant="secondary" onClick={() => testBookingQuery()} className="w-full sm:w-auto">
+              🔍 Test Query
             </Button>
           </div>
         </div>
@@ -272,6 +290,14 @@ export default function StudentDashboard() {
                     </div>
 
                     {/* Driver Info & Contact (Only for Confirmed/In Progress) */}
+                    {(() => {
+                      console.log(`Booking ${booking.id}:`);
+                      console.log('- Status:', booking.status);
+                      console.log('- Has driver:', !!booking.driver);
+                      console.log('- Driver:', booking.driver);
+                      console.log('- Should show contact:', booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress'));
+                      return null;
+                    })()}
                     {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress') && (
                       <div className="p-4 bg-primary/5 border-t border-b">
                         <div className="flex items-center justify-between">
