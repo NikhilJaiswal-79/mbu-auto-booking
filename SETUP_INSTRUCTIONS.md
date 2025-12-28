@@ -64,8 +64,11 @@ Your project includes comprehensive documentation:
 - **FEATURE_SUMMARY.md** - All features explained
 
 ### Technical:
-- **supabase/functions/README.md** - Edge Functions documentation
-- **TODO_TIMETABLE.md** - Implementation progress
+- **JWT_FIX_GUIDE.md** - Authentication troubleshooting
+- **TROUBLESHOOTING_GEMINI.md** - AI extraction issues
+- **BOOKING_SYNC_FIX.md** - Real-time sync documentation
+- **DARK_MODE_IMPLEMENTATION.md** - Theme system
+- **AUTOMATED_BOOKING_SYSTEM.md** - Timetable-based bookings
 
 ## 🎯 Testing Your Setup
 

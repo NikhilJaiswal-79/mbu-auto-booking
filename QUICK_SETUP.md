@@ -50,6 +50,15 @@ Perfect for a college with hundreds of students!
 
 ## ❓ Troubleshooting
 
+### "Invalid JWT" or "code: 401" Error?
+
+**Solution**:
+1. Make sure you're logged in
+2. Refresh the page (Ctrl+F5 or Cmd+Shift+R)
+3. If still failing, log out and log back in
+4. Clear browser cache and cookies
+5. See **JWT_FIX_GUIDE.md** for detailed troubleshooting
+
 ### "Gemini API key not configured" Error?
 
 **Solution**: 
@@ -76,6 +85,8 @@ Perfect for a college with hundreds of students!
 ## 📚 Full Documentation
 
 For detailed instructions, see:
+- **JWT_FIX_GUIDE.md** - Authentication troubleshooting
+- **TROUBLESHOOTING_GEMINI.md** - AI extraction issues
 - **GEMINI_API_SETUP.md** - Complete setup guide
 - **FEATURE_SUMMARY.md** - All features explained
 - **USER_GUIDE.md** - Step-by-step user instructions
