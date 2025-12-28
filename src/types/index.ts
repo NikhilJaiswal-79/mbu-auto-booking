@@ -9,6 +9,11 @@ export type UserRole = 'student' | 'driver';
 export type BookingStatus = 'pending' | 'confirmed' | 'in_progress' | 'completed' | 'cancelled';
 export type PaymentMode = 'subscription' | 'credits' | 'cash';
 export type AddressType = 'home' | 'hostel' | 'relative' | 'other';
+export type Gender = 'male' | 'female' | 'other';
+export type VehicleType = 'bike' | 'car';
+export type RideStatus = 'open' | 'full' | 'completed' | 'cancelled';
+export type RideRequestStatus = 'pending' | 'accepted' | 'rejected';
+export type ParticipantRole = 'host' | 'passenger';
 
 export interface Profile {
   id: string;
@@ -19,6 +24,7 @@ export interface Profile {
   mbu_id: string | null;
   vehicle_number: string | null;
   emergency_contact: string | null;
+  gender: Gender | null;
   created_at: string;
   updated_at: string;
 }
@@ -119,4 +125,53 @@ export interface AutoBookingSettings {
   auto_booking_enabled: boolean;
   created_at: string;
   updated_at: string;
+}
+
+// Ride-sharing types
+export interface Ride {
+  id: string;
+  host_id: string;
+  vehicle_type: VehicleType;
+  vehicle_number: string;
+  pickup_location: string;
+  drop_location: string;
+  departure_date: string; // ISO date string
+  departure_time: string; // HH:MM format
+  available_seats: number;
+  total_seats: number;
+  status: RideStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RideWithHost extends Ride {
+  host?: Profile;
+}
+
+export interface RideRequest {
+  id: string;
+  ride_id: string;
+  requester_id: string;
+  pickup_location: string;
+  status: RideRequestStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RideRequestWithDetails extends RideRequest {
+  requester?: Profile;
+  ride?: Ride;
+}
+
+export interface RideParticipation {
+  id: string;
+  ride_id: string;
+  participant_id: string;
+  role: ParticipantRole;
+  joined_at: string;
+}
+
+export interface RideParticipationWithDetails extends RideParticipation {
+  participant?: Profile;
+  ride?: Ride;
 }

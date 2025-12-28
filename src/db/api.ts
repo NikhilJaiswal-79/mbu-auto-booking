@@ -521,3 +521,368 @@ export const subscribeToMessages = (bookingId: string, callback: (message: any) 
     supabase.removeChannel(channel);
   };
 };
+
+// ==================== RIDE-SHARING API ====================
+
+// Create a new ride
+export const createRide = async (rideData: {
+  host_id: string;
+  vehicle_type: string;
+  vehicle_number: string;
+  pickup_location: string;
+  drop_location: string;
+  departure_date: string;
+  departure_time: string;
+  total_seats: number;
+}) => {
+  const { data, error } = await supabase
+    .from('rides')
+    .insert({
+      ...rideData,
+      available_seats: rideData.total_seats
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error('createRide error:', error);
+    throw error;
+  }
+
+  return data;
+};
+
+// Get available rides (with gender filtering)
+export const getAvailableRides = async (userGender: string, destination?: string) => {
+  // First, get all rides
+  const { data: rides, error: ridesError } = await supabase
+    .from('rides')
+    .select('*')
+    .in('status', ['open', 'full'])
+    .gte('departure_date', new Date().toISOString().split('T')[0])
+    .order('departure_date', { ascending: true })
+    .order('departure_time', { ascending: true });
+
+  if (ridesError) {
+    console.error('getAvailableRides error:', ridesError);
+    throw ridesError;
+  }
+
+  if (!rides || rides.length === 0) {
+    return [];
+  }
+
+  // Get all unique host IDs
+  const hostIds = [...new Set(rides.map(r => r.host_id))];
+
+  // Fetch all hosts
+  const { data: hosts, error: hostsError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, gender, role')
+    .in('id', hostIds);
+
+  if (hostsError) {
+    console.error('Error fetching hosts:', hostsError);
+  }
+
+  // Create a map of host ID to host data
+  const hostMap = new Map();
+  if (hosts) {
+    hosts.forEach(host => hostMap.set(host.id, host));
+  }
+
+  // Combine rides with host data and filter by gender
+  let ridesWithHosts = rides.map(ride => ({
+    ...ride,
+    host: hostMap.get(ride.host_id) || null
+  })).filter(ride => {
+    // Only show rides from same gender
+    return ride.host && ride.host.gender === userGender;
+  });
+
+  // Filter by destination if provided
+  if (destination) {
+    ridesWithHosts = ridesWithHosts.filter(ride => 
+      ride.drop_location.toLowerCase().includes(destination.toLowerCase())
+    );
+  }
+
+  return ridesWithHosts;
+};
+
+// Get my hosted rides
+export const getMyHostedRides = async (hostId: string) => {
+  const { data: rides, error } = await supabase
+    .from('rides')
+    .select('*')
+    .eq('host_id', hostId)
+    .order('departure_date', { ascending: false })
+    .order('departure_time', { ascending: false });
+
+  if (error) {
+    console.error('getMyHostedRides error:', error);
+    throw error;
+  }
+
+  return Array.isArray(rides) ? rides : [];
+};
+
+// Get ride requests for a specific ride (with gender filtering)
+export const getRideRequests = async (rideId: string, hostGender: string) => {
+  // First, get all requests for this ride
+  const { data: requests, error: requestsError } = await supabase
+    .from('ride_requests')
+    .select('*')
+    .eq('ride_id', rideId)
+    .eq('status', 'pending')
+    .order('created_at', { ascending: true });
+
+  if (requestsError) {
+    console.error('getRideRequests error:', requestsError);
+    throw requestsError;
+  }
+
+  if (!requests || requests.length === 0) {
+    return [];
+  }
+
+  // Get all unique requester IDs
+  const requesterIds = [...new Set(requests.map(r => r.requester_id))];
+
+  // Fetch all requesters
+  const { data: requesters, error: requestersError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, gender, role, mbu_id')
+    .in('id', requesterIds);
+
+  if (requestersError) {
+    console.error('Error fetching requesters:', requestersError);
+  }
+
+  // Create a map of requester ID to requester data
+  const requesterMap = new Map();
+  if (requesters) {
+    requesters.forEach(requester => requesterMap.set(requester.id, requester));
+  }
+
+  // Combine requests with requester data and filter by gender
+  const requestsWithDetails = requests.map(request => ({
+    ...request,
+    requester: requesterMap.get(request.requester_id) || null
+  })).filter(request => {
+    // Only show requests from same gender
+    return request.requester && request.requester.gender === hostGender;
+  });
+
+  return requestsWithDetails;
+};
+
+// Create a ride request
+export const createRideRequest = async (requestData: {
+  ride_id: string;
+  requester_id: string;
+  pickup_location: string;
+}) => {
+  const { data, error } = await supabase
+    .from('ride_requests')
+    .insert(requestData)
+    .select()
+    .single();
+
+  if (error) {
+    console.error('createRideRequest error:', error);
+    throw error;
+  }
+
+  return data;
+};
+
+// Accept a ride request
+export const acceptRideRequest = async (requestId: string, rideId: string, requesterId: string) => {
+  // Start a transaction-like operation
+  // 1. Update request status to accepted
+  const { error: requestError } = await supabase
+    .from('ride_requests')
+    .update({ status: 'accepted' })
+    .eq('id', requestId);
+
+  if (requestError) {
+    console.error('acceptRideRequest - request update error:', requestError);
+    throw requestError;
+  }
+
+  // 2. Create participation record
+  const { error: participationError } = await supabase
+    .from('ride_participations')
+    .insert({
+      ride_id: rideId,
+      participant_id: requesterId,
+      role: 'passenger'
+    });
+
+  if (participationError) {
+    console.error('acceptRideRequest - participation error:', participationError);
+    throw participationError;
+  }
+
+  // 3. Decrease available seats
+  const { data: ride, error: rideError } = await supabase
+    .from('rides')
+    .select('available_seats')
+    .eq('id', rideId)
+    .single();
+
+  if (rideError) {
+    console.error('acceptRideRequest - ride fetch error:', rideError);
+    throw rideError;
+  }
+
+  const { error: updateError } = await supabase
+    .from('rides')
+    .update({ available_seats: ride.available_seats - 1 })
+    .eq('id', rideId);
+
+  if (updateError) {
+    console.error('acceptRideRequest - ride update error:', updateError);
+    throw updateError;
+  }
+
+  return true;
+};
+
+// Reject a ride request
+export const rejectRideRequest = async (requestId: string) => {
+  const { error } = await supabase
+    .from('ride_requests')
+    .update({ status: 'rejected' })
+    .eq('id', requestId);
+
+  if (error) {
+    console.error('rejectRideRequest error:', error);
+    throw error;
+  }
+
+  return true;
+};
+
+// Get my ride requests
+export const getMyRideRequests = async (requesterId: string) => {
+  // First, get all requests
+  const { data: requests, error: requestsError } = await supabase
+    .from('ride_requests')
+    .select('*')
+    .eq('requester_id', requesterId)
+    .order('created_at', { ascending: false });
+
+  if (requestsError) {
+    console.error('getMyRideRequests error:', requestsError);
+    throw requestsError;
+  }
+
+  if (!requests || requests.length === 0) {
+    return [];
+  }
+
+  // Get all unique ride IDs
+  const rideIds = [...new Set(requests.map(r => r.ride_id))];
+
+  // Fetch all rides
+  const { data: rides, error: ridesError } = await supabase
+    .from('rides')
+    .select('*')
+    .in('id', rideIds);
+
+  if (ridesError) {
+    console.error('Error fetching rides:', ridesError);
+  }
+
+  // Create a map of ride ID to ride data
+  const rideMap = new Map();
+  if (rides) {
+    rides.forEach(ride => rideMap.set(ride.id, ride));
+  }
+
+  // Combine requests with ride data
+  const requestsWithDetails = requests.map(request => ({
+    ...request,
+    ride: rideMap.get(request.ride_id) || null
+  }));
+
+  return requestsWithDetails;
+};
+
+// Get ride participations (passengers for a ride)
+export const getRideParticipants = async (rideId: string) => {
+  // First, get all participations
+  const { data: participations, error: participationsError } = await supabase
+    .from('ride_participations')
+    .select('*')
+    .eq('ride_id', rideId)
+    .order('joined_at', { ascending: true });
+
+  if (participationsError) {
+    console.error('getRideParticipants error:', participationsError);
+    throw participationsError;
+  }
+
+  if (!participations || participations.length === 0) {
+    return [];
+  }
+
+  // Get all unique participant IDs
+  const participantIds = [...new Set(participations.map(p => p.participant_id))];
+
+  // Fetch all participants
+  const { data: participants, error: participantsError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, gender, role, mbu_id')
+    .in('id', participantIds);
+
+  if (participantsError) {
+    console.error('Error fetching participants:', participantsError);
+  }
+
+  // Create a map of participant ID to participant data
+  const participantMap = new Map();
+  if (participants) {
+    participants.forEach(participant => participantMap.set(participant.id, participant));
+  }
+
+  // Combine participations with participant data
+  const participationsWithDetails = participations.map(participation => ({
+    ...participation,
+    participant: participantMap.get(participation.participant_id) || null
+  }));
+
+  return participationsWithDetails;
+};
+
+// Cancel a ride
+export const cancelRide = async (rideId: string) => {
+  const { error } = await supabase
+    .from('rides')
+    .update({ status: 'cancelled' })
+    .eq('id', rideId);
+
+  if (error) {
+    console.error('cancelRide error:', error);
+    throw error;
+  }
+
+  return true;
+};
+
+// Complete a ride
+export const completeRide = async (rideId: string) => {
+  const { error } = await supabase
+    .from('rides')
+    .update({ status: 'completed' })
+    .eq('id', rideId);
+
+  if (error) {
+    console.error('completeRide error:', error);
+    throw error;
+  }
+
+  return true;
+};
