@@ -89,6 +89,8 @@
   - [x] Display phone numbers when ride is confirmed
   - [x] Add click-to-call functionality
   - [x] Test real-time messaging
+  - [x] Redesign booking cards with prominent contact section
+  - [x] Make phone and chat button impossible to miss
 - [ ] Step 19: Implement automated timetable-based booking system
   - [x] Create database schema updates
   - [x] Set up Gemini AI integration
@@ -125,7 +127,7 @@
 - **JWT AUTHENTICATION FIXED:** AI extraction now works using direct fetch with anon key (no more JWT errors)
 - **CHAT FEATURE ADDED:** Real-time messaging between drivers and students with phone number display
 - **CLICK-TO-CALL:** Phone numbers are clickable for direct calling when ride is confirmed
-- **DEBUG LOGGING ADDED:** Comprehensive console logging to debug chat/phone display issues
+- **UI REDESIGNED:** Booking cards now have prominent blue contact section showing phone and chat
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
 
 ## Documentation Created
@@ -145,9 +147,10 @@
 - `JWT_AND_CHAT_IMPLEMENTATION.md` - Complete guide for JWT fix and chat feature
 - `REACT_IMPORT_FIX.md` - Fix for React useState null reference error
 - `GEMINI_API_SETUP.md` - Complete setup guide for Gemini API key
-- `CHAT_PHONE_DEBUG_GUIDE.md` - Debugging guide for chat and phone display issues
-- `DEBUGGING_SUMMARY.md` - Technical summary of current issues
-- `QUICK_ACTION_GUIDE.md` - Quick action steps to fix current issues
+- `CHAT_PHONE_DEBUG_GUIDE.md` - Debugging guide for chat and phone display issues (deprecated)
+- `DEBUGGING_SUMMARY.md` - Technical summary of issues (deprecated)
+- `QUICK_ACTION_GUIDE.md` - Quick action steps (deprecated)
+- `CHAT_PHONE_UI_REDESIGN.md` - Complete guide for new prominent contact UI
 
 ## Current Status
 ✅ **Application is fully functional**
@@ -162,7 +165,7 @@
 ✅ **Real-time chat between drivers and students**
 ✅ **Phone numbers displayed with click-to-call**
 ✅ **React import error fixed**
-✅ **Debug logging added for troubleshooting**
+✅ **Prominent contact section with blue background**
+✅ **Chat and phone impossible to miss!**
 ⏳ **Google OAuth optional (requires setup)**
 ⏳ **Gemini API key required for AI extraction (user setup needed)**
-🔍 **Chat/phone display - debugging in progress (waiting for console logs)**

@@ -17,7 +17,8 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Role-based access control (Student/Driver)
 \n### 2.2 Student Profile Management
 
-- Name and MBU ID\n- Phone number\n- Parent/guardian emergency contact
+- Name and MBU ID
+- Phone number\n- Parent/guardian emergency contact
 - Saved home address
 - Multiple saved addresses support (Home, Hostel, Relative)
 
@@ -56,14 +57,21 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
   - Make booking unavailable to other drivers
   - Notify student with:\n    - Driver name
     - Vehicle number
-    - Driver phone number
+    - Driver phone number (displayed prominently as clickable link)
     - Estimated arrival time (30 seconds for instant bookings)
-  - Notify driver with:
+    - Chat button (enabled immediately)\n  - Notify driver with:
     - Student name
-    - Student phone number
+    - Student phone number (displayed prominently as clickable link)\n    - Chat button (enabled immediately)
   - Enable chat functionality between student and driver
-  - Display chat button and clickable phone number on both student and driver dashboards
-- If booking is already accepted:
+  - **Student Dashboard Display (after driver acceptance):**
+    - Driver name and vehicle number
+    - Driver phone number as clickable link with call icon
+    - Chat button with unread message badge
+    - Complete Ride button\n    - Cancel Ride option (disabled after acceptance)
+  - **Driver Dashboard Display (after acceptance):**
+    - Student name\n    - Student phone number as clickable link with call icon
+    - Chat button with unread message badge
+    - Ride status indicator\n- If booking is already accepted:
   - Display message: 'This booking has already been accepted by another driver'
   - Remove booking from driver's available requests list
 \n#### 2.4.5 Ride Management
@@ -89,15 +97,15 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 #### 2.5.2 Chat Interface
 
 - Real-time messaging between student and assigned driver
-- Display contact information:\n  - Student view: Driver name and phone number at top of chat
-  - Driver view: Student name and phone number at top of chat
+- Display contact information:\n  - Student view: Driver name and phone number at top of chat (clickable for calling)
+  - Driver view: Student name and phone number at top of chat (clickable for calling)
 - Message input field with send button
 - Timestamp for each message
 - Read receipts for delivered messages
-- Notification badges for unread messages\n\n#### 2.5.3 Chat Features
+- Notification badges for unread messages
+\n#### 2.5.3 Chat Features
 
-- Text messaging only
-- Character limit: 500 characters per message
+- Text messaging only\n- Character limit: 500 characters per message
 - Auto-scroll to latest message
 - Message history accessible in ride history
 - Chat disabled after ride completion
@@ -106,8 +114,10 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Phone numbers displayed prominently in chat header
 - Click-to-call functionality for quick phone contact
 - Contact information visible only for active/confirmed rides
-- Phone number displayed as clickable link on both student and driver dashboards once booking is confirmed
-- Dashboard shows driver/student phone number next to chat button for easy access
+- **Phone number displayed as clickable link on both student and driver dashboards once booking is confirmed**
+- **Dashboard shows driver/student phone number next to chat button for easy access**
+- **Phone number appears immediately after driver accepts the ride**
+- **Both chat button and phone number remain visible throughout ride duration**
 - Information hidden after ride completion for privacy
 
 ### 2.6 Automated Timetable-Based Booking
@@ -121,36 +131,38 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 
 - Students can upload college timetable (PDF or image format)
 - Alternatively, students can manually enter weekly schedule
-- System uses Gemini AI to extract:
-  - First class start time for each day
-  - Last class end time for each day\n  - Days of the week (Monday to Friday)
-- Ignore empty slots at the beginning or end of the day
+- System uses Gemini AI to extract:\n  - First class start time for each day
+  - Last class end time for each day
+  - Days of the week (Monday to Friday)\n- Ignore empty slots at the beginning or end of the day
 - Ignore lunch breaks and empty slots in between classes
 - Example: If Thursday timetable shows slots until 04:45 PM but last class ends at 03:45 PM, system records 03:45 PM as college end time
 
 #### 2.6.3 Ride Timing Configuration
 
-- Students define timing offsets in settings menu:\n  - Morning Ride Offset: How many minutes before first class should auto arrive at home
+- Students define timing offsets in settings menu:
+  - Morning Ride Offset: How many minutes before first class should auto arrive at home
   - Evening Ride Offset: How many minutes after last class should auto arrive at college
 - Ride timing calculation:
   - Morning Ride Time = First Class Start Time − Morning Ride Offset
   - Evening Ride Time = Last Class End Time + Evening Ride Offset
 \n#### 2.6.4 Automatic Daily Booking Logic
 
-- Nightly scheduled job runs every day at 8:00 PM\n- For each eligible student, system:\n  1. Checks timetable for next day
-  2. Verifies next day is not:\n     - A leave day (student-added leave)\n     - An official holiday (from academic calendar)
+- Nightly scheduled job runs every day at 8:00 PM\n- For each eligible student, system:
+  1. Checks timetable for next day
+  2. Verifies next day is not:\n     - A leave day (student-added leave)
+     - An official holiday (from academic calendar)
      - Saturday or Sunday (default holidays)
-  3. Automatically creates advance bookings for:\n     - Morning ride (Home → MBU)
-     - Evening ride (MBU → Home)
-  4. Sets booking status to PENDING
-  5. Marks bookings as 'Advance Auto-Generated Booking'\n\n#### 2.6.5 Payment Method Selection for Auto Bookings
+  3. Automatically creates advance bookings for:\n     - Morning ride (Home → MBU)\n     - Evening ride (MBU → Home)
+  4. Sets booking status to PENDING\n  5. Marks bookings as 'Advance Auto-Generated Booking'\n\n#### 2.6.5 Payment Method Selection for Auto Bookings
 
 - Students set default payment method in settings:\n  - Subscription (if active)
-  - Credits\n  - Cash/Online
+  - Credits
+  - Cash/Online
 - Payment selection logic:
   - If Subscription is active → use subscription\n  - Else if Credits are available → use credits
   - Else → fallback to cash/online
-\n### 2.7 Leave and Holiday Management
+
+### 2.7 Leave and Holiday Management
 
 #### 2.7.1 Student Leave Feature
 
@@ -158,18 +170,20 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Leave management interface displays:
   - Calendar view showing current month
   - List of previously added leave dates
-  - 'Add Leave' button\n- Leave options:
-  - Single day leave: Select date from calendar
-  - Date range leave: Select start date and end date
+  - 'Add Leave' button
+- Leave options:
+  - Single day leave: Select date from calendar\n  - Date range leave: Select start date and end date
 - Students can view, edit, or delete existing leave entries
-- On leave days:\n  - No auto bookings generated
+- On leave days:
+  - No auto bookings generated
   - No driver requests sent
 \n#### 2.7.2 AI-Based Holiday Detection
 
 - Students access 'Upload Academic Calendar' option in settings menu\n- Upload interface allows PDF file selection
 - PDF contains monthly calendars in tabular format with dates in rows
 - After upload, system displays 'Extract Holidays' button
-- Gemini AI scans the calendar PDF and automatically:\n  - Identifies dates marked as holidays
+- Gemini AI scans the calendar PDF and automatically:
+  - Identifies dates marked as holidays
   - Marks those dates as official holidays in the system
   - Displays extracted holiday list for student review
 - Students can view extracted holidays in 'Holidays' section under settings
@@ -185,13 +199,12 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
   - Pickup location\n  - Drop location
   - Ride time
   - Distance and estimated fare
-  - Payment mode
-\n#### 2.8.2 Driver Acceptance Rules
+  - Payment mode\n\n#### 2.8.2 Driver Acceptance Rules
 
-- Drivers can:\n  - Accept request
-  - Ignore request
+- Drivers can:\n  - Accept request\n  - Ignore request
   - Reject request
-- Once driver accepts:\n  - Booking assigned to that driver
+- Once driver accepts:
+  - Booking assigned to that driver
   - Status updated to CONFIRMED
   - Booking removed from other drivers' lists
   - Student receives confirmation notification
@@ -219,8 +232,7 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Low-balance alerts in UI
 - Credits never expire
 - Applicable only for home-to-MBU and MBU-to-home routes
-- Online payment only (dummy payment page)
-
+- Online payment only (dummy payment page)\n
 #### 2.9.3 Cash Payment
 
 - Available for on-the-spot rides or advance bookings
@@ -230,8 +242,10 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Students can enter and save home address
 - Quick selection of saved addresses during booking
 - Support for multiple saved addresses (Home, Hostel, Relative)
-\n### 2.11 Ride History\n
-- Maintain complete ride history for students\n- Maintain complete ride history for drivers
+\n### 2.11 Ride History
+
+- Maintain complete ride history for students
+- Maintain complete ride history for drivers
 - Display past bookings with details
 - Ride history automatically updated when student clicks 'Complete Ride'
 - History shows ride status: Completed, Cancelled, or In Progress
@@ -245,7 +259,8 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Smooth transition animation when switching themes
 
 ## 3. Technical Requirements
-\n### 3.1 Development Standards
+
+### 3.1 Development Standards
 
 - Use official SDK or REST API (no platform-specific abstractions)
 - Expose all backend and frontend code as editable source files
@@ -274,8 +289,7 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
   - Return 401 status with clear error message for invalid/expired tokens
   - Implement refresh token mechanism for seamless re-authentication
 - Frontend JWT handling:\n  - Store JWT in httpOnly cookies or secure localStorage
-  - Include token in Authorization header: 'Bearer YOUR_JWT_TOKEN'
-  - Implement automatic token refresh before expiration
+  - Include token in Authorization header: 'Bearer YOUR_JWT_TOKEN'\n  - Implement automatic token refresh before expiration
   - Handle 401 responses by redirecting to login\n  - Clear stored tokens on logout
 - Security best practices:
   - Never expose JWT_SECRET in client-side code
@@ -327,8 +341,7 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Implement atomic operations to prevent race conditions during booking acceptance
 - Real-time chat message delivery using WebSocket or similar technology
 - Instant notification delivery for booking updates and chat messages
-
-### 3.6 Scheduled Background Jobs
+\n### 3.6 Scheduled Background Jobs
 
 - Implement nightly scheduled job at 8:00 PM for automatic booking generation
 - Job must check timetables, leaves, and holidays for all eligible students
@@ -343,8 +356,7 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 
 - Implement real-time messaging using WebSocket or Socket.io
 - Store chat messages in database with timestamps
-- Associate chat messages with specific booking IDs
-- Implement message delivery confirmation
+- Associate chat messages with specific booking IDs\n- Implement message delivery confirmation
 - Handle offline message queuing and delivery
 - Ensure chat data privacy and encryption
 - **Dashboard Integration:**
@@ -379,8 +391,7 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 - Saturday and Sunday are default holidays
 - No bookings generated on student leave days or official holidays
 - Students must complete initial setup (address, timetable, settings) for auto booking to activate
-
-### 4.5 Ride Completion Rules
+\n### 4.5 Ride Completion Rules
 
 - 'Complete Ride' button appears only after ride status changes to IN_PROGRESS
 - Only student can mark ride as completed
@@ -399,4 +410,5 @@ A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu Unive
 
 ## 5. Design Style\n
 - Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents
-- Layout: Card-based design with clear separation between booking options, ride details, and payment methods; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, and payment preferences; floating chat button with unread message badge positioned prominently on dashboard; clickable phone number displayed next to chat button; full-screen chat interface with contact information header\n- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators, message bubbles with distinct colors for sender/receiver, timestamp in light gray below each message\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, chat notification badges, click-to-call phone number links with phone icon, message send button with loading state, retry and manual entry buttons for failed AI extractions
+- Layout: Card-based design with clear separation between booking options, ride details, and payment methods; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, and payment preferences; floating chat button with unread message badge positioned prominently on dashboard; clickable phone number displayed next to chat button; full-screen chat interface with contact information header
+- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators, message bubbles with distinct colors for sender/receiver, timestamp in light gray below each message\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, chat notification badges, click-to-call phone number links with phone icon, message send button with loading state, retry and manual entry buttons for failed AI extractions

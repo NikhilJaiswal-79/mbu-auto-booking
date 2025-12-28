@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { getPendingBookings, getDriverBookings, acceptBooking } from '@/db/api';
 import type { BookingWithDetails } from '@/types';
 import { toast } from 'sonner';
-import { MapPin, Clock, CreditCard, CheckCircle, XCircle, History, RefreshCw, MessageCircle, Phone } from 'lucide-react';
+import { MapPin, Clock, CreditCard, CheckCircle, XCircle, History, RefreshCw, MessageCircle, Phone, User } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import Chat from '@/components/Chat';
 
@@ -48,13 +48,6 @@ export default function DriverDashboard() {
         getPendingBookings(),
         getDriverBookings(user.id),
       ]);
-
-      console.log('Driver bookings loaded:', myRides);
-      console.log('First driver booking:', myRides[0]);
-      if (myRides[0]) {
-        console.log('First booking student:', myRides[0].student);
-        console.log('First booking status:', myRides[0].status);
-      }
 
       // Check for new bookings
       if (isAutoRefresh && pending.length > pendingBookings.length) {
@@ -277,66 +270,71 @@ export default function DriverDashboard() {
             ) : (
               <div className="space-y-4">
                 {myBookings.map((booking) => (
-                  <div key={booking.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="flex-1 space-y-1">
-                      <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">{booking.pickup_location}</span>
-                        <span className="text-muted-foreground">→</span>
-                        <span className="font-medium">{booking.drop_location}</span>
+                  <div key={booking.id} className="border rounded-lg overflow-hidden">
+                    {/* Booking Header */}
+                    <div className="flex items-center justify-between p-4 bg-muted/50">
+                      <div className="flex-1 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-muted-foreground" />
+                          <span className="font-medium">{booking.pickup_location}</span>
+                          <span className="text-muted-foreground">→</span>
+                          <span className="font-medium">{booking.drop_location}</span>
+                        </div>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {new Date(booking.created_at).toLocaleString()}
+                          </span>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <span className="flex items-center gap-1">
-                          <Clock className="h-3 w-3" />
-                          {new Date(booking.created_at).toLocaleString()}
-                        </span>
-                        {booking.student && (
-                          <div className="flex flex-col gap-1">
-                            <span>Student: {booking.student.full_name}</span>
-                            {(() => {
-                              console.log('Driver - Checking phone display for booking:', booking.id);
-                              console.log('Driver - Status:', booking.status);
-                              console.log('Driver - Student phone:', booking.student.phone);
-                              console.log('Driver - Should show:', (booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student.phone);
-                              return null;
-                            })()}
-                            {(booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student.phone && (
-                              <div className="flex items-center gap-1">
-                                <Phone className="h-3 w-3" />
+                      <Badge className={getStatusColor(booking.status)}>
+                        {booking.status.replace('_', ' ')}
+                      </Badge>
+                    </div>
+
+                    {/* Student Info & Contact (Only for Confirmed/In Progress) */}
+                    {booking.student && (booking.status === 'confirmed' || booking.status === 'in_progress') && (
+                      <div className="p-4 bg-primary/5 border-t border-b">
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-primary" />
+                              <span className="font-semibold">Student: {booking.student.full_name}</span>
+                            </div>
+                            {booking.student.phone && (
+                              <div className="flex items-center gap-2">
+                                <Phone className="h-4 w-4 text-primary" />
                                 <a
                                   href={`tel:${booking.student.phone}`}
-                                  className="text-primary hover:underline text-xs"
+                                  className="text-primary hover:underline font-medium"
                                 >
-                                  {booking.student.phone}
+                                  📞 {booking.student.phone}
                                 </a>
                               </div>
                             )}
                           </div>
-                        )}
+                          <Button
+                            variant="default"
+                            size="sm"
+                            onClick={() => setChatBookingId(booking.id)}
+                            className="gap-2"
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                            Chat with Student
+                          </Button>
+                        </div>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge className={getStatusColor(booking.status)}>
-                        {booking.status.replace('_', ' ')}
-                      </Badge>
-                      {(() => {
-                        console.log('Driver - Checking chat button for booking:', booking.id);
-                        console.log('Driver - Status:', booking.status);
-                        console.log('Driver - Has student:', !!booking.student);
-                        console.log('Driver - Should show chat:', (booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student);
-                        return null;
-                      })()}
-                      {(booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setChatBookingId(booking.id)}
-                        >
-                          <MessageCircle className="h-4 w-4 mr-1" />
-                          Chat
-                        </Button>
-                      )}
-                    </div>
+                    )}
+
+                    {/* Student Info (Other statuses) */}
+                    {booking.student && booking.status !== 'confirmed' && booking.status !== 'in_progress' && (
+                      <div className="p-4 bg-muted/30 border-t border-b">
+                        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <User className="h-4 w-4" />
+                          <span>Student: {booking.student.full_name}</span>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>
