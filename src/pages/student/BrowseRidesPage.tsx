@@ -67,7 +67,7 @@ export default function BrowseRidesPage() {
     }
 
     if (!startAddress || !endAddress) {
-      toast.error('Please select both start and end addresses');
+      toast.error('Please select both pickup and drop locations');
       return;
     }
 
@@ -94,7 +94,7 @@ export default function BrowseRidesPage() {
     if (startAddress && endAddress) {
       handleSearch();
     } else {
-      toast.info('Please select addresses and click Search');
+      toast.info('Please select pickup and drop locations and click Search');
     }
   };
 
@@ -175,15 +175,15 @@ export default function BrowseRidesPage() {
         <Card className="mb-6">
           <CardHeader>
             <CardTitle>Search for Rides</CardTitle>
-            <CardDescription>Select your start and end addresses to find matching rides</CardDescription>
+            <CardDescription>Select your pickup and drop locations to find matching rides</CardDescription>
           </CardHeader>
           <CardContent>
             <div className="grid gap-4 md:grid-cols-2 mb-4">
               <div>
-                <Label className="mb-2 block">Start Address</Label>
+                <Label className="mb-2 block">Pickup Location</Label>
                 <Select value={startAddress} onValueChange={setStartAddress}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select start address" />
+                    <SelectValue placeholder="Select pickup location" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="home">🏠 Home</SelectItem>
@@ -197,10 +197,10 @@ export default function BrowseRidesPage() {
                 </Select>
               </div>
               <div>
-                <Label className="mb-2 block">End Address</Label>
+                <Label className="mb-2 block">Drop Location</Label>
                 <Select value={endAddress} onValueChange={setEndAddress}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Select end address" />
+                    <SelectValue placeholder="Select drop location" />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="home">🏠 Home</SelectItem>
@@ -238,8 +238,8 @@ export default function BrowseRidesPage() {
               <h3 className="text-lg font-semibold mb-2">No rides available</h3>
               <p className="text-muted-foreground mb-4">
                 {startAddress && endAddress
-                  ? 'No rides found matching your addresses. Try different locations or offer your own ride!'
-                  : 'Select your start and end addresses, then click Search to find matching rides.'}
+                  ? 'No rides found matching your locations. Try different locations or offer your own ride!'
+                  : 'Select your pickup and drop locations, then click Search to find matching rides.'}
               </p>
               <Button onClick={() => navigate('/student/rides/offer')} className="bg-green-500 hover:bg-green-600">
                 Offer a Ride

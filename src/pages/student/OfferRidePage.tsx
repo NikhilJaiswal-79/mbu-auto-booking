@@ -25,7 +25,6 @@ const offerRideSchema = z.object({
     required_error: 'Please select drop location',
   }),
   departure_date: z.string().min(1, 'Departure date is required'),
-  departure_time: z.string().min(1, 'Departure time is required'),
   total_seats: z.string().min(1, 'Number of seats is required'),
 });
 
@@ -42,7 +41,6 @@ export default function OfferRidePage() {
       pickup_location: undefined,
       drop_location: undefined,
       departure_date: '',
-      departure_time: '',
       total_seats: '',
     },
   });
@@ -68,7 +66,7 @@ export default function OfferRidePage() {
         pickup_location: data.pickup_location,
         drop_location: data.drop_location,
         departure_date: data.departure_date,
-        departure_time: data.departure_time,
+        departure_time: '00:00', // Default time since time selection is removed
         total_seats: parseInt(data.total_seats),
       });
       toast.success('Ride offered successfully!');
@@ -197,20 +195,6 @@ export default function OfferRidePage() {
                         <FormLabel>Departure Date</FormLabel>
                         <FormControl>
                           <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="departure_time"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Departure Time</FormLabel>
-                        <FormControl>
-                          <Input type="time" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>

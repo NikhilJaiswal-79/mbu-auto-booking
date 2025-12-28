@@ -184,6 +184,9 @@
 ✅ **Riders can see students looking for same route**
 ✅ **Display student name and request timestamp**
 ✅ **Exact address matching with gender filtering**
+✅ **Departure Time removed from rider's offer form**
+✅ **UI terminology updated: Pickup Location / Drop Location**
+✅ **Backend matching logic verified and working**
 ⏳ **Chat and phone display (deferred for later)**
 ⏳ **Google OAuth optional (requires setup)**
 ⏳ **Gemini API key required for AI extraction (user setup needed)**
