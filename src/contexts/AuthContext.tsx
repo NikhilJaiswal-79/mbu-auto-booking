@@ -65,9 +65,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = async () => {
-    const { data, error } = await supabase.auth.signInWithSSO({
-      domain: 'miaoda-gg.com',
-      options: { redirectTo: window.location.origin },
+    const { data, error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: window.location.origin,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
+      },
     });
 
     if (error) {
@@ -76,7 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     if (data?.url) {
-      window.open(data.url, '_self');
+      window.location.href = data.url;
     }
   };
 
