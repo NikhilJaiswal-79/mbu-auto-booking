@@ -21,9 +21,18 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Call Gemini API for holiday extraction
+    // Get Gemini API key from environment
+    const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+    if (!GEMINI_API_KEY) {
+      return new Response(
+        JSON.stringify({ error: "Gemini API key not configured. Please add GEMINI_API_KEY to Supabase secrets." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // Call official Gemini API for holiday extraction
     const geminiResponse = await fetch(
-      "https://api-integrations.appmedo.com/app-8jbyerrqc64h/api-pLVzJnE6NKDL/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse",
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: {
@@ -32,7 +41,6 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           contents: [
             {
-              role: "user",
               parts: [
                 {
                   text: `You are an academic calendar analyzer. Extract all holiday dates from this academic calendar image.
@@ -54,8 +62,8 @@ Return the data in this EXACT JSON format:
 Return ONLY the JSON, no additional text.`,
                 },
                 {
-                  inlineData: {
-                    mimeType: mimeType || "image/jpeg",
+                  inline_data: {
+                    mime_type: mimeType || "image/jpeg",
                     data: imageData,
                   },
                 },
@@ -75,24 +83,14 @@ Return ONLY the JSON, no additional text.`,
       );
     }
 
-    // Parse SSE response
-    const responseText = await geminiResponse.text();
-    const lines = responseText.split("\n");
+    const responseData = await geminiResponse.json();
+    
+    // Extract text from Gemini response
     let extractedText = "";
-
-    for (const line of lines) {
-      if (line.startsWith("data: ")) {
-        try {
-          const jsonData = JSON.parse(line.substring(6));
-          if (jsonData.candidates && jsonData.candidates[0]?.content?.parts) {
-            for (const part of jsonData.candidates[0].content.parts) {
-              if (part.text) {
-                extractedText += part.text;
-              }
-            }
-          }
-        } catch (e) {
-          console.error("Error parsing SSE line:", e);
+    if (responseData.candidates && responseData.candidates[0]?.content?.parts) {
+      for (const part of responseData.candidates[0].content.parts) {
+        if (part.text) {
+          extractedText += part.text;
         }
       }
     }
