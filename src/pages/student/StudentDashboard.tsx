@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle, MessageCircle, Phone } from 'lucide-react';
+import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle, MessageCircle, Phone, Car } from 'lucide-react';
 import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBooking, completeBooking } from '@/db/api';
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
@@ -242,6 +242,52 @@ export default function StudentDashboard() {
               <Button variant="outline" className="h-24 flex-col" onClick={() => navigate('/student/profile')}>
                 <User className="h-6 w-6 mb-2" />
                 <span>My Profile</span>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Ride Sharing Section */}
+        <Card className="border-green-200 dark:border-green-800">
+          <CardHeader className="bg-green-50 dark:bg-green-950/20">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                <Car className="h-6 w-6 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-green-700 dark:text-green-400">Ride Sharing</CardTitle>
+                <CardDescription>Share rides with fellow students and save money</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <div className="grid gap-4 md:grid-cols-3">
+              <Button
+                variant="outline"
+                className="h-32 flex-col border-green-200 hover:bg-green-50 dark:border-green-800 dark:hover:bg-green-950/20"
+                onClick={() => navigate('/student/rides/offer')}
+              >
+                <Car className="h-8 w-8 mb-2 text-green-600 dark:text-green-400" />
+                <span className="font-semibold">Offer a Ride</span>
+                <span className="text-xs text-muted-foreground">Share your vehicle</span>
+              </Button>
+              <Button
+                variant="outline"
+                className="h-32 flex-col border-green-200 hover:bg-green-50 dark:border-green-800 dark:hover:bg-green-950/20"
+                onClick={() => navigate('/student/rides/browse')}
+              >
+                <MapPin className="h-8 w-8 mb-2 text-green-600 dark:text-green-400" />
+                <span className="font-semibold">Find a Ride</span>
+                <span className="text-xs text-muted-foreground">Browse available rides</span>
+              </Button>
+              <Button
+                variant="outline"
+                className="h-32 flex-col border-green-200 hover:bg-green-50 dark:border-green-800 dark:hover:bg-green-950/20"
+                onClick={() => navigate('/student/rides/my-rides')}
+              >
+                <History className="h-8 w-8 mb-2 text-green-600 dark:text-green-400" />
+                <span className="font-semibold">My Rides</span>
+                <span className="text-xs text-muted-foreground">Manage your rides</span>
               </Button>
             </div>
           </CardContent>

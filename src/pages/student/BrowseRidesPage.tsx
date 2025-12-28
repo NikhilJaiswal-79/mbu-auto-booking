@@ -1,0 +1,295 @@
+import { useState, useEffect } from 'react';
+import { useAuth } from '@/contexts/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import { getAvailableRides, createRideRequest } from '@/db/api';
+import type { RideWithHost } from '@/types';
+import { toast } from 'sonner';
+import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, Search, User } from 'lucide-react';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogFooter,
+} from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+
+export default function BrowseRidesPage() {
+  const { user, profile } = useAuth();
+  const navigate = useNavigate();
+  const [rides, setRides] = useState<RideWithHost[]>([]);
+  const [filteredRides, setFilteredRides] = useState<RideWithHost[]>([]);
+  const [searchDestination, setSearchDestination] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [requestLoading, setRequestLoading] = useState(false);
+  const [selectedRide, setSelectedRide] = useState<RideWithHost | null>(null);
+  const [pickupLocation, setPickupLocation] = useState('');
+
+  useEffect(() => {
+    loadRides();
+  }, [profile]);
+
+  useEffect(() => {
+    if (searchDestination) {
+      const filtered = rides.filter(ride =>
+        ride.drop_location.toLowerCase().includes(searchDestination.toLowerCase())
+      );
+      setFilteredRides(filtered);
+    } else {
+      setFilteredRides(rides);
+    }
+  }, [searchDestination, rides]);
+
+  const loadRides = async () => {
+    if (!profile?.gender) {
+      toast.error('Please update your profile with gender information');
+      navigate('/student/profile');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      const data = await getAvailableRides(profile.gender);
+      // Filter out rides hosted by current user
+      const filteredData = data.filter(ride => ride.host_id !== user?.id);
+      setRides(filteredData);
+      setFilteredRides(filteredData);
+    } catch (error) {
+      console.error('Failed to load rides:', error);
+      toast.error('Failed to load rides');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRequestRide = async () => {
+    if (!user || !selectedRide) return;
+
+    if (!pickupLocation.trim()) {
+      toast.error('Please enter your pickup location');
+      return;
+    }
+
+    try {
+      setRequestLoading(true);
+      await createRideRequest({
+        ride_id: selectedRide.id,
+        requester_id: user.id,
+        pickup_location: pickupLocation,
+      });
+      toast.success('Ride request sent!');
+      setSelectedRide(null);
+      setPickupLocation('');
+      await loadRides();
+    } catch (error: any) {
+      console.error('Failed to request ride:', error);
+      if (error.message?.includes('duplicate')) {
+        toast.error('You have already requested this ride');
+      } else {
+        toast.error('Failed to send request');
+      }
+    } finally {
+      setRequestLoading(false);
+    }
+  };
+
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'open':
+        return 'bg-green-500';
+      case 'full':
+        return 'bg-orange-500';
+      default:
+        return 'bg-gray-500';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-green-50 via-background to-green-50 dark:from-green-950/20 dark:via-background dark:to-green-950/20 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-500 mx-auto"></div>
+          <p className="mt-4 text-muted-foreground">Loading available rides...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-green-50 via-background to-green-50 dark:from-green-950/20 dark:via-background dark:to-green-950/20">
+      <div className="container py-8">
+        <Button
+          variant="ghost"
+          onClick={() => navigate('/student/dashboard')}
+          className="mb-4"
+        >
+          <ArrowLeft className="mr-2 h-4 w-4" />
+          Back to Dashboard
+        </Button>
+
+        <div className="mb-6">
+          <h1 className="text-3xl font-bold mb-2">Browse Rides</h1>
+          <p className="text-muted-foreground">Find rides shared by fellow students</p>
+        </div>
+
+        {/* Search Bar */}
+        <Card className="mb-6">
+          <CardContent className="pt-6">
+            <div className="flex gap-4">
+              <div className="flex-1 relative">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search by destination..."
+                  value={searchDestination}
+                  onChange={(e) => setSearchDestination(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+              <Button onClick={loadRides} variant="outline">
+                Refresh
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {filteredRides.length === 0 ? (
+          <Card>
+            <CardContent className="py-12 text-center">
+              <Car className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No rides available</h3>
+              <p className="text-muted-foreground mb-4">
+                {searchDestination
+                  ? 'No rides found for your search. Try a different destination.'
+                  : 'Check back later or offer your own ride!'}
+              </p>
+              <Button onClick={() => navigate('/student/rides/offer')} className="bg-green-500 hover:bg-green-600">
+                Offer a Ride
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4">
+            {filteredRides.map((ride) => (
+              <Card key={ride.id}>
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-4">
+                      <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                        {ride.vehicle_type === 'car' ? '🚗' : '🏍️'}
+                      </div>
+                      <div>
+                        <CardTitle className="text-xl">
+                          {ride.pickup_location} → {ride.drop_location}
+                        </CardTitle>
+                        <CardDescription>
+                          Hosted by {ride.host?.full_name || 'Unknown'}
+                        </CardDescription>
+                      </div>
+                    </div>
+                    <Badge className={getStatusColor(ride.status)}>
+                      {ride.status === 'open' ? `${ride.available_seats} seats` : 'FULL'}
+                    </Badge>
+                  </div>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                    <div className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">{new Date(ride.departure_date).toLocaleDateString()}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Clock className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">{ride.departure_time}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Users className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">{ride.available_seats} / {ride.total_seats} seats</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <Car className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">{ride.vehicle_number}</span>
+                    </div>
+                  </div>
+
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button
+                        onClick={() => {
+                          setSelectedRide(ride);
+                          setPickupLocation(ride.pickup_location);
+                        }}
+                        disabled={ride.status === 'full'}
+                        className="bg-green-500 hover:bg-green-600"
+                      >
+                        Request Ride
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent>
+                      <DialogHeader>
+                        <DialogTitle>Request Ride</DialogTitle>
+                        <DialogDescription>
+                          Send a request to join this ride
+                        </DialogDescription>
+                      </DialogHeader>
+
+                      <div className="space-y-4">
+                        <div>
+                          <h4 className="font-semibold mb-2">Ride Details</h4>
+                          <div className="space-y-2 text-sm">
+                            <div className="flex items-center gap-2">
+                              <MapPin className="h-4 w-4 text-muted-foreground" />
+                              <span>{selectedRide?.pickup_location} → {selectedRide?.drop_location}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              <span>Host: {selectedRide?.host?.full_name}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Calendar className="h-4 w-4 text-muted-foreground" />
+                              <span>{selectedRide && new Date(selectedRide.departure_date).toLocaleDateString()}</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Clock className="h-4 w-4 text-muted-foreground" />
+                              <span>{selectedRide?.departure_time}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div>
+                          <Label htmlFor="pickup">Your Pickup Location</Label>
+                          <Input
+                            id="pickup"
+                            value={pickupLocation}
+                            onChange={(e) => setPickupLocation(e.target.value)}
+                            placeholder="Where should the host pick you up?"
+                            className="mt-2"
+                          />
+                        </div>
+                      </div>
+
+                      <DialogFooter>
+                        <Button
+                          onClick={handleRequestRide}
+                          disabled={requestLoading}
+                          className="bg-green-500 hover:bg-green-600"
+                        >
+                          {requestLoading ? 'Sending...' : 'Send Request'}
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

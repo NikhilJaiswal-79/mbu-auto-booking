@@ -18,19 +18,20 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Google Authentication for Students and Auto Drivers
 - Role-based access control (Student/Driver)
 - MBU verification required for all users
-\n### 2.2 Student Profile Management
+- **Gender Selection at Login: During first-time login, students must select their gender (Male / Female / Other) before proceeding to the platform**
+
+### 2.2 Student Profile Management
 
 #### 2.2.1 Mandatory Registration Fields (One-time)
 
-- Full name
-- MBU ID (verified)
-- Phone number (verified)\n- Gender (Male / Female / Other)
+- Full name\n- MBU ID (verified)
+- Phone number (verified)
+- Gender (Male / Female / Other) - **collected during login process**
 - Parent/guardian emergency contact
 - Saved home address
 \n#### 2.2.2 Additional Profile Features
 
-- Multiple saved addresses support (Home, Hostel, Relative)
-- Gender information used exclusively for ride-matching filters in student ride-sharing
+- Multiple saved addresses support (Home, Hostel, Relative)\n- Gender information used exclusively for ride-matching filters in student ride-sharing
 \n#### 2.2.3 Vehicle Details (For Ride Hosts)
 
 - Vehicle type: Bike or Car
@@ -38,14 +39,16 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Available seats capacity
 \n### 2.3 Driver Profile Management
 
-- Name and phone number\n- Vehicle number
+- Name and phone number
+- Vehicle number
 \n### 2.4 Auto-Rickshaw Booking System
 \n#### 2.4.1 Booking Types
 
 - Instant booking\n- Scheduled booking (pre-book with date and time)
 - Automated timetable-based bookings (background service)
 
-#### 2.4.2 Booking Flow\n
+#### 2.4.2 Booking Flow
+
 - Select pickup and drop location (auto-filled from saved addresses)
 - Choose ride type\n- Select payment mode:\n  - Subscription\n  - Credits
   - Cash/Online
@@ -54,18 +57,15 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 \n#### 2.4.3 Driver Request Interface
 
 - Display incoming ride requests with:
-  - Pickup location
-  - Drop location
+  - Pickup location\n  - Drop location
   - Distance and estimated fare
   - Payment mode
   - Ride time (for advance bookings)
 - Action buttons: Accept Ride / Reject Ride\n- Real-time validation to prevent multiple drivers from accepting the same booking
-
-#### 2.4.4 Acceptance Logic
+\n#### 2.4.4 Acceptance Logic
 
 - System performs atomic check-and-lock operation on booking status
-- Verify booking status is PENDING and not already assigned
-- If booking is available:\n  - Immediately lock the booking
+- Verify booking status is PENDING and not already assigned\n- If booking is available:\n  - Immediately lock the booking
   - Assign driver to booking
   - Update booking status to CONFIRMED
   - Make booking unavailable to other drivers
@@ -92,33 +92,40 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Only MBU-verified students can:\n  - Offer a ride (become ride host)
   - Request a ride (become ride participant)
 - Non-verified users cannot access ride-sharing features
+- **All students have access to 'Start a Ride' option in student dashboard**
 
 #### 2.5.2 Offering a Ride (Ride Host Flow)
 
 ##### Vehicle Details Upload
-
-Before offering a ride, student must provide:
+\n**Before offering a ride, student must provide vehicle details in student dashboard:**
 - Vehicle type: Bike or Car
 - Vehicle number
 - Available seats (numeric input)
+- **'Start a Ride' button prominently displayed in student dashboard for all students**
+- **Vehicle details form accessible directly from dashboard**
 
 ##### Create Ride Offer
 
+- **Click 'Start a Ride' button in student dashboard**
+- **Upload/verify vehicle details if not already provided**
 - Select departure location (must be MBU or saved address)
 - Select destination location (must be MBU or saved address)
 - Set departure date and time
 - Specify available seats\n- Click 'Offer Ride' to publish\n
 ##### Ride Request Management
 
-- View incoming ride requests from other students
+- **View incoming ride requests from students with matching destination**
 - Display request details:\n  - Requester name
   - Gender (only if matches host's gender)
   - Pickup location (if different from departure point)
   - Drop location (if different from final destination)
+- **System automatically shows requests from students whose destination matches the ride host's destination**
 - Gender-based filtering:\n  - Male hosts see only male ride requests
-  - Female hosts see only female ride requests\n  - 'Other' gender hosts see all requests
+  - Female hosts see only female ride requests
+  - 'Other' gender hosts see all requests
 - Action buttons: Accept Request / Reject Request
-\n##### Ride Acceptance Flow\n
+\n##### Ride Acceptance Flow
+
 - When host accepts a request:
   - Reduce available seats by 1
   - Create RIDE_PARTICIPATION record linking requester to ride
@@ -160,8 +167,7 @@ Before offering a ride, student must provide:
 - If rejected:
   - Notification: 'Your request was declined'
   - Option to request other available rides
-
-#### 2.5.4 Ride Completion and History
+\n#### 2.5.4 Ride Completion and History
 
 - Host marks ride as COMPLETED after reaching destination
 - All participants receive completion notification
@@ -169,8 +175,7 @@ Before offering a ride, student must provide:
 - History displays:
   - Ride date and time
   - Route details
-  - Participants list (for hosts)
-  - Host details (for participants)
+  - Participants list (for hosts)\n  - Host details (for participants)
   - Ride status\n
 ### 2.6 Automated Timetable-Based Booking
 
@@ -200,13 +205,13 @@ Before offering a ride, student must provide:
 
 - Nightly scheduled job runs every day at 8:00 PM
 - For each eligible student, system:\n  1. Checks timetable for next day
-  2. Verifies next day is not:\n     - A leave day (student-added leave)\n     - An official holiday (from academic calendar)
+  2. Verifies next day is not:\n     - A leave day (student-added leave)
+     - An official holiday (from academic calendar)
      - Saturday or Sunday (default holidays)
   3. Automatically creates advance bookings for:\n     - Morning ride (Home → MBU)
      - Evening ride (MBU → Home)
   4. Sets booking status to PENDING
-  5. Marks bookings as 'Advance Auto-Generated Booking'
-\n#### 2.6.5 Payment Method Selection for Auto Bookings
+  5. Marks bookings as 'Advance Auto-Generated Booking'\n\n#### 2.6.5 Payment Method Selection for Auto Bookings
 
 - Students set default payment method in settings:\n  - Subscription (if active)
   - Credits\n  - Cash/Online
@@ -229,8 +234,7 @@ Before offering a ride, student must provide:
   - No driver requests sent
 \n#### 2.7.2 AI-Based Holiday Detection
 
-- Students access 'Upload Academic Calendar' option in settings menu
-- Upload interface allows PDF file selection
+- Students access 'Upload Academic Calendar' option in settings menu\n- Upload interface allows PDF file selection
 - PDF contains monthly calendars in tabular format with dates in rows
 - After upload, system displays 'Extract Holidays' button
 - Gemini AI scans the calendar PDF and automatically:\n  - Identifies dates marked as holidays
@@ -250,7 +254,8 @@ Before offering a ride, student must provide:
   - Pickup location
   - Drop location\n  - Ride time
   - Distance and estimated fare
-  - Payment mode\n\n#### 2.8.2 Driver Acceptance Rules
+  - Payment mode
+\n#### 2.8.2 Driver Acceptance Rules
 
 - Drivers can:\n  - Accept request\n  - Ignore request\n  - Reject request
 - Once driver accepts:\n  - Booking assigned to that driver
@@ -303,7 +308,8 @@ Before offering a ride, student must provide:
 #### 2.11.2 Student Ride-Sharing History
 
 - Separate table for student ride-sharing records
-- Host view:\n  - Rides offered\n  - Participants list for each ride
+- Host view:\n  - Rides offered
+  - Participants list for each ride
   - Ride status and completion details
 - Participant view:
   - Rides joined
@@ -314,8 +320,7 @@ Before offering a ride, student must provide:
 ### 2.12 Theme Settings
 
 - Light mode and dark mode options
-- User can toggle between themes in settings
-- Theme preference saved per user account
+- User can toggle between themes in settings\n- Theme preference saved per user account
 - Smooth transition animation when switching themes
 
 ## 3. Technical Requirements
@@ -325,8 +330,7 @@ Before offering a ride, student must provide:
 - Use official SDK or REST API (no platform-specific abstractions)
 - Expose all backend and frontend code as editable source files
 - Store all keys and secrets in environment variables (.env) only
-- Keep secret-dependent logic in the backend\n\n### 3.2 Local Development
-
+- Keep secret-dependent logic in the backend\n\n### 3.2 Local Development\n
 - Project must run locally in VS Code
 - Standard commands: npm install, npm run dev\n- Integration must remain functional when cloned and run outside the platform
 
@@ -343,7 +347,7 @@ Before offering a ride, student must provide:
 - Backend JWT implementation requirements:
   - Use industry-standard JWT library (jsonwebtoken for Node.js)
   - Sign tokens with HS256 algorithm using JWT_SECRET from environment
-  - Include user ID, role, and gender in token payload
+  - **Include user ID, role, and gender in token payload**
   - Set proper expiration time from JWT_EXPIRATION variable
   - Implement token verification middleware for protected routes
   - Validate token signature, expiration, and payload structure
@@ -376,8 +380,7 @@ Before offering a ride, student must provide:
   - Verify GEMINI_API_KEY is correctly loaded from .env file before making API calls
   - Log API request payload and response for debugging (remove sensitive data in production)
   - Implement proper error handling for API failures:\n    - Check for network errors and timeout issues
-    - Validate API response status code (200 = success)
-    - Parse and display specific error messages from Gemini API response
+    - Validate API response status code (200 = success)\n    - Parse and display specific error messages from Gemini API response
     - Handle rate limit errors (429 status) with retry logic
     - Handle invalid API key errors (401/403 status) with clear user message
   - For timetable extraction:\n    - Validate uploaded file format (PDF/image) before sending to API
@@ -403,6 +406,7 @@ Before offering a ride, student must provide:
 - Maintain consistent booking status across both interfaces
 - Implement atomic operations to prevent race conditions during booking acceptance
 - Real-time ride-sharing request updates for hosts\n- Instant notification delivery for booking updates and ride-sharing confirmations
+- **Real-time updates for ride requests when students with matching destinations send requests**
 
 ### 3.6 Scheduled Background Jobs
 
@@ -427,6 +431,7 @@ Before offering a ride, student must provide:
 #### 3.8.2 Gender-Based Filtering Logic
 
 - Store gender in user profile table
+- **Gender must be collected during login process and stored immediately**
 - Implement database-level filtering for ride-sharing queries:\n  - WHERE host_gender = requester_gender
   - Exception: 'Other' gender sees all rides
 - Index gender column for optimized query performance
@@ -438,7 +443,14 @@ Before offering a ride, student must provide:
 - Add constraint: available_seats >= 0
 - Update ride status based on seat availability:\n  - OPEN: seats > 0
   - FULL: seats = 0
-\n## 4. Business Rules
+\n#### 3.8.4 Destination Matching Logic
+
+- **Implement query to match ride requests with same destination**
+- **When student creates ride offer, system automatically queries for pending requests with matching destination**
+- **Display matching requests to ride host in real-time**
+- **Index destination column for optimized matching performance**
+
+## 4. Business Rules
 
 ### 4.1 Verification Requirements
 
@@ -480,22 +492,23 @@ Before offering a ride, student must provide:
 - 'Other' gender students can interact with all genders
 - System enforces gender matching at database query level
 - No cross-gender ride requests visible in UI
-
-#### 4.6.2 Seat Management Rules
+- **Gender must be collected at login before accessing any ride-sharing features**
+\n#### 4.6.2 Seat Management Rules
 
 - Host must specify available seats when creating ride offer
 - Each accepted request reduces available seats by 1
 - When seats reach 0, ride status changes to FULL
 - FULL rides are hidden from search results
 - Host cannot accept more requests than available seats
-
-#### 4.6.3 Request Acceptance Rules
+\n#### 4.6.3 Request Acceptance Rules
 
 - Host can accept or reject incoming requests
 - Accepted requests create RIDE_PARTICIPATION record
 - Rejected requests notify requester immediately
 - Requester can send requests to multiple rides simultaneously
 - Once one request is accepted, other pending requests remain active
+- **When host creates ride offer, system automatically shows requests from students with matching destination**
+- **Host can immediately accept or reject these matching requests**
 
 #### 4.6.4 Ride Cancellation Rules
 
@@ -503,6 +516,12 @@ Before offering a ride, student must provide:
 - All accepted participants receive cancellation notification
 - Participants can withdraw from ride before departure time
 - Withdrawn participants free up seat for new requests
+\n#### 4.6.5 Dashboard Access Rules
+
+- **All students have 'Start a Ride' button visible in student dashboard**
+- **Vehicle details form accessible directly from dashboard**
+- **Students can upload vehicle details at any time before offering a ride**
+- **Dashboard displays active ride offers and incoming requests**
 \n### 4.7 Data Separation Rules
 
 - Auto-rickshaw bookings and student ride-sharing data must never mix
@@ -510,5 +529,6 @@ Before offering a ride, student must provide:
 - Separate history views for each ride type
 - Separate analytics and reporting for each service
 \n## 5. Design Style\n
-- Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents; Green (#4CAF50) for ride-sharing features to differentiate from auto bookings\n- Layout: Card-based design with clear separation between auto bookings and ride-sharing sections; tabbed interface for switching between 'Book Auto' and 'Share Ride' modes; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, payment preferences, and vehicle details; separate history tabs for auto bookings and ride-sharing
-- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators (car icon for ride-sharing, auto icon for auto bookings), gender badges with distinct colors (blue for male, pink for female, purple for other), seat availability indicators with progress bars\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed/Full), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, vehicle details form with validation, ride request cards with accept/reject buttons, seat counter with visual feedback, gender filter toggle in ride search, retry and manual entry buttons for failed AI extractions
+- Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents; Green (#4CAF50) for ride-sharing features to differentiate from auto bookings\n- Layout: Card-based design with clear separation between auto bookings and ride-sharing sections; tabbed interface for switching between 'Book Auto' and 'Share Ride' modes; **prominent 'Start a Ride' button in student dashboard with vehicle details form**; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, payment preferences, and vehicle details; separate history tabs for auto bookings and ride-sharing; **gender selection modal during first-time login**
+- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators (car icon for ride-sharing, auto icon for auto bookings), gender badges with distinct colors (blue for male, pink for female, purple for other), seat availability indicators with progress bars, **vehicle details input fields with validation icons**
+- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed/Full), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, **vehicle details form with validation and save button**, ride request cards with accept/reject buttons, seat counter with visual feedback, gender filter toggle in ride search, retry and manual entry buttons for failed AI extractions, **'Start a Ride' call-to-action button with icon in dashboard**, **real-time notification badges for matching ride requests**

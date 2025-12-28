@@ -8,6 +8,9 @@ import SubscriptionPage from './pages/student/SubscriptionPage';
 import CreditsPage from './pages/student/CreditsPage';
 import StudentProfilePage from './pages/student/StudentProfilePage';
 import TimetableManagement from './pages/student/TimetableManagement';
+import OfferRidePage from './pages/student/OfferRidePage';
+import MyRidesPage from './pages/student/MyRidesPage';
+import BrowseRidesPage from './pages/student/BrowseRidesPage';
 import DriverDashboard from './pages/driver/DriverDashboard';
 import DriverHistoryPage from './pages/driver/DriverHistoryPage';
 import DriverProfilePage from './pages/driver/DriverProfilePage';
@@ -70,6 +73,21 @@ const routes: RouteConfig[] = [
     name: 'Student Profile',
     path: '/student/profile',
     element: <StudentProfilePage />,
+  },
+  {
+    name: 'Offer Ride',
+    path: '/student/rides/offer',
+    element: <OfferRidePage />,
+  },
+  {
+    name: 'My Rides',
+    path: '/student/rides/my-rides',
+    element: <MyRidesPage />,
+  },
+  {
+    name: 'Browse Rides',
+    path: '/student/rides/browse',
+    element: <BrowseRidesPage />,
   },
   {
     name: 'Driver Dashboard',
