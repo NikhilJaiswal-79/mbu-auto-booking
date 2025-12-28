@@ -125,6 +125,8 @@
 - **JWT AUTHENTICATION FIXED:** AI extraction now works using direct fetch with anon key (no more JWT errors)
 - **CHAT FEATURE ADDED:** Real-time messaging between drivers and students with phone number display
 - **CLICK-TO-CALL:** Phone numbers are clickable for direct calling when ride is confirmed
+- **DEBUG LOGGING ADDED:** Comprehensive console logging to debug chat/phone display issues
+- **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
 
 ## Documentation Created
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
@@ -141,6 +143,11 @@
 - `QUICK_START.md` - Quick start guide for using the application
 - `BOOKING_ACCEPTANCE_FIXED.md` - Critical fix for driver booking acceptance
 - `JWT_AND_CHAT_IMPLEMENTATION.md` - Complete guide for JWT fix and chat feature
+- `REACT_IMPORT_FIX.md` - Fix for React useState null reference error
+- `GEMINI_API_SETUP.md` - Complete setup guide for Gemini API key
+- `CHAT_PHONE_DEBUG_GUIDE.md` - Debugging guide for chat and phone display issues
+- `DEBUGGING_SUMMARY.md` - Technical summary of current issues
+- `QUICK_ACTION_GUIDE.md` - Quick action steps to fix current issues
 
 ## Current Status
 ✅ **Application is fully functional**
@@ -154,4 +161,8 @@
 ✅ **JWT authentication fixed - AI extraction working**
 ✅ **Real-time chat between drivers and students**
 ✅ **Phone numbers displayed with click-to-call**
+✅ **React import error fixed**
+✅ **Debug logging added for troubleshooting**
 ⏳ **Google OAuth optional (requires setup)**
+⏳ **Gemini API key required for AI extraction (user setup needed)**
+🔍 **Chat/phone display - debugging in progress (waiting for console logs)**

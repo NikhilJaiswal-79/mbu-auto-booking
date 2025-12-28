@@ -3,22 +3,21 @@
 ## 1. Application Overview
 
 ### 1.1 Application Name
-
-MBU Auto Booking Platform
+\nMBU Auto Booking Platform
 
 ### 1.2 Application Description
-\nA dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu University) students and auto drivers. The platform ensures secure, verified bookings with MBU as a mandatory pickup or drop location, supporting multiple booking modes (instant, scheduled, and automated timetable-based bookings), payment options, intelligent leave/holiday management, and real-time chat communication between students and drivers.
+
+A dedicated auto-rickshaw booking platform exclusively for MBU (Mohan Babu University) students and auto drivers. The platform ensures secure, verified bookings with MBU as a mandatory pickup or drop location, supporting multiple booking modes (instant, scheduled, and automated timetable-based bookings), payment options, intelligent leave/holiday management, and real-time chat communication between students and drivers.
 
 ## 2. Core Features
-\n### 2.1 User Authentication
+
+### 2.1 User Authentication
 
 - Google Authentication for both Students and Auto Drivers
 - Role-based access control (Student/Driver)
 \n### 2.2 Student Profile Management
 
-- Name and MBU ID
-- Phone number
-- Parent/guardian emergency contact
+- Name and MBU ID\n- Phone number\n- Parent/guardian emergency contact
 - Saved home address
 - Multiple saved addresses support (Home, Hostel, Relative)
 
@@ -39,24 +38,19 @@ MBU Auto Booking Platform
   - Cash/Online
 - Click 'Book Auto' to notify nearby available drivers
 - Option to cancel booking before driver acceptance
-
-#### 2.4.3 Driver Request Interface
+\n#### 2.4.3 Driver Request Interface
 
 - Display incoming ride requests with:
-  - Pickup location
-  - Drop location
+  - Pickup location\n  - Drop location
   - Distance and estimated fare
   - Payment mode
   - Ride time (for advance bookings)
-- Action buttons: Accept Ride / Reject Ride
-- Real-time validation to prevent multiple drivers from accepting the same booking
+- Action buttons: Accept Ride / Reject Ride\n- Real-time validation to prevent multiple drivers from accepting the same booking
 
 #### 2.4.4 Acceptance Logic
 
 - System performs atomic check-and-lock operation on booking status
-- Verify booking status is PENDING and not already assigned
-- If booking is available:
-  - Immediately lock the booking
+- Verify booking status is PENDING and not already assigned\n- If booking is available:\n  - Immediately lock the booking
   - Assign driver to booking
   - Update booking status to CONFIRMED
   - Make booking unavailable to other drivers
@@ -68,6 +62,7 @@ MBU Auto Booking Platform
     - Student name
     - Student phone number
   - Enable chat functionality between student and driver
+  - Display chat button and clickable phone number on both student and driver dashboards
 - If booking is already accepted:
   - Display message: 'This booking has already been accepted by another driver'
   - Remove booking from driver's available requests list
@@ -86,9 +81,9 @@ MBU Auto Booking Platform
 
 #### 2.5.1 Chat Activation
 
-- Chat feature activates automatically when driver accepts a ride
-- Chat interface appears for both student and driver
-- Chat remains active throughout the ride duration
+- Chat feature activates automatically when driver accepts a ride and booking status changes to CONFIRMED
+- Chat button appears prominently on both student and driver dashboards immediately after confirmation
+- Chat interface appears for both student and driver\n- Chat remains active throughout the ride duration
 - Chat history is preserved in ride history after completion
 
 #### 2.5.2 Chat Interface
@@ -99,20 +94,20 @@ MBU Auto Booking Platform
 - Message input field with send button
 - Timestamp for each message
 - Read receipts for delivered messages
-- Notification badges for unread messages
+- Notification badges for unread messages\n\n#### 2.5.3 Chat Features
 
-#### 2.5.3 Chat Features
-
-- Text messaging only\n- Character limit: 500 characters per message
+- Text messaging only
+- Character limit: 500 characters per message
 - Auto-scroll to latest message
 - Message history accessible in ride history
 - Chat disabled after ride completion
-
-#### 2.5.4 Contact Information Display
+\n#### 2.5.4 Contact Information Display
 
 - Phone numbers displayed prominently in chat header
 - Click-to-call functionality for quick phone contact
 - Contact information visible only for active/confirmed rides
+- Phone number displayed as clickable link on both student and driver dashboards once booking is confirmed
+- Dashboard shows driver/student phone number next to chat button for easy access
 - Information hidden after ride completion for privacy
 
 ### 2.6 Automated Timetable-Based Booking
@@ -126,9 +121,10 @@ MBU Auto Booking Platform
 
 - Students can upload college timetable (PDF or image format)
 - Alternatively, students can manually enter weekly schedule
-- System uses Gemini AI to extract:\n  - First class start time for each day
-  - Last class end time for each day
-  - Days of the week (Monday to Friday)\n- Ignore empty slots at the beginning or end of the day
+- System uses Gemini AI to extract:
+  - First class start time for each day
+  - Last class end time for each day\n  - Days of the week (Monday to Friday)
+- Ignore empty slots at the beginning or end of the day
 - Ignore lunch breaks and empty slots in between classes
 - Example: If Thursday timetable shows slots until 04:45 PM but last class ends at 03:45 PM, system records 03:45 PM as college end time
 
@@ -142,11 +138,9 @@ MBU Auto Booking Platform
 \n#### 2.6.4 Automatic Daily Booking Logic
 
 - Nightly scheduled job runs every day at 8:00 PM\n- For each eligible student, system:\n  1. Checks timetable for next day
-  2. Verifies next day is not:\n     - A leave day (student-added leave)
-     - An official holiday (from academic calendar)
+  2. Verifies next day is not:\n     - A leave day (student-added leave)\n     - An official holiday (from academic calendar)
      - Saturday or Sunday (default holidays)
-  3. Automatically creates advance bookings for:
-     - Morning ride (Home → MBU)
+  3. Automatically creates advance bookings for:\n     - Morning ride (Home → MBU)
      - Evening ride (MBU → Home)
   4. Sets booking status to PENDING
   5. Marks bookings as 'Advance Auto-Generated Booking'\n\n#### 2.6.5 Payment Method Selection for Auto Bookings
@@ -156,8 +150,8 @@ MBU Auto Booking Platform
 - Payment selection logic:
   - If Subscription is active → use subscription\n  - Else if Credits are available → use credits
   - Else → fallback to cash/online
+\n### 2.7 Leave and Holiday Management
 
-### 2.7 Leave and Holiday Management\n
 #### 2.7.1 Student Leave Feature
 
 - Students access 'Manage Leaves' option in settings menu or main navigation
@@ -175,8 +169,7 @@ MBU Auto Booking Platform
 - Students access 'Upload Academic Calendar' option in settings menu\n- Upload interface allows PDF file selection
 - PDF contains monthly calendars in tabular format with dates in rows
 - After upload, system displays 'Extract Holidays' button
-- Gemini AI scans the calendar PDF and automatically:
-  - Identifies dates marked as holidays
+- Gemini AI scans the calendar PDF and automatically:\n  - Identifies dates marked as holidays
   - Marks those dates as official holidays in the system
   - Displays extracted holiday list for student review
 - Students can view extracted holidays in 'Holidays' section under settings
@@ -195,7 +188,8 @@ MBU Auto Booking Platform
   - Payment mode
 \n#### 2.8.2 Driver Acceptance Rules
 
-- Drivers can:\n  - Accept request\n  - Ignore request
+- Drivers can:\n  - Accept request
+  - Ignore request
   - Reject request
 - Once driver accepts:\n  - Booking assigned to that driver
   - Status updated to CONFIRMED
@@ -203,6 +197,7 @@ MBU Auto Booking Platform
   - Student receives confirmation notification
   - Chat functionality enabled
   - Contact information exchanged
+  - Chat button and clickable phone number appear on both dashboards
 
 ### 2.9 Payment Modes
 
@@ -224,7 +219,8 @@ MBU Auto Booking Platform
 - Low-balance alerts in UI
 - Credits never expire
 - Applicable only for home-to-MBU and MBU-to-home routes
-- Online payment only (dummy payment page)\n
+- Online payment only (dummy payment page)
+
 #### 2.9.3 Cash Payment
 
 - Available for on-the-spot rides or advance bookings
@@ -249,8 +245,7 @@ MBU Auto Booking Platform
 - Smooth transition animation when switching themes
 
 ## 3. Technical Requirements
-
-### 3.1 Development Standards
+\n### 3.1 Development Standards
 
 - Use official SDK or REST API (no platform-specific abstractions)
 - Expose all backend and frontend code as editable source files
@@ -302,10 +297,31 @@ MBU Auto Booking Platform
 - API endpoint: https://generativelanguage.googleapis.com/v1beta/models/gemini-pro:generateContent
 - Include API key in request headers: x-goog-api-key: YOUR_API_KEY
 - Never hardcode API key in source files
-
-### 3.5 Real-time Synchronization
-
-- Changes made on student side must reflect on driver side in real-time
+- **Enhanced Error Handling and Debugging:**
+  - Verify GEMINI_API_KEY is correctly loaded from .env file before making API calls
+  - Log API request payload and response for debugging (remove sensitive data in production)
+  - Implement proper error handling for API failures:\n    - Check for network errors and timeout issues
+    - Validate API response status code (200 = success)
+    - Parse and display specific error messages from Gemini API response
+    - Handle rate limit errors (429 status) with retry logic
+    - Handle invalid API key errors (401/403 status) with clear user message
+  - For timetable extraction:\n    - Validate uploaded file format (PDF/image) before sending to API
+    - Send clear prompt to Gemini specifying expected output format (JSON with day, start_time, end_time)
+    - Parse API response and extract structured data
+    - Display extracted timetable to user for verification before saving
+    - Provide fallback option for manual entry if extraction fails
+  - For holiday extraction:
+    - Validate PDF contains calendar data before processing
+    - Send specific prompt requesting holiday dates in structured format
+    - Parse response and convert dates to standard format (YYYY-MM-DD)
+    - Display extracted holidays in calendar view for user confirmation
+    - Allow manual addition/removal of holidays if extraction is incomplete
+  - Display user-friendly error messages:\n    - 'Failed to extract timetable. Please check file format and try again.'
+    - 'Failed to extract holidays. Please verify the calendar PDF and retry.'
+    - Include 'Retry' button and 'Manual Entry' option in error state
+  - Log detailed error information to console for developer debugging
+\n### 3.5 Real-time Synchronization
+\n- Changes made on student side must reflect on driver side in real-time
 - Changes made on driver side must reflect on student side in real-time
 - Maintain consistent booking status across both interfaces
 - Implement atomic operations to prevent race conditions during booking acceptance
@@ -316,22 +332,31 @@ MBU Auto Booking Platform
 
 - Implement nightly scheduled job at 8:00 PM for automatic booking generation
 - Job must check timetables, leaves, and holidays for all eligible students
-- Generate advance bookings and notify drivers\n\n### 3.7 AI Integration
-
+- Generate advance bookings and notify drivers\n\n### 3.7 AI Integration\n
 - Integrate Gemini AI via API key for:
   - Timetable extraction from PDF/image uploads
   - Academic calendar parsing for holiday detection
 - Ensure accurate extraction of class timings and holiday dates
 - Handle API rate limits and error responses gracefully
-\n### 3.8 Chat System Implementation
+
+### 3.8 Chat System Implementation
 
 - Implement real-time messaging using WebSocket or Socket.io
 - Store chat messages in database with timestamps
-- Associate chat messages with specific booking IDs\n- Implement message delivery confirmation
+- Associate chat messages with specific booking IDs
+- Implement message delivery confirmation
 - Handle offline message queuing and delivery
 - Ensure chat data privacy and encryption
-
-## 4. Business Rules
+- **Dashboard Integration:**
+  - Display chat button on student dashboard once booking status is CONFIRMED
+  - Display chat button on driver dashboard once booking status is CONFIRMED
+  - Show unread message count badge on chat button
+  - Display driver/student phone number as clickable link next to chat button
+  - Phone number should trigger device's default calling app when clicked
+  - Chat button should open full-screen or modal chat interface
+  - Ensure chat and phone number remain visible throughout ride duration
+  - Hide chat button and phone number after ride completion
+\n## 4. Business Rules
 
 ### 4.1 Verification Requirements
 
@@ -369,9 +394,9 @@ MBU Auto Booking Platform
 - Phone numbers hidden after ride completion
 - Chat history preserved but new messages disabled after completion
 - Users can report inappropriate chat behavior
+- Chat button and phone number must appear on both student and driver dashboards immediately after booking confirmation
+- Click-to-call functionality must work on both mobile and desktop browsers
 
-## 5. Design Style
-
+## 5. Design Style\n
 - Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents
-- Layout: Card-based design with clear separation between booking options, ride details, and payment methods; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, and payment preferences; floating chat button with unread message badge; full-screen chat interface with contact information header
-- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators, message bubbles with distinct colors for sender/receiver, timestamp in light gray below each message\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, chat notification badges, click-to-call phone number links, message send button with loading state
+- Layout: Card-based design with clear separation between booking options, ride details, and payment methods; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, and payment preferences; floating chat button with unread message badge positioned prominently on dashboard; clickable phone number displayed next to chat button; full-screen chat interface with contact information header\n- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators, message bubbles with distinct colors for sender/receiver, timestamp in light gray below each message\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, chat notification badges, click-to-call phone number links with phone icon, message send button with loading state, retry and manual entry buttons for failed AI extractions

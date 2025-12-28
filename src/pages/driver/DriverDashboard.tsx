@@ -49,6 +49,13 @@ export default function DriverDashboard() {
         getDriverBookings(user.id),
       ]);
 
+      console.log('Driver bookings loaded:', myRides);
+      console.log('First driver booking:', myRides[0]);
+      if (myRides[0]) {
+        console.log('First booking student:', myRides[0].student);
+        console.log('First booking status:', myRides[0].status);
+      }
+
       // Check for new bookings
       if (isAutoRefresh && pending.length > pendingBookings.length) {
         const newBookingsCount = pending.length - pendingBookings.length;
@@ -286,6 +293,13 @@ export default function DriverDashboard() {
                         {booking.student && (
                           <div className="flex flex-col gap-1">
                             <span>Student: {booking.student.full_name}</span>
+                            {(() => {
+                              console.log('Driver - Checking phone display for booking:', booking.id);
+                              console.log('Driver - Status:', booking.status);
+                              console.log('Driver - Student phone:', booking.student.phone);
+                              console.log('Driver - Should show:', (booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student.phone);
+                              return null;
+                            })()}
                             {(booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student.phone && (
                               <div className="flex items-center gap-1">
                                 <Phone className="h-3 w-3" />
@@ -305,6 +319,13 @@ export default function DriverDashboard() {
                       <Badge className={getStatusColor(booking.status)}>
                         {booking.status.replace('_', ' ')}
                       </Badge>
+                      {(() => {
+                        console.log('Driver - Checking chat button for booking:', booking.id);
+                        console.log('Driver - Status:', booking.status);
+                        console.log('Driver - Has student:', !!booking.student);
+                        console.log('Driver - Should show chat:', (booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student);
+                        return null;
+                      })()}
                       {(booking.status === 'confirmed' || booking.status === 'in_progress') && booking.student && (
                         <Button
                           variant="outline"

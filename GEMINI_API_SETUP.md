@@ -1,202 +1,148 @@
-# Gemini API Setup Instructions
+# Gemini API Setup Guide
 
-## Overview
-The MBU Auto Booking Platform uses Google's Gemini 2.0 Flash AI model to extract timetable and holiday information from uploaded images and PDFs.
+## Issue: "Failed to extract timetable/holiday" Error
 
-## 🔑 Getting Your Gemini API Key
+The timetable and holiday extraction features require the Gemini API key to be configured in your Supabase project.
 
-### Step 1: Get API Key from Google AI Studio
+---
 
-1. **Visit Google AI Studio**:
-   - Go to: https://aistudio.google.com/apikey
-   - Sign in with your Google account
+## Step 1: Get Your Gemini API Key
 
-2. **Create API Key**:
-   - Click "Create API Key" button
-   - Select "Create API key in new project" (or choose existing project)
-   - Copy the generated API key
-   - **Important**: Save this key securely - you won't be able to see it again!
+1. **Visit Google AI Studio**: https://aistudio.google.com/app/apikey
+2. **Sign in** with your Google account
+3. **Click "Create API Key"**
+4. **Copy the API key** (it will look like: `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`)
 
-3. **API Key Format**:
-   - Your key will look like: `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`
-   - Keep this key private and never commit it to version control
+---
 
-### Step 2: Add API Key to Medo Platform
+## Step 2: Add API Key to Supabase
 
-The API key is managed through the Medo platform's environment variable system.
+You need to add the GEMINI_API_KEY as a secret in your Supabase project.
 
-1. **Access Platform Settings**:
-   - Go to your project settings in Medo
-   - Navigate to environment variables or secrets section
+### Option A: Using Supabase Dashboard (Recommended)
 
-2. **Add the Secret**:
-   - Variable Name: `GEMINI_API_KEY`
-   - Value: Paste your Gemini API key (e.g., `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`)
-   - Save the configuration
+1. **Go to your Supabase project dashboard**
+2. **Navigate to**: Project Settings → Edge Functions → Secrets
+3. **Click "Add new secret"**
+4. **Enter**:
+   - Name: `GEMINI_API_KEY`
+   - Value: Your API key from Step 1
+5. **Click "Save"**
 
-3. **Verify**:
-   - The environment variable will be automatically available to Edge Functions
-   - No code changes needed - the functions are already configured to use it
+### Option B: Using Command Line
 
-### Step 3: Verify Integration
+If you have Supabase CLI installed:
 
-After adding the API key, test the integration:
+```bash
+# Set the secret
+supabase secrets set GEMINI_API_KEY=your_api_key_here
+```
 
-1. **Test Timetable Upload**:
-   - Sign in as a student
-   - Go to "Timetable & Auto-Booking" page
-   - Click "Timetable" tab
-   - Upload a timetable image
-   - Wait for AI extraction (10-30 seconds)
-   - Verify extracted timings are displayed
+---
 
-2. **Test Holiday Upload**:
-   - Go to "Holidays" tab
-   - Upload academic calendar image
-   - Wait for AI extraction
-   - Verify holidays are listed
+## Step 3: Redeploy Edge Functions
 
-## 📊 API Usage & Limits
+After adding the secret, you need to redeploy the Edge Functions so they can access the new environment variable.
 
-### Free Tier Limits (Google AI Studio)
-- **60 requests per minute (RPM)**
-- **1 million tokens per minute (TPM)**
-- **1,500 requests per day (RPD)**
+### Using the Platform:
 
-For most college timetable applications, the free tier is sufficient.
+The Edge Functions will automatically pick up the new secret on the next deployment.
 
-### Paid Tier (Google Cloud)
-If you need higher limits:
-- Go to: https://console.cloud.google.com/
-- Enable Gemini API billing
-- Get higher rate limits
+### Using Supabase CLI:
 
-## 🔧 How It Works
+```bash
+# Redeploy process-timetable function
+supabase functions deploy process-timetable
 
-### Timetable Extraction Process
-1. Student uploads timetable image/PDF
-2. Frontend converts file to base64
-3. Edge Function `extract-timetable` is called
-4. Function retrieves `GEMINI_API_KEY` from environment
-5. Calls Google Gemini API with image data
-6. AI analyzes image and extracts class timings
-7. Structured JSON data returned
-8. Data saved to Supabase database
+# Redeploy process-holidays function
+supabase functions deploy process-holidays
+```
 
-### Holiday Extraction Process
-1. Student uploads academic calendar
-2. Edge Function `extract-holidays` processes file
-3. Gemini AI identifies all holiday dates
-4. Returns holidays with dates and names
-5. Bulk saved to database
+---
 
-## 🛠️ Troubleshooting
+## Step 4: Test the Feature
+
+1. **Go to the Timetable Management page**
+2. **Upload a timetable image**
+3. **Click "Extract Timetable"**
+4. **You should see**: "Timetable extracted and saved successfully!"
+
+If you still see an error, check the browser console for detailed error messages.
+
+---
+
+## Troubleshooting
 
 ### Error: "Gemini API key not configured"
 
-**Problem**: Edge Functions can't find the API key
+**Solution**: The GEMINI_API_KEY environment variable is not set. Follow Step 2 above.
 
-**Solutions**:
-1. Verify you added the environment variable with exact name: `GEMINI_API_KEY`
-2. Check for typos in the variable name
-3. Ensure the API key value is correct
-4. Wait 1-2 minutes after adding for it to propagate
-5. Restart the application if needed
+### Error: "Gemini API error: 401" or "Gemini API error: 403"
 
-### Error: "API key not valid"
+**Solution**: Your API key is invalid or expired. Generate a new key from Google AI Studio.
 
-**Problem**: The API key is incorrect or expired
+### Error: "Gemini API error: 429"
 
-**Solutions**:
-1. Go back to Google AI Studio
-2. Generate a new API key
-3. Update the environment variable with new key
-4. Test again
+**Solution**: You've exceeded the API rate limit. Wait a few minutes and try again.
 
-### Error: "Quota exceeded"
+### Error: "Could not extract timetable data from image"
 
-**Problem**: You've hit the free tier limits
+**Possible causes**:
+1. **Image quality is too low**: Try uploading a clearer image
+2. **Image format not supported**: Use JPG, PNG, or PDF
+3. **Timetable format is unusual**: The AI couldn't parse the structure
 
-**Solutions**:
-1. Wait for quota to reset (resets daily)
-2. Upgrade to paid tier in Google Cloud
-3. Optimize usage (avoid uploading same file multiple times)
+**Solution**: Try a different image or use manual entry as a fallback.
 
-### Error: "Failed to extract timetable/holidays"
+---
 
-**Problem**: AI couldn't parse the image
+## API Key Security
 
-**Solutions**:
-1. Use clear, high-resolution images
-2. Ensure good lighting and contrast
-3. Try different image format (PNG/JPG)
-4. Upload PDF instead of image
-5. Check file size (max 10MB)
-6. Ensure timetable/calendar is clearly visible
+### ✅ DO:
+- Store the API key in Supabase Secrets (environment variables)
+- Keep the key confidential
+- Rotate the key periodically
 
-## 📝 Best Practices
+### ❌ DON'T:
+- Hardcode the API key in source code
+- Commit the API key to version control
+- Share the API key publicly
 
-### For Students:
-1. **Use clear images**: Take photos in good lighting
-2. **High resolution**: Use at least 1080p images
-3. **Proper framing**: Ensure entire timetable is visible
-4. **Avoid glare**: No reflections or shadows
-5. **Standard format**: Simple table layouts work best
+---
 
-### For Administrators:
-1. **Monitor usage**: Check API quota regularly
-2. **Set up alerts**: Get notified when quota is low
-3. **Rotate keys**: Change API key periodically for security
-4. **Backup keys**: Store keys securely in password manager
-5. **Test regularly**: Verify extraction quality
+## API Usage Limits
 
-## 🔒 Security Notes
+Google AI Studio provides:
+- **Free tier**: 60 requests per minute
+- **Sufficient for**: Testing and small-scale usage
 
-### Protecting Your API Key:
-- ✅ **DO**: Store in platform environment variables
-- ✅ **DO**: Use secure secrets management
-- ✅ **DO**: Rotate keys periodically
-- ❌ **DON'T**: Commit to Git
-- ❌ **DON'T**: Share publicly
-- ❌ **DON'T**: Hardcode in frontend
+If you need higher limits, consider upgrading to a paid plan.
 
-### Edge Function Security:
-- API key is only accessible in Edge Functions (server-side)
-- Frontend never sees the API key
-- All API calls go through Supabase Edge Functions
-- CORS headers properly configured
+---
 
-## 📞 Support
+## Alternative: Manual Entry
 
-### Need Help?
+If you don't want to set up the Gemini API, you can:
 
-**Google AI Studio Issues**:
-- Documentation: https://ai.google.dev/docs
-- Support: https://support.google.com/
+1. **Skip the image upload**
+2. **Use manual entry** to input your timetable
+3. **Enter class timings** for each day manually
 
-**Platform Issues**:
-- Check platform documentation
-- Contact platform support
+This works without any API key configuration.
 
-**Application Issues**:
-- Check browser console for errors
-- Verify API key is set correctly
-- Test with sample images first
-- Contact your administrator
+---
 
-## 🎯 Quick Checklist
+## Support
 
-Before using the timetable feature, ensure:
+If you continue to experience issues:
 
-- [ ] You have a Google account
-- [ ] You've created a Gemini API key
-- [ ] API key is added to platform environment variables as `GEMINI_API_KEY`
-- [ ] Edge Functions are deployed
-- [ ] You've tested with a sample timetable
-- [ ] Extraction works correctly
+1. **Check browser console** for detailed error messages (F12 → Console tab)
+2. **Verify API key** is correctly set in Supabase
+3. **Check Edge Function logs** in Supabase dashboard
+4. **Try a different image** with better quality
 
 ---
 
 **Last Updated**: 2025-12-28  
-**API Version**: Gemini 2.0 Flash Experimental  
-**Status**: ✅ Ready to Use
+**Status**: Requires manual setup  
+**Priority**: Required for AI extraction features
