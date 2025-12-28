@@ -25,9 +25,7 @@ Your application is fully configured and ready to use! Here's what's been set up
 
 ### Only 1 Thing: Add Your Gemini API Key
 
-The application uses Google's Gemini AI to extract timetable and holiday information from images. You need to add your API key.
-
-#### Option 1: For Production (Recommended)
+The application uses Google's Gemini AI to extract timetable and holiday information from images. You need to add your API key to the platform.
 
 **Step 1**: Get your API key
 1. Visit: https://aistudio.google.com/apikey
@@ -35,13 +33,13 @@ The application uses Google's Gemini AI to extract timetable and holiday informa
 3. Click "Create API Key"
 4. Copy the key (starts with `AIzaSy...`)
 
-**Step 2**: Add to Supabase
-1. Open your Supabase Dashboard
-2. Go to: **Settings** → **Edge Functions** → **Secrets**
-3. Click "Add new secret"
-4. Name: `GEMINI_API_KEY`
-5. Value: Paste your API key
-6. Click "Save"
+**Step 2**: Add to Medo Platform
+1. Go to your **Medo Platform Settings**
+2. Navigate to **Environment Variables** or **Secrets**
+3. Add new variable:
+   - Name: `GEMINI_API_KEY`
+   - Value: Paste your API key
+4. Save the configuration
 
 **Step 3**: Test
 1. Open your app
@@ -50,21 +48,7 @@ The application uses Google's Gemini AI to extract timetable and holiday informa
 4. Upload a timetable image
 5. Verify extraction works
 
-#### Option 2: For Local Development
-
-**Step 1**: Get your API key (same as above)
-
-**Step 2**: Add to local .env file
-1. Open: `supabase/functions/.env`
-2. Paste your key after `GEMINI_API_KEY=`
-3. Save the file
-
-Example:
-```
-GEMINI_API_KEY=AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX
-```
-
-**Note**: The `.env` file is already in `.gitignore` so your key won't be committed.
+**Note**: The Edge Functions are already configured to read from environment variables - no code changes needed!
 
 ## 📚 Documentation Files
 
@@ -118,8 +102,7 @@ Perfect for a college with hundreds of students!
 
 ## 🔒 Security Checklist
 
-- ✅ API key stored in Supabase secrets (production)
-- ✅ `.env` file in `.gitignore` (local development)
+- ✅ API key stored in platform environment variables
 - ✅ RLS policies enabled on all tables
 - ✅ Edge Functions handle sensitive operations
 - ✅ Frontend never accesses API key
@@ -150,7 +133,7 @@ MBU Auto Booking Platform
 
 Before going live:
 
-- [ ] Add Gemini API key to Supabase secrets
+- [ ] Add Gemini API key to platform environment variables
 - [ ] Test timetable upload feature
 - [ ] Test holiday extraction feature
 - [ ] Verify all booking flows work

@@ -21,37 +21,22 @@ The MBU Auto Booking Platform uses Google's Gemini 2.0 Flash AI model to extract
    - Your key will look like: `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`
    - Keep this key private and never commit it to version control
 
-### Step 2: Add API Key to Supabase
+### Step 2: Add API Key to Medo Platform
 
-You need to add your Gemini API key as a secret in Supabase so the Edge Functions can use it.
+The API key is managed through the Medo platform's environment variable system.
 
-#### Option A: Using Supabase Dashboard (Recommended)
+1. **Access Platform Settings**:
+   - Go to your project settings in Medo
+   - Navigate to environment variables or secrets section
 
-1. **Open Supabase Dashboard**:
-   - Go to your Supabase project dashboard
-   - Navigate to: **Settings** → **Edge Functions** → **Secrets**
-
-2. **Add New Secret**:
-   - Click "Add new secret"
-   - Name: `GEMINI_API_KEY`
+2. **Add the Secret**:
+   - Variable Name: `GEMINI_API_KEY`
    - Value: Paste your Gemini API key (e.g., `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`)
-   - Click "Save"
+   - Save the configuration
 
 3. **Verify**:
-   - The secret should appear in your secrets list
-   - Edge Functions will now have access to this key
-
-#### Option B: Using Supabase CLI (Advanced)
-
-If you have Supabase CLI installed:
-
-```bash
-# Set the secret
-supabase secrets set GEMINI_API_KEY=your_actual_api_key_here
-
-# Verify it was set
-supabase secrets list
-```
+   - The environment variable will be automatically available to Edge Functions
+   - No code changes needed - the functions are already configured to use it
 
 ### Step 3: Verify Integration
 
@@ -112,11 +97,11 @@ If you need higher limits:
 **Problem**: Edge Functions can't find the API key
 
 **Solutions**:
-1. Verify you added the secret with exact name: `GEMINI_API_KEY`
-2. Check for typos in the secret name
+1. Verify you added the environment variable with exact name: `GEMINI_API_KEY`
+2. Check for typos in the variable name
 3. Ensure the API key value is correct
-4. Wait 1-2 minutes after adding secret for it to propagate
-5. Redeploy Edge Functions if needed
+4. Wait 1-2 minutes after adding for it to propagate
+5. Restart the application if needed
 
 ### Error: "API key not valid"
 
@@ -125,7 +110,7 @@ If you need higher limits:
 **Solutions**:
 1. Go back to Google AI Studio
 2. Generate a new API key
-3. Update the Supabase secret with new key
+3. Update the environment variable with new key
 4. Test again
 
 ### Error: "Quota exceeded"
@@ -168,8 +153,8 @@ If you need higher limits:
 ## 🔒 Security Notes
 
 ### Protecting Your API Key:
-- ✅ **DO**: Store in Supabase secrets
-- ✅ **DO**: Use environment variables
+- ✅ **DO**: Store in platform environment variables
+- ✅ **DO**: Use secure secrets management
 - ✅ **DO**: Rotate keys periodically
 - ❌ **DON'T**: Commit to Git
 - ❌ **DON'T**: Share publicly
@@ -189,9 +174,9 @@ If you need higher limits:
 - Documentation: https://ai.google.dev/docs
 - Support: https://support.google.com/
 
-**Supabase Issues**:
-- Documentation: https://supabase.com/docs
-- Discord: https://discord.supabase.com
+**Platform Issues**:
+- Check platform documentation
+- Contact platform support
 
 **Application Issues**:
 - Check browser console for errors
@@ -205,7 +190,7 @@ Before using the timetable feature, ensure:
 
 - [ ] You have a Google account
 - [ ] You've created a Gemini API key
-- [ ] API key is added to Supabase secrets as `GEMINI_API_KEY`
+- [ ] API key is added to platform environment variables as `GEMINI_API_KEY`
 - [ ] Edge Functions are deployed
 - [ ] You've tested with a sample timetable
 - [ ] Extraction works correctly

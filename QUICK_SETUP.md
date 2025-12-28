@@ -1,6 +1,6 @@
 # Quick Setup Guide - Gemini API Integration
 
-## 🚀 3-Step Setup
+## 🚀 2-Step Setup
 
 ### Step 1: Get Your Gemini API Key (2 minutes)
 
@@ -10,28 +10,20 @@
 4. Select **"Create API key in new project"**
 5. **Copy the API key** (starts with `AIzaSy...`)
 
-### Step 2: Add API Key to Supabase (1 minute)
+### Step 2: Add API Key to Platform (1 minute)
 
-1. Open your **Supabase Dashboard**
-2. Go to: **Settings** → **Edge Functions** → **Secrets**
-3. Click **"Add new secret"**
-4. Enter:
+1. Go to your **Medo Platform Settings**
+2. Navigate to **Environment Variables** or **Secrets**
+3. Add new variable:
    - **Name**: `GEMINI_API_KEY`
    - **Value**: Your copied API key
-5. Click **"Save"**
-
-### Step 3: Test the Integration (1 minute)
-
-1. Open your MBU Auto Booking app
-2. Sign in as a **Student**
-3. Go to **"Timetable & Auto-Booking"** page
-4. Upload a timetable image
-5. Wait 10-30 seconds
-6. ✅ Verify extracted timings appear
+4. **Save** the configuration
 
 ## ✅ That's It!
 
 Your Gemini AI integration is now active and ready to use.
+
+The Edge Functions are already configured to read the API key from environment variables - no code changes needed!
 
 ## 📋 What You Can Do Now
 
@@ -61,8 +53,8 @@ Perfect for a college with hundreds of students!
 ### "Gemini API key not configured" Error?
 
 **Solution**: 
-1. Double-check the secret name is exactly: `GEMINI_API_KEY`
-2. Wait 1-2 minutes for the secret to propagate
+1. Double-check the variable name is exactly: `GEMINI_API_KEY`
+2. Wait 1-2 minutes for the variable to propagate
 3. Refresh your app and try again
 
 ### "API key not valid" Error?
@@ -70,7 +62,7 @@ Perfect for a college with hundreds of students!
 **Solution**:
 1. Go back to Google AI Studio
 2. Create a new API key
-3. Update the Supabase secret
+3. Update the platform environment variable
 4. Test again
 
 ### Extraction Not Working?
@@ -90,7 +82,7 @@ For detailed instructions, see:
 
 ## 🔒 Security Note
 
-Your API key is stored securely in Supabase secrets and is only accessible by Edge Functions (server-side). It's never exposed to the frontend or users.
+Your API key is stored securely in platform environment variables and is only accessible by Edge Functions (server-side). It's never exposed to the frontend or users.
 
 ---
 
