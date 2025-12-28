@@ -81,19 +81,28 @@ export default function TimetableManagement() {
 
         // Call Edge Function to extract timetable
         // Get current session to ensure auth token is fresh
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        
+        console.log('Session check:', {
+          hasSession: !!session,
+          hasAccessToken: !!session?.access_token,
+          tokenLength: session?.access_token?.length,
+          sessionError: sessionError,
+          userId: session?.user?.id
+        });
+
+        if (!session || !session.access_token) {
+          console.error('No valid session found:', sessionError);
           toast.error('Please log in again to use this feature');
           return;
         }
+
+        console.log('Calling extract-timetable with auth token...');
 
         const { data, error } = await supabase.functions.invoke('extract-timetable', {
           body: {
             imageData: base64Data,
             mimeType: file.type,
-          },
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
           },
         });
 
@@ -162,19 +171,28 @@ export default function TimetableManagement() {
         }
 
         // Get current session to ensure auth token is fresh
-        const { data: { session } } = await supabase.auth.getSession();
-        if (!session) {
+        const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+        
+        console.log('Session check:', {
+          hasSession: !!session,
+          hasAccessToken: !!session?.access_token,
+          tokenLength: session?.access_token?.length,
+          sessionError: sessionError,
+          userId: session?.user?.id
+        });
+
+        if (!session || !session.access_token) {
+          console.error('No valid session found:', sessionError);
           toast.error('Please log in again to use this feature');
           return;
         }
+
+        console.log('Calling extract-holidays with auth token...');
 
         const { data, error } = await supabase.functions.invoke('extract-holidays', {
           body: {
             imageData: base64Data,
             mimeType: file.type,
-          },
-          headers: {
-            Authorization: `Bearer ${session.access_token}`,
           },
         });
 
