@@ -10,7 +10,6 @@ import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBookin
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
 import Chat from '@/components/Chat';
-import { testBookingQuery } from '@/test/testBookingQuery';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -166,9 +165,6 @@ export default function StudentDashboard() {
               <Calendar className="mr-2 h-5 w-5" />
               Timetable
             </Button>
-            <Button size="lg" variant="secondary" onClick={() => testBookingQuery()} className="w-full sm:w-auto">
-              🔍 Test Query
-            </Button>
           </div>
         </div>
 
@@ -290,23 +286,15 @@ export default function StudentDashboard() {
                     </div>
 
                     {/* Driver Info & Contact (Only for Confirmed/In Progress) */}
-                    {(() => {
-                      console.log(`Booking ${booking.id}:`);
-                      console.log('- Status:', booking.status);
-                      console.log('- Has driver:', !!booking.driver);
-                      console.log('- Driver:', booking.driver);
-                      console.log('- Should show contact:', booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress'));
-                      return null;
-                    })()}
-                    {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress') && (
+                    {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress') ? (
                       <div className="p-4 bg-primary/5 border-t border-b">
                         <div className="flex items-center justify-between">
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
                               <User className="h-4 w-4 text-primary" />
-                              <span className="font-semibold">Driver: {booking.driver.full_name}</span>
+                              <span className="font-semibold">Driver: {booking.driver.full_name || 'N/A'}</span>
                             </div>
-                            {booking.driver.phone && (
+                            {booking.driver.phone ? (
                               <div className="flex items-center gap-2">
                                 <Phone className="h-4 w-4 text-primary" />
                                 <a
@@ -316,6 +304,8 @@ export default function StudentDashboard() {
                                   📞 {booking.driver.phone}
                                 </a>
                               </div>
+                            ) : (
+                              <div className="text-sm text-muted-foreground">No phone number</div>
                             )}
                           </div>
                           <Button
@@ -329,7 +319,7 @@ export default function StudentDashboard() {
                           </Button>
                         </div>
                       </div>
-                    )}
+                    ) : null}
 
                     {/* Driver Info (Pending - No Contact) */}
                     {booking.driver && booking.status === 'pending' && (

@@ -86,12 +86,17 @@ export const getStudentBookings = async (studentId: string): Promise<BookingWith
     .from('bookings')
     .select(`
       *,
-      driver:driver_id(*)
+      driver:profiles!driver_id(id, full_name, phone, role, vehicle_number)
     `)
     .eq('student_id', studentId)
     .order('created_at', { ascending: false });
 
-  if (error) throw error;
+  if (error) {
+    console.error('getStudentBookings error:', error);
+    throw error;
+  }
+  
+  console.log('getStudentBookings raw data:', data);
   return Array.isArray(data) ? data : [];
 };
 
@@ -100,12 +105,17 @@ export const getDriverBookings = async (driverId: string): Promise<BookingWithDe
     .from('bookings')
     .select(`
       *,
-      student:student_id(*)
+      student:profiles!student_id(id, full_name, phone, role, mbu_id)
     `)
     .eq('driver_id', driverId)
     .order('created_at', { ascending: false });
 
-  if (error) throw error;
+  if (error) {
+    console.error('getDriverBookings error:', error);
+    throw error;
+  }
+  
+  console.log('getDriverBookings raw data:', data);
   return Array.isArray(data) ? data : [];
 };
 
@@ -114,13 +124,18 @@ export const getPendingBookings = async (): Promise<BookingWithDetails[]> => {
     .from('bookings')
     .select(`
       *,
-      student:student_id(*)
+      student:profiles!student_id(id, full_name, phone, role, mbu_id)
     `)
     .eq('status', 'pending')
     .is('driver_id', null)
     .order('created_at', { ascending: false });
 
-  if (error) throw error;
+  if (error) {
+    console.error('getPendingBookings error:', error);
+    throw error;
+  }
+  
+  console.log('getPendingBookings raw data:', data);
   return Array.isArray(data) ? data : [];
 };
 

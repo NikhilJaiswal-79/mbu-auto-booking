@@ -293,15 +293,15 @@ export default function DriverDashboard() {
                     </div>
 
                     {/* Student Info & Contact (Only for Confirmed/In Progress) */}
-                    {booking.student && (booking.status === 'confirmed' || booking.status === 'in_progress') && (
+                    {booking.student && (booking.status === 'confirmed' || booking.status === 'in_progress') ? (
                       <div className="p-4 bg-primary/5 border-t border-b">
                         <div className="flex items-center justify-between">
                           <div className="space-y-2">
                             <div className="flex items-center gap-2">
                               <User className="h-4 w-4 text-primary" />
-                              <span className="font-semibold">Student: {booking.student.full_name}</span>
+                              <span className="font-semibold">Student: {booking.student.full_name || 'N/A'}</span>
                             </div>
-                            {booking.student.phone && (
+                            {booking.student.phone ? (
                               <div className="flex items-center gap-2">
                                 <Phone className="h-4 w-4 text-primary" />
                                 <a
@@ -311,6 +311,8 @@ export default function DriverDashboard() {
                                   📞 {booking.student.phone}
                                 </a>
                               </div>
+                            ) : (
+                              <div className="text-sm text-muted-foreground">No phone number</div>
                             )}
                           </div>
                           <Button
@@ -324,7 +326,7 @@ export default function DriverDashboard() {
                           </Button>
                         </div>
                       </div>
-                    )}
+                    ) : null}
 
                     {/* Student Info (Other statuses) */}
                     {booking.student && booking.status !== 'confirmed' && booking.status !== 'in_progress' && (
