@@ -160,85 +160,47 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     // Parse the JSON from the response
     let questionData;
     try {
-      // Remove BOM, markdown code blocks, and extra whitespace
-      let cleanedText = generatedText
-        .replace(/^\uFEFF/, '') // Remove BOM
-        .replace(/```json\n?/g, '')
-        .replace(/```\n?/g, '')
-        .trim();
+      console.log("=== Starting JSON Cleaning Process ===");
       
-      console.log("Cleaned text first 5 char codes:", Array.from(cleanedText.substring(0, 5)).map(c => c.charCodeAt(0)));
-      console.log("Cleaned text preview (first 200 chars):", cleanedText.substring(0, 200));
+      // Step 1: Remove BOM (Byte Order Mark)
+      let cleanedText = generatedText.replace(/^\uFEFF/, '');
+      console.log("Step 1 - BOM removed");
       
-      // Try to parse as-is first
-      try {
-        questionData = JSON.parse(cleanedText);
-        console.log("✅ Question parsed successfully (first attempt)");
-      } catch (firstError) {
-        console.log("⚠️ First parse failed, trying to fix common issues...");
-        console.log("Parse error:", firstError.message);
-        console.log("Error at position:", firstError.message.match(/position (\d+)/)?.[1]);
-        
-        // Show the problematic area
-        const errorPos = parseInt(firstError.message.match(/position (\d+)/)?.[1] || "0");
-        console.log("Text around error position:", cleanedText.substring(Math.max(0, errorPos - 20), errorPos + 20));
-        
-        // Try to extract JSON object if there's extra text
-        const jsonMatch = cleanedText.match(/\{[\s\S]*\}/);
-        if (jsonMatch) {
-          cleanedText = jsonMatch[0];
-          console.log("Extracted JSON object from text");
-        }
-        
-        // Fix common JSON issues more aggressively
-        // 1. Replace literal newlines with \n
-        cleanedText = cleanedText.replace(/\n/g, '\\n');
-        
-        // 2. Replace literal tabs with \t
-        cleanedText = cleanedText.replace(/\t/g, '\\t');
-        
-        // 3. Fix unescaped quotes (this is tricky, be careful)
-        // Look for quotes that aren't preceded by backslash
-        // cleanedText = cleanedText.replace(/([^\\])"/g, '$1\\"');
-        
-        // 4. Remove any control characters
-        cleanedText = cleanedText.replace(/[\x00-\x1F\x7F]/g, '');
-        
-        // Try parsing again
-        try {
-          questionData = JSON.parse(cleanedText);
-          console.log("✅ Question parsed successfully (after cleanup)");
-        } catch (secondError) {
-          console.log("⚠️ Second parse failed, trying aggressive cleanup...");
-          console.log("Parse error:", secondError.message);
-          
-          // Last resort: manually reconstruct the JSON
-          // Extract fields using regex
-          const questionMatch = cleanedText.match(/"question"\s*:\s*"([^"]+)"/);
-          const optionsMatch = cleanedText.match(/"options"\s*:\s*\[(.*?)\]/);
-          const correctAnswerMatch = cleanedText.match(/"correctAnswer"\s*:\s*(\d+)/);
-          const explanationMatch = cleanedText.match(/"explanation"\s*:\s*"([^"]+)"/);
-          
-          if (questionMatch && optionsMatch && correctAnswerMatch && explanationMatch) {
-            // Parse options array
-            const optionsStr = optionsMatch[1];
-            const options = optionsStr.match(/"([^"]+)"/g)?.map(opt => opt.slice(1, -1)) || [];
-            
-            questionData = {
-              question: questionMatch[1],
-              options: options,
-              correctAnswer: parseInt(correctAnswerMatch[1]),
-              explanation: explanationMatch[1]
-            };
-            console.log("✅ Question reconstructed from regex extraction");
-          } else {
-            throw secondError;
-          }
-        }
+      // Step 2: Remove markdown code blocks (```json and ```)
+      cleanedText = cleanedText.replace(/```json\n?/gi, '').replace(/```\n?/g, '');
+      console.log("Step 2 - Markdown removed");
+      
+      // Step 3: Find first { and last } and extract only JSON content
+      const firstBrace = cleanedText.indexOf('{');
+      const lastBrace = cleanedText.lastIndexOf('}');
+      
+      if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
+        console.error("❌ No valid JSON object found in response");
+        console.error("First { at:", firstBrace);
+        console.error("Last } at:", lastBrace);
+        throw new Error("No valid JSON object found in response");
       }
+      
+      cleanedText = cleanedText.substring(firstBrace, lastBrace + 1);
+      console.log("Step 3 - Extracted JSON between first { and last }");
+      console.log("Extracted JSON length:", cleanedText.length);
+      console.log("Extracted JSON preview (first 200 chars):", cleanedText.substring(0, 200));
+      
+      // Step 4: Parse the cleaned JSON
+      questionData = JSON.parse(cleanedText);
+      console.log("✅ Question parsed successfully!");
+      console.log("Question fields:", Object.keys(questionData));
+      
     } catch (parseError) {
-      console.error("❌ Failed to parse question JSON:", parseError);
-      console.error("Raw text:", generatedText);
+      console.error("❌ Failed to parse JSON after cleaning");
+      console.error("Parse error:", parseError.message);
+      
+      // Log the problematic text for debugging
+      if (parseError.message.includes("position")) {
+        const errorPos = parseInt(parseError.message.match(/position (\d+)/)?.[1] || "0");
+        console.error("Text around error position:", cleanedText?.substring(Math.max(0, errorPos - 30), errorPos + 30));
+      }
+      
       return new Response(
         JSON.stringify({ 
           error: "Failed to parse generated question",
