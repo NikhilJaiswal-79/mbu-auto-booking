@@ -113,7 +113,7 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
           temperature: 0.7,
           topK: 40,
           topP: 0.95,
-          maxOutputTokens: 1024
+          maxOutputTokens: 8000  // Increased from 1024 to handle long coding questions
         },
       }),
     });
@@ -174,17 +174,33 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
       const firstBrace = cleanedText.indexOf('{');
       const lastBrace = cleanedText.lastIndexOf('}');
       
-      if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
-        console.error("❌ No valid JSON object found in response");
+      if (firstBrace === -1) {
+        console.error("❌ No opening brace '{' found in response");
+        console.error("Response preview:", cleanedText.substring(0, 200));
+        throw new Error("Response is missing opening brace - possibly truncated or malformed");
+      }
+      
+      if (lastBrace === -1) {
+        console.error("❌ No closing brace '}' found in response");
+        console.error("Response starts with:", cleanedText.substring(0, 100));
+        console.error("Response ends with:", cleanedText.substring(Math.max(0, cleanedText.length - 100)));
+        console.error("⚠️ TRUNCATION DETECTED: Response was cut off before completion");
+        console.error("💡 Solution: Increase maxOutputTokens in generationConfig");
+        throw new Error("Response is truncated - missing closing brace. The API response was cut off mid-generation.");
+      }
+      
+      if (firstBrace >= lastBrace) {
+        console.error("❌ Invalid brace positions");
         console.error("First { at:", firstBrace);
         console.error("Last } at:", lastBrace);
-        throw new Error("No valid JSON object found in response");
+        throw new Error("Invalid JSON structure - opening brace comes after closing brace");
       }
       
       cleanedText = cleanedText.substring(firstBrace, lastBrace + 1);
       console.log("Step 3 - Extracted JSON between first { and last }");
       console.log("Extracted JSON length:", cleanedText.length);
       console.log("Extracted JSON preview (first 200 chars):", cleanedText.substring(0, 200));
+      console.log("Extracted JSON ending (last 100 chars):", cleanedText.substring(Math.max(0, cleanedText.length - 100)));
       
       // Step 4: Parse the cleaned JSON
       questionData = JSON.parse(cleanedText);
