@@ -537,17 +537,6 @@ export default function QuizPage() {
     if (loadingQuestion) {
       return;
     }
-
-    // Check if fallback questions are available for this combination
-    const hasFallbackQuestions = 
-      fallbackQuestions[language]?.[context]?.[difficulty]?.length > 0;
-
-    if (!hasFallbackQuestions) {
-      toast.error('No questions available for this combination', {
-        description: 'Try Python + Data Structures + Beginner, or add GEMINI_API_KEY for all combinations'
-      });
-      return;
-    }
     
     setQuizStarted(true);
     setQuestionCount(1);
@@ -560,7 +549,18 @@ export default function QuizPage() {
       }
     } else {
       setQuizStarted(false);
-      toast.error('Failed to start quiz. Please try again.');
+      
+      // Check if fallback questions are available for this combination
+      const hasFallbackQuestions = 
+        fallbackQuestions[language]?.[context]?.[difficulty]?.length > 0;
+      
+      if (!hasFallbackQuestions) {
+        toast.error('No questions available for this combination', {
+          description: 'Add GEMINI_API_KEY to enable all language/context combinations with unlimited questions'
+        });
+      } else {
+        toast.error('Failed to start quiz. Please try again.');
+      }
     }
   };
 
