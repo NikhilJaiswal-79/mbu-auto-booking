@@ -12,6 +12,7 @@ import OfferRidePage from './pages/student/OfferRidePage';
 import MyRidesPage from './pages/student/MyRidesPage';
 import BrowseRidesPage from './pages/student/BrowseRidesPage';
 import QuizPage from './pages/student/QuizPage';
+import ApiTestPage from './pages/ApiTestPage';
 import DriverDashboard from './pages/driver/DriverDashboard';
 import DriverHistoryPage from './pages/driver/DriverHistoryPage';
 import DriverProfilePage from './pages/driver/DriverProfilePage';
@@ -94,6 +95,11 @@ const routes: RouteConfig[] = [
     name: 'Quiz',
     path: '/student/quiz',
     element: <QuizPage />,
+  },
+  {
+    name: 'API Test',
+    path: '/api-test',
+    element: <ApiTestPage />,
   },
   {
     name: 'Driver Dashboard',

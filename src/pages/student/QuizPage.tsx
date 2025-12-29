@@ -469,6 +469,9 @@ export default function QuizPage() {
     try {
       const previousQuestions = answers.map(a => a.question);
       
+      console.log('🚀 Calling edge function with:', { language, context, difficulty });
+      console.log('🔑 Supabase client auth status:', await supabase.auth.getSession());
+      
       const { data, error } = await supabase.functions.invoke('generate-quiz-question', {
         body: {
           language,
@@ -478,15 +481,18 @@ export default function QuizPage() {
         }
       });
 
+      console.log('📦 Edge function response:', { data, error });
+
       if (error) {
         const errorMsg = await error?.context?.text();
-        console.error('Edge function error:', errorMsg || error?.message);
+        console.error('❌ Edge function error:', errorMsg || error?.message);
+        console.error('❌ Full error object:', JSON.stringify(error, null, 2));
         
         // Switch to fallback mode
         console.log('Switching to fallback questions...');
         setUsingFallback(true);
-        toast.info('Using offline questions (Gemini API not available)', {
-          description: 'Add GEMINI_API_KEY for unlimited AI-generated questions',
+        toast.error('API Error - Using offline questions', {
+          description: errorMsg || error?.message || 'Edge function returned an error',
           duration: 5000
         });
         
@@ -497,10 +503,11 @@ export default function QuizPage() {
 
       if (!data?.success || !data?.question) {
         // Switch to fallback mode
-        console.log('Invalid API response, switching to fallback...');
+        console.log('⚠️ Invalid API response, switching to fallback...');
+        console.log('⚠️ Received data:', JSON.stringify(data, null, 2));
         setUsingFallback(true);
-        toast.info('Using offline questions', {
-          description: 'Limited question pool available',
+        toast.error('Invalid API Response - Using offline questions', {
+          description: 'Edge function returned invalid data format',
           duration: 5000
         });
         
@@ -509,6 +516,7 @@ export default function QuizPage() {
         return fallbackQuestion;
       }
 
+      console.log('✅ Successfully generated question from API');
       setLoadingQuestion(false);
       return data.question as Question;
     } catch (error) {
