@@ -90,10 +90,9 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     console.log("Prompt length:", prompt.length);
 
     // Call Gemini API to generate question
-    // Using v1beta API with gemini-flash-latest model (stable alias for latest Gemini Flash)
-    // This alias automatically points to the newest available Flash model
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${GEMINI_API_KEY}`;
-    console.log("Calling Gemini API with gemini-flash-latest model...");
+    // Using v1beta API with gemini-2.5-flash model
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`;
+    console.log("Calling Gemini API with gemini-2.5-flash model...");
     
     const geminiResponse = await fetch(geminiUrl, {
       method: "POST",
