@@ -299,12 +299,33 @@ export default function TimetableManagement() {
     setErrorDetails(null);
 
     try {
-      // Create a simple test image (1x1 white pixel PNG)
-      const testImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
-
       console.log('🧪 Testing Gemini API connection...');
 
-      // Use Supabase's built-in invoke method (handles auth automatically)
+      // Step 1: Refresh session to get a fresh token
+      console.log('Refreshing session...');
+      const { data: { session }, error: sessionError } = await supabase.auth.refreshSession();
+      
+      if (sessionError || !session) {
+        console.error('Session refresh failed:', sessionError);
+        setTestStatus('fail');
+        setTestError('Authentication failed');
+        setErrorDetails({
+          error: 'Failed to refresh session',
+          details: sessionError?.message || 'No active session',
+          rawResponse: JSON.stringify(sessionError, null, 2)
+        });
+        toast.error('❌ Please log out and log in again');
+        return;
+      }
+
+      console.log('Session refreshed successfully');
+      console.log('Access token:', session.access_token.substring(0, 20) + '...');
+
+      // Step 2: Create test image
+      const testImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
+
+      // Step 3: Call edge function with fresh token
+      console.log('Calling extract-timetable function...');
       const { data, error } = await supabase.functions.invoke('extract-timetable', {
         body: {
           imageData: testImageBase64,
@@ -312,12 +333,25 @@ export default function TimetableManagement() {
         },
       });
 
-      console.log('Test response:', { data, error });
+      console.log('Function response:', { data, error });
 
-      // Check for errors
+      // Step 4: Handle response
       if (error) {
-        const errorMsg = await error?.context?.text();
+        const errorMsg = await error?.context?.text().catch(() => null);
         console.error('Edge function error:', errorMsg || error?.message);
+        
+        // Check if it's still a JWT error
+        if (error.message?.includes('JWT') || error.message?.includes('401')) {
+          setTestStatus('fail');
+          setTestError('Authentication error persists');
+          setErrorDetails({
+            error: 'JWT verification failed even after refresh',
+            details: errorMsg || error?.message,
+            rawResponse: errorMsg || JSON.stringify(error, null, 2)
+          });
+          toast.error('❌ Authentication error - Please contact support');
+          return;
+        }
         
         setTestStatus('fail');
         setTestError(error.message || 'Unknown error');
@@ -330,7 +364,7 @@ export default function TimetableManagement() {
         return;
       }
 
-      // Check response data
+      // Step 5: Check response data
       if (data?.success || data?.error?.includes('Could not extract')) {
         // Connection successful (even if extraction failed due to test image)
         setTestStatus('pass');
