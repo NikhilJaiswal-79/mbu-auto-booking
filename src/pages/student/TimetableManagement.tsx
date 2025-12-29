@@ -300,41 +300,47 @@ export default function TimetableManagement() {
 
     try {
       console.log('🧪 Testing Gemini API connection...');
-
-      // Call the dedicated test endpoint (no JWT verification required)
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
       console.log('Calling test-gemini-connection function...');
-      
-      const response = await fetch(`${supabaseUrl}/functions/v1/test-gemini-connection`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': supabaseAnonKey,
-        },
+
+      // Use Supabase invoke which handles auth automatically
+      // Even though the endpoint doesn't require auth, invoke will work
+      const { data, error } = await supabase.functions.invoke('test-gemini-connection', {
+        body: {},
       });
 
-      console.log('Response status:', response.status);
-      
-      const data = await response.json();
-      console.log('Response data:', data);
+      console.log('Response:', { data, error });
 
-      // Check response
-      if (data.success) {
+      // Handle error from invoke
+      if (error) {
+        console.error('Invoke error:', error);
+        const errorMsg = await error?.context?.text().catch(() => null);
+        
+        setTestStatus('fail');
+        setTestError(error.message || 'Unknown error');
+        setErrorDetails({
+          error: error.message || 'Connection test failed',
+          details: errorMsg || error?.message,
+          rawResponse: errorMsg || JSON.stringify(error, null, 2)
+        });
+        toast.error('❌ Connection Test FAILED - Check error details');
+        return;
+      }
+
+      // Check response data
+      if (data?.success) {
         setTestStatus('pass');
         toast.success('✅ Connection Test PASSED - Gemini API is working!');
         console.log('✅ Test passed:', data.message);
       } else {
         setTestStatus('fail');
-        setTestError(data.error || 'Unknown error');
+        setTestError(data?.error || 'Unknown error');
         setErrorDetails({
-          error: data.error || 'Connection test failed',
-          details: data.details,
+          error: data?.error || 'Connection test failed',
+          details: data?.details,
           rawResponse: JSON.stringify(data, null, 2)
         });
         
-        if (data.error?.includes('API key')) {
+        if (data?.error?.includes('API key')) {
           toast.error('❌ Connection Test FAILED - API Key not configured');
         } else {
           toast.error('❌ Connection Test FAILED - Check error details');
