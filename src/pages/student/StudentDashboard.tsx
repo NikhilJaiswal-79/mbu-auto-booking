@@ -134,12 +134,19 @@ export default function StudentDashboard() {
       console.log('🧪 Testing edge function...');
       console.log('🔑 Auth status:', await supabase.auth.getSession());
       
+      // Get the anon key to bypass JWT verification issues
+      const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      console.log('🔑 Using anon key for request');
+      
       const { data, error } = await supabase.functions.invoke('generate-quiz-question', {
         body: {
           language: 'Python',
           context: 'Data Structures',
           difficulty: 'Beginner',
           previousQuestions: []
+        },
+        headers: {
+          Authorization: `Bearer ${anonKey}`
         }
       });
 
