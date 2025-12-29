@@ -66,13 +66,15 @@ Requirements:
 4. Provide a detailed explanation for why the correct answer is right
 5. Make the question challenging and educational
 6. Ensure distractors (wrong answers) are plausible but clearly incorrect
+7. CRITICAL: Ensure all strings are properly escaped for JSON (escape quotes, newlines, backslashes)
+8. Keep explanation concise (max 200 characters) to avoid JSON parsing issues
 
-Return ONLY a valid JSON object in this exact format (no markdown, no code blocks):
+Return ONLY a valid JSON object in this exact format (no markdown, no code blocks, no extra text):
 {
   "question": "The question text here?",
   "options": ["Option A", "Option B", "Option C", "Option D"],
   "correctAnswer": 0,
-  "explanation": "Detailed explanation of why this answer is correct"
+  "explanation": "Concise explanation of why this answer is correct."
 }
 
 Example for Python, Data Structures, Beginner:
@@ -109,10 +111,11 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
           }
         ],
         generationConfig: {
-          temperature: 0.9,
+          temperature: 0.7,
           topK: 40,
           topP: 0.95,
           maxOutputTokens: 1024,
+          responseMimeType: "application/json",
         },
       }),
     });
@@ -155,13 +158,36 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     let questionData;
     try {
       // Remove markdown code blocks if present
-      const cleanedText = generatedText
+      let cleanedText = generatedText
         .replace(/```json\n?/g, '')
         .replace(/```\n?/g, '')
         .trim();
       
-      questionData = JSON.parse(cleanedText);
-      console.log("✅ Question parsed successfully");
+      // Try to parse as-is first
+      try {
+        questionData = JSON.parse(cleanedText);
+        console.log("✅ Question parsed successfully (first attempt)");
+      } catch (firstError) {
+        console.log("⚠️ First parse failed, trying to fix common issues...");
+        
+        // Try to extract JSON object if there's extra text
+        const jsonMatch = cleanedText.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          cleanedText = jsonMatch[0];
+          console.log("Extracted JSON object from text");
+        }
+        
+        // Fix common JSON issues
+        // 1. Replace unescaped newlines in strings
+        cleanedText = cleanedText.replace(/("(?:question|explanation)"\s*:\s*"[^"]*?)(\n)([^"]*?")/g, '$1\\n$3');
+        
+        // 2. Replace unescaped quotes in strings (but not the closing quote)
+        // This is tricky, so we'll be conservative
+        
+        // Try parsing again
+        questionData = JSON.parse(cleanedText);
+        console.log("✅ Question parsed successfully (after cleanup)");
+      }
     } catch (parseError) {
       console.error("❌ Failed to parse question JSON:", parseError);
       console.error("Raw text:", generatedText);
@@ -169,7 +195,7 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
         JSON.stringify({ 
           error: "Failed to parse generated question",
           details: parseError.message,
-          rawText: generatedText.substring(0, 200)
+          rawText: generatedText.substring(0, 500)
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
