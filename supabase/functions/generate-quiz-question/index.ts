@@ -88,9 +88,10 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     console.log("Prompt length:", prompt.length);
 
     // Call Gemini API to generate question
-    // Using v1beta API with gemini-1.5-flash model (current stable model)
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-    console.log("Calling Gemini API with gemini-1.5-flash model...");
+    // Using v1beta API with gemini-2.0-flash model (Gemini 2.0 series - stable version)
+    // Note: If you get rate limit errors, the API key is working but quota is exhausted
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${GEMINI_API_KEY}`;
+    console.log("Calling Gemini API with gemini-2.0-flash model...");
     
     const geminiResponse = await fetch(geminiUrl, {
       method: "POST",
