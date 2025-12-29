@@ -136,6 +136,14 @@ const fallbackQuestions: Record<string, Record<string, Record<string, Question[]
           correctAnswer: 1,
           explanation: 'Map allows any data type as keys (including objects), while Object keys are always strings or symbols.'
         }
+      ],
+      Advanced: [
+        {
+          question: 'What is the time complexity of WeakMap lookup?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+          correctAnswer: 0,
+          explanation: 'WeakMap uses hash table implementation, providing O(1) average time complexity for lookups.'
+        }
       ]
     },
     Syntax: {
@@ -145,6 +153,220 @@ const fallbackQuestions: Record<string, Record<string, Record<string, Question[]
           options: ['var x = 5', 'let x = 5', 'const x = 5', 'constant x = 5'],
           correctAnswer: 2,
           explanation: 'The const keyword is used to declare constants in JavaScript. The value cannot be reassigned.'
+        },
+        {
+          question: 'Which keyword is used to declare a block-scoped variable?',
+          options: ['var', 'let', 'const', 'function'],
+          correctAnswer: 1,
+          explanation: 'The let keyword declares a block-scoped variable, unlike var which is function-scoped.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What does the ?? operator do in JavaScript?',
+          options: ['Logical OR', 'Nullish coalescing', 'Optional chaining', 'Type checking'],
+          correctAnswer: 1,
+          explanation: 'The ?? (nullish coalescing) operator returns the right operand when the left is null or undefined.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the purpose of Symbol.iterator in JavaScript?',
+          options: ['Type conversion', 'Make objects iterable', 'Create symbols', 'Define properties'],
+          correctAnswer: 1,
+          explanation: 'Symbol.iterator is used to define the default iterator for an object, making it iterable in for...of loops.'
+        }
+      ]
+    },
+    Algorithms: {
+      Beginner: [
+        {
+          question: 'What is the time complexity of Array.includes()?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+          correctAnswer: 2,
+          explanation: 'Array.includes() performs a linear search, checking each element until found, resulting in O(n) complexity.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'Which array method is best for finding a single element?',
+          options: ['filter()', 'find()', 'map()', 'reduce()'],
+          correctAnswer: 1,
+          explanation: 'find() returns the first element that matches the condition and stops searching, making it efficient for single elements.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the time complexity of Array.sort() in JavaScript?',
+          options: ['O(n)', 'O(n log n)', 'O(n²)', 'O(log n)'],
+          correctAnswer: 1,
+          explanation: 'JavaScript\'s Array.sort() typically uses Timsort algorithm with O(n log n) time complexity.'
+        }
+      ]
+    },
+    'Web Development': {
+      Beginner: [
+        {
+          question: 'Which method is used to select an element by ID?',
+          options: ['querySelector()', 'getElementById()', 'getElementsByClass()', 'selectById()'],
+          correctAnswer: 1,
+          explanation: 'getElementById() is the standard method to select an element by its ID attribute.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What does event.preventDefault() do?',
+          options: ['Stops propagation', 'Prevents default action', 'Removes event', 'Delays event'],
+          correctAnswer: 1,
+          explanation: 'event.preventDefault() prevents the default action of an event, like form submission or link navigation.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the purpose of the IntersectionObserver API?',
+          options: ['Detect clicks', 'Monitor visibility', 'Handle errors', 'Manage state'],
+          correctAnswer: 1,
+          explanation: 'IntersectionObserver API monitors when elements enter or leave the viewport, useful for lazy loading and infinite scroll.'
+        }
+      ]
+    }
+  },
+  Java: {
+    'Data Structures': {
+      Beginner: [
+        {
+          question: 'Which collection allows duplicate elements?',
+          options: ['Set', 'List', 'Map', 'Queue'],
+          correctAnswer: 1,
+          explanation: 'List interface (ArrayList, LinkedList) allows duplicate elements, while Set does not.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What is the difference between ArrayList and LinkedList?',
+          options: ['No difference', 'ArrayList uses array, LinkedList uses nodes', 'LinkedList is faster', 'ArrayList is deprecated'],
+          correctAnswer: 1,
+          explanation: 'ArrayList uses a dynamic array internally, while LinkedList uses doubly-linked nodes.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the time complexity of HashMap.get()?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+          correctAnswer: 0,
+          explanation: 'HashMap uses hashing to provide O(1) average time complexity for get operations.'
+        }
+      ]
+    }
+  },
+  'C++': {
+    'Data Structures': {
+      Beginner: [
+        {
+          question: 'Which STL container uses LIFO principle?',
+          options: ['queue', 'stack', 'vector', 'list'],
+          correctAnswer: 1,
+          explanation: 'std::stack is a container adapter that provides LIFO (Last In First Out) access.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What is the time complexity of vector.push_back()?',
+          options: ['O(1) amortized', 'O(n)', 'O(log n)', 'O(n²)'],
+          correctAnswer: 0,
+          explanation: 'vector.push_back() has O(1) amortized time complexity, though occasional resizing takes O(n).'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the difference between map and unordered_map?',
+          options: ['No difference', 'map is sorted, unordered_map uses hashing', 'unordered_map is deprecated', 'map is faster'],
+          correctAnswer: 1,
+          explanation: 'map uses a balanced tree (O(log n) operations), while unordered_map uses hashing (O(1) average operations).'
+        }
+      ]
+    }
+  },
+  TypeScript: {
+    Syntax: {
+      Beginner: [
+        {
+          question: 'What is the correct way to define a type in TypeScript?',
+          options: ['type Name = string', 'var Name: type = string', 'define Name string', 'Name: string'],
+          correctAnswer: 0,
+          explanation: 'The type keyword is used to create type aliases in TypeScript: type Name = string.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What does the "?" symbol mean in TypeScript?',
+          options: ['Required', 'Optional', 'Nullable', 'Unknown'],
+          correctAnswer: 1,
+          explanation: 'The ? symbol marks a property or parameter as optional in TypeScript.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is a mapped type in TypeScript?',
+          options: ['Array type', 'Type transformation', 'Map data structure', 'Type guard'],
+          correctAnswer: 1,
+          explanation: 'Mapped types transform properties of an existing type to create a new type, like Partial<T> or Readonly<T>.'
+        }
+      ]
+    }
+  },
+  Go: {
+    Syntax: {
+      Beginner: [
+        {
+          question: 'How do you declare a variable in Go?',
+          options: ['var x int', 'int x', 'x: int', 'declare x int'],
+          correctAnswer: 0,
+          explanation: 'In Go, variables are declared using the var keyword: var x int.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What does the := operator do in Go?',
+          options: ['Assignment', 'Short variable declaration', 'Comparison', 'Type assertion'],
+          correctAnswer: 1,
+          explanation: 'The := operator is used for short variable declaration with type inference in Go.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is a goroutine in Go?',
+          options: ['Function', 'Lightweight thread', 'Data structure', 'Package'],
+          correctAnswer: 1,
+          explanation: 'A goroutine is a lightweight thread managed by the Go runtime, enabling concurrent execution.'
+        }
+      ]
+    }
+  },
+  Rust: {
+    Syntax: {
+      Beginner: [
+        {
+          question: 'How do you declare an immutable variable in Rust?',
+          options: ['var x = 5', 'let x = 5', 'const x = 5', 'immutable x = 5'],
+          correctAnswer: 1,
+          explanation: 'In Rust, let declares an immutable variable by default: let x = 5.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What does the mut keyword do in Rust?',
+          options: ['Makes variable mutable', 'Defines method', 'Creates module', 'Imports library'],
+          correctAnswer: 0,
+          explanation: 'The mut keyword makes a variable mutable in Rust: let mut x = 5 allows x to be changed.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is ownership in Rust?',
+          options: ['Access control', 'Memory management system', 'Type system', 'Error handling'],
+          correctAnswer: 1,
+          explanation: 'Ownership is Rust\'s unique memory management system that ensures memory safety without garbage collection.'
         }
       ]
     }
@@ -207,18 +429,29 @@ export default function QuizPage() {
   // Get fallback question from static bank
   const getFallbackQuestion = (): Question | null => {
     const langQuestions = fallbackQuestions[language];
-    if (!langQuestions) return null;
+    if (!langQuestions) {
+      console.log(`No questions for language: ${language}`);
+      return null;
+    }
 
     const contextQuestions = langQuestions[context];
-    if (!contextQuestions) return null;
+    if (!contextQuestions) {
+      console.log(`No questions for context: ${context}`);
+      return null;
+    }
 
     const difficultyQuestions = contextQuestions[difficulty];
-    if (!difficultyQuestions || difficultyQuestions.length === 0) return null;
+    if (!difficultyQuestions || difficultyQuestions.length === 0) {
+      console.log(`No questions for difficulty: ${difficulty}`);
+      return null;
+    }
 
-    // Get next question in sequence
-    const question = difficultyQuestions[fallbackIndex % difficultyQuestions.length];
+    // Get next question in sequence (cycles through available questions)
+    const questionIndex = fallbackIndex % difficultyQuestions.length;
+    const question = difficultyQuestions[questionIndex];
     setFallbackIndex(fallbackIndex + 1);
     
+    console.log(`Returning fallback question ${questionIndex + 1} of ${difficultyQuestions.length}`);
     return question;
   };
 
@@ -230,9 +463,6 @@ export default function QuizPage() {
     if (usingFallback) {
       const fallbackQuestion = getFallbackQuestion();
       setLoadingQuestion(false);
-      if (!fallbackQuestion) {
-        toast.error('No more questions available for this combination');
-      }
       return fallbackQuestion;
     }
 
@@ -255,8 +485,9 @@ export default function QuizPage() {
         // Switch to fallback mode
         console.log('Switching to fallback questions...');
         setUsingFallback(true);
-        toast('Using offline questions (Gemini API not available)', {
-          description: 'Add GEMINI_API_KEY for unlimited AI-generated questions'
+        toast.info('Using offline questions (Gemini API not available)', {
+          description: 'Add GEMINI_API_KEY for unlimited AI-generated questions',
+          duration: 5000
         });
         
         const fallbackQuestion = getFallbackQuestion();
@@ -268,8 +499,9 @@ export default function QuizPage() {
         // Switch to fallback mode
         console.log('Invalid API response, switching to fallback...');
         setUsingFallback(true);
-        toast('Using offline questions', {
-          description: 'Limited question pool available'
+        toast.info('Using offline questions', {
+          description: 'Limited question pool available',
+          duration: 5000
         });
         
         const fallbackQuestion = getFallbackQuestion();
@@ -284,8 +516,9 @@ export default function QuizPage() {
       
       // Switch to fallback mode
       setUsingFallback(true);
-      toast('Using offline questions', {
-        description: 'Network error - using local question bank'
+      toast.info('Using offline questions', {
+        description: 'Network error - using local question bank',
+        duration: 5000
       });
       
       const fallbackQuestion = getFallbackQuestion();
@@ -299,13 +532,32 @@ export default function QuizPage() {
       toast.error('Please select all preferences before starting');
       return;
     }
+
+    // Prevent multiple simultaneous starts
+    if (loadingQuestion) {
+      return;
+    }
+
+    // Check if fallback questions are available for this combination
+    const hasFallbackQuestions = 
+      fallbackQuestions[language]?.[context]?.[difficulty]?.length > 0;
+
+    if (!hasFallbackQuestions) {
+      toast.error('No questions available for this combination', {
+        description: 'Try Python + Data Structures + Beginner, or add GEMINI_API_KEY for all combinations'
+      });
+      return;
+    }
     
     setQuizStarted(true);
     setQuestionCount(1);
+    
     const question = await generateQuestion();
     if (question) {
       setCurrentQuestion(question);
-      toast.success('Quiz started! Good luck! 🎯');
+      if (!usingFallback) {
+        toast.success('Quiz started! Good luck! 🎯');
+      }
     } else {
       setQuizStarted(false);
       toast.error('Failed to start quiz. Please try again.');
