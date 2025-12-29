@@ -88,8 +88,9 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     console.log("Prompt length:", prompt.length);
 
     // Call Gemini API to generate question
-    const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`;
-    console.log("Calling Gemini API...");
+    // Using v1 API with gemini-pro model (most compatible)
+    const geminiUrl = `https://generativelanguage.googleapis.com/v1/models/gemini-pro:generateContent?key=${GEMINI_API_KEY}`;
+    console.log("Calling Gemini API with gemini-pro model (v1 API)...");
     
     const geminiResponse = await fetch(geminiUrl, {
       method: "POST",
