@@ -39,6 +39,118 @@ interface QuizAnswer {
   options: string[];
 }
 
+// Fallback question bank (used when Gemini API is not available)
+const fallbackQuestions: Record<string, Record<string, Record<string, Question[]>>> = {
+  Python: {
+    'Data Structures': {
+      Beginner: [
+        {
+          question: 'Which data structure uses LIFO (Last In First Out) principle?',
+          options: ['Queue', 'Stack', 'Array', 'Tree'],
+          correctAnswer: 1,
+          explanation: 'A Stack follows the LIFO principle where the last element added is the first one to be removed, like a stack of plates.'
+        },
+        {
+          question: 'What is the time complexity of accessing an element in a list by index?',
+          options: ['O(n)', 'O(log n)', 'O(1)', 'O(n²)'],
+          correctAnswer: 2,
+          explanation: 'Accessing an element by index in a Python list is O(1) because lists are implemented as dynamic arrays with direct index access.'
+        },
+        {
+          question: 'Which method is used to add an element to the end of a list?',
+          options: ['add()', 'append()', 'insert()', 'push()'],
+          correctAnswer: 1,
+          explanation: 'The append() method adds an element to the end of a list. The add() method is used for sets, insert() requires an index, and push() is not a Python list method.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What is the average time complexity of dictionary lookup in Python?',
+          options: ['O(log n)', 'O(1)', 'O(n)', 'O(n²)'],
+          correctAnswer: 1,
+          explanation: 'Python dictionaries use hash tables, providing O(1) average time complexity for lookups, insertions, and deletions.'
+        },
+        {
+          question: 'Which data structure would you use to implement a breadth-first search?',
+          options: ['Stack', 'Queue', 'Heap', 'Tree'],
+          correctAnswer: 1,
+          explanation: 'BFS uses a Queue (FIFO) to explore nodes level by level, ensuring nodes are visited in order of their distance from the start.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the space complexity of a recursive function that makes n recursive calls?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+          correctAnswer: 2,
+          explanation: 'Each recursive call adds a frame to the call stack, so n recursive calls require O(n) space for the call stack.'
+        }
+      ]
+    },
+    Algorithms: {
+      Beginner: [
+        {
+          question: 'What is the time complexity of linear search?',
+          options: ['O(1)', 'O(log n)', 'O(n)', 'O(n²)'],
+          correctAnswer: 2,
+          explanation: 'Linear search has O(n) time complexity because it may need to check every element in the worst case.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'Which sorting algorithm has the best average time complexity?',
+          options: ['Bubble Sort', 'Quick Sort', 'Selection Sort', 'Insertion Sort'],
+          correctAnswer: 1,
+          explanation: 'Quick Sort has O(n log n) average time complexity, which is better than O(n²) algorithms like Bubble Sort.'
+        }
+      ],
+      Advanced: [
+        {
+          question: 'What is the time complexity of the Bellman-Ford algorithm?',
+          options: ['O(V + E)', 'O(V²)', 'O(VE)', 'O(E log V)'],
+          correctAnswer: 2,
+          explanation: 'Bellman-Ford algorithm has O(VE) time complexity where V is vertices and E is edges, as it relaxes all edges V-1 times.'
+        }
+      ]
+    }
+  },
+  JavaScript: {
+    'Data Structures': {
+      Beginner: [
+        {
+          question: 'Which method adds an element to the end of an array?',
+          options: ['pop()', 'push()', 'shift()', 'unshift()'],
+          correctAnswer: 1,
+          explanation: 'The push() method adds one or more elements to the end of an array and returns the new length.'
+        },
+        {
+          question: 'What does the spread operator (...) do with arrays?',
+          options: ['Removes elements', 'Copies elements', 'Sorts elements', 'Filters elements'],
+          correctAnswer: 1,
+          explanation: 'The spread operator (...) expands an array into individual elements, useful for copying or combining arrays.'
+        }
+      ],
+      Intermediate: [
+        {
+          question: 'What is the difference between Map and Object in JavaScript?',
+          options: ['No difference', 'Map allows any key type', 'Object is faster', 'Map is deprecated'],
+          correctAnswer: 1,
+          explanation: 'Map allows any data type as keys (including objects), while Object keys are always strings or symbols.'
+        }
+      ]
+    },
+    Syntax: {
+      Beginner: [
+        {
+          question: 'What is the correct way to declare a constant in JavaScript?',
+          options: ['var x = 5', 'let x = 5', 'const x = 5', 'constant x = 5'],
+          correctAnswer: 2,
+          explanation: 'The const keyword is used to declare constants in JavaScript. The value cannot be reassigned.'
+        }
+      ]
+    }
+  }
+};
+
 export default function QuizPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -61,6 +173,10 @@ export default function QuizPage() {
   const [loadingQuestion, setLoadingQuestion] = useState(false);
   const [questionCount, setQuestionCount] = useState(0);
   const [showEndDialog, setShowEndDialog] = useState(false);
+
+  // State to track if using fallback questions
+  const [usingFallback, setUsingFallback] = useState(false);
+  const [fallbackIndex, setFallbackIndex] = useState(0);
 
   // Check for confirmed ride on mount
   useEffect(() => {
@@ -88,9 +204,38 @@ export default function QuizPage() {
     }
   };
 
-  // Generate question using Gemini API
-  const generateQuestion = async () => {
+  // Get fallback question from static bank
+  const getFallbackQuestion = (): Question | null => {
+    const langQuestions = fallbackQuestions[language];
+    if (!langQuestions) return null;
+
+    const contextQuestions = langQuestions[context];
+    if (!contextQuestions) return null;
+
+    const difficultyQuestions = contextQuestions[difficulty];
+    if (!difficultyQuestions || difficultyQuestions.length === 0) return null;
+
+    // Get next question in sequence
+    const question = difficultyQuestions[fallbackIndex % difficultyQuestions.length];
+    setFallbackIndex(fallbackIndex + 1);
+    
+    return question;
+  };
+
+  // Generate question using Gemini API with fallback
+  const generateQuestion = async (): Promise<Question | null> => {
     setLoadingQuestion(true);
+    
+    // If already using fallback, continue with fallback
+    if (usingFallback) {
+      const fallbackQuestion = getFallbackQuestion();
+      setLoadingQuestion(false);
+      if (!fallbackQuestion) {
+        toast.error('No more questions available for this combination');
+      }
+      return fallbackQuestion;
+    }
+
     try {
       const previousQuestions = answers.map(a => a.question);
       
@@ -106,22 +251,46 @@ export default function QuizPage() {
       if (error) {
         const errorMsg = await error?.context?.text();
         console.error('Edge function error:', errorMsg || error?.message);
-        toast.error('Failed to generate question. Please try again.');
-        return null;
+        
+        // Switch to fallback mode
+        console.log('Switching to fallback questions...');
+        setUsingFallback(true);
+        toast('Using offline questions (Gemini API not available)', {
+          description: 'Add GEMINI_API_KEY for unlimited AI-generated questions'
+        });
+        
+        const fallbackQuestion = getFallbackQuestion();
+        setLoadingQuestion(false);
+        return fallbackQuestion;
       }
 
       if (!data?.success || !data?.question) {
-        toast.error('Failed to generate question. Please try again.');
-        return null;
+        // Switch to fallback mode
+        console.log('Invalid API response, switching to fallback...');
+        setUsingFallback(true);
+        toast('Using offline questions', {
+          description: 'Limited question pool available'
+        });
+        
+        const fallbackQuestion = getFallbackQuestion();
+        setLoadingQuestion(false);
+        return fallbackQuestion;
       }
 
+      setLoadingQuestion(false);
       return data.question as Question;
     } catch (error) {
       console.error('Error generating question:', error);
-      toast.error('Failed to generate question. Please try again.');
-      return null;
-    } finally {
+      
+      // Switch to fallback mode
+      setUsingFallback(true);
+      toast('Using offline questions', {
+        description: 'Network error - using local question bank'
+      });
+      
+      const fallbackQuestion = getFallbackQuestion();
       setLoadingQuestion(false);
+      return fallbackQuestion;
     }
   };
 
@@ -201,6 +370,8 @@ export default function QuizPage() {
     setLanguage('');
     setContext('');
     setDifficulty('');
+    setUsingFallback(false);
+    setFallbackIndex(0);
   };
 
   const calculateScore = () => {
@@ -563,10 +734,15 @@ export default function QuizPage() {
 
         <Card>
           <CardHeader>
-            <div className="flex items-center gap-3 mb-4">
+            <div className="flex items-center gap-3 mb-4 flex-wrap">
               <Badge variant="outline">{language}</Badge>
               <Badge variant="outline">{context}</Badge>
               <Badge variant="outline">{difficulty}</Badge>
+              {usingFallback && (
+                <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-300">
+                  Offline Mode
+                </Badge>
+              )}
             </div>
             <CardTitle className="text-2xl">{currentQuestion.question}</CardTitle>
           </CardHeader>
