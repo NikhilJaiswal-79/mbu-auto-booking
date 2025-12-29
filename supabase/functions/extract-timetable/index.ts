@@ -90,6 +90,7 @@ Return ONLY the JSON, no additional text.`,
     }
 
     const responseData = await geminiResponse.json();
+    console.log("Gemini response received");
     
     // Extract text from Gemini response
     let extractedText = "";
@@ -101,16 +102,40 @@ Return ONLY the JSON, no additional text.`,
       }
     }
 
-    // Extract JSON from the response
-    const jsonMatch = extractedText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) {
+    console.log("Extracted text length:", extractedText.length);
+    console.log("Extracted text preview:", extractedText.substring(0, 200));
+
+    // Clean the response using the same robust method as quiz function
+    // Step 1: Remove BOM (Byte Order Mark)
+    let cleanedText = extractedText.replace(/^\uFEFF/, '');
+    
+    // Step 2: Remove markdown code blocks (```json and ```)
+    cleanedText = cleanedText.replace(/```json\n?/gi, '').replace(/```\n?/g, '');
+    
+    // Step 3: Find first { and last } and extract only JSON content
+    const firstBrace = cleanedText.indexOf('{');
+    const lastBrace = cleanedText.lastIndexOf('}');
+    
+    if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
+      console.error("❌ No valid JSON object found in response");
+      console.error("First { at:", firstBrace);
+      console.error("Last } at:", lastBrace);
       return new Response(
-        JSON.stringify({ error: "Could not extract timetable data", rawResponse: extractedText }),
+        JSON.stringify({ 
+          error: "Could not extract timetable data - invalid JSON structure", 
+          rawResponse: extractedText.substring(0, 500) 
+        }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+    
+    cleanedText = cleanedText.substring(firstBrace, lastBrace + 1);
+    console.log("Cleaned JSON length:", cleanedText.length);
+    console.log("Cleaned JSON preview:", cleanedText.substring(0, 200));
 
-    const timetableData = JSON.parse(jsonMatch[0]);
+    // Step 4: Parse the cleaned JSON
+    const timetableData = JSON.parse(cleanedText);
+    console.log("✅ Timetable data parsed successfully");
 
     // Convert to our format
     const formattedData = [];
