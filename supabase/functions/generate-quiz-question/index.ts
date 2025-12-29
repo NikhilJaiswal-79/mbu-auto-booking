@@ -113,8 +113,7 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
           temperature: 0.7,
           topK: 40,
           topP: 0.95,
-          maxOutputTokens: 1024,
-          responseMimeType: "application/json"
+          maxOutputTokens: 1024
         },
       }),
     });
@@ -137,32 +136,39 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
 
     const geminiData = await geminiResponse.json();
     console.log("✅ Gemini response received successfully");
+    console.log("Full Gemini response structure:", JSON.stringify(geminiData, null, 2).substring(0, 500));
 
     // Extract the generated text
     const generatedText = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
     
     if (!generatedText) {
       console.error("❌ No text in Gemini response");
-      console.error("Full response:", JSON.stringify(geminiData));
+      console.error("Full response:", JSON.stringify(geminiData, null, 2));
+      console.error("Candidates:", geminiData.candidates);
+      console.error("First candidate:", geminiData.candidates?.[0]);
       return new Response(
-        JSON.stringify({ error: "No question generated", details: "Empty response from Gemini" }),
+        JSON.stringify({ error: "No question generated", details: "Empty response from Gemini", fullResponse: geminiData }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
     console.log("Generated text length:", generatedText.length);
-    console.log("Generated text preview (first 200 chars):", generatedText.substring(0, 200));
-    console.log("Generated text first char code:", generatedText.charCodeAt(0));
+    console.log("Generated text preview (first 300 chars):", generatedText.substring(0, 300));
+    console.log("Generated text first 5 char codes:", Array.from(generatedText.substring(0, 5)).map(c => c.charCodeAt(0)));
     console.log("Generated text type:", typeof generatedText);
 
     // Parse the JSON from the response
     let questionData;
     try {
-      // Remove markdown code blocks if present
+      // Remove BOM, markdown code blocks, and extra whitespace
       let cleanedText = generatedText
+        .replace(/^\uFEFF/, '') // Remove BOM
         .replace(/```json\n?/g, '')
         .replace(/```\n?/g, '')
         .trim();
+      
+      console.log("Cleaned text first 5 char codes:", Array.from(cleanedText.substring(0, 5)).map(c => c.charCodeAt(0)));
+      console.log("Cleaned text preview (first 200 chars):", cleanedText.substring(0, 200));
       
       // Try to parse as-is first
       try {
@@ -171,6 +177,11 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
       } catch (firstError) {
         console.log("⚠️ First parse failed, trying to fix common issues...");
         console.log("Parse error:", firstError.message);
+        console.log("Error at position:", firstError.message.match(/position (\d+)/)?.[1]);
+        
+        // Show the problematic area
+        const errorPos = parseInt(firstError.message.match(/position (\d+)/)?.[1] || "0");
+        console.log("Text around error position:", cleanedText.substring(Math.max(0, errorPos - 20), errorPos + 20));
         
         // Try to extract JSON object if there's extra text
         const jsonMatch = cleanedText.match(/\{[\s\S]*\}/);
