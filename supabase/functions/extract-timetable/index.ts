@@ -76,6 +76,10 @@ Return ONLY the JSON, no additional text.`,
               ],
             },
           ],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 8000  // Increased to handle complex timetables
+          }
         }),
       }
     );
@@ -120,10 +124,13 @@ Return ONLY the JSON, no additional text.`,
       console.error("❌ No valid JSON object found in response");
       console.error("First { at:", firstBrace);
       console.error("Last } at:", lastBrace);
+      console.error("Full extracted text:", extractedText);
       return new Response(
         JSON.stringify({ 
           error: "Could not extract timetable data - invalid JSON structure", 
-          rawResponse: extractedText.substring(0, 500) 
+          details: `First brace at: ${firstBrace}, Last brace at: ${lastBrace}`,
+          rawResponse: extractedText,
+          rawResponsePreview: extractedText.substring(0, 500) 
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -155,8 +162,14 @@ Return ONLY the JSON, no additional text.`,
     );
   } catch (error) {
     console.error("Error in extract-timetable:", error);
+    console.error("Error stack:", error.stack);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ 
+        error: error.message,
+        errorType: error.name,
+        details: error.stack,
+        rawResponse: error.rawResponse || "No raw response available"
+      }),
       { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
