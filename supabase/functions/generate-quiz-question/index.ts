@@ -114,37 +114,7 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
           topK: 40,
           topP: 0.95,
           maxOutputTokens: 1024,
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "object",
-            properties: {
-              question: {
-                type: "string",
-                description: "The quiz question text"
-              },
-              options: {
-                type: "array",
-                items: {
-                  type: "string"
-                },
-                description: "Array of 4 answer options",
-                minItems: 4,
-                maxItems: 4
-              },
-              correctAnswer: {
-                type: "integer",
-                description: "Index of correct answer (0-3)",
-                minimum: 0,
-                maximum: 3
-              },
-              explanation: {
-                type: "string",
-                description: "Brief explanation of the correct answer (max 200 chars)",
-                maxLength: 200
-              }
-            },
-            required: ["question", "options", "correctAnswer", "explanation"]
-          }
+          responseMimeType: "application/json"
         },
       }),
     });
@@ -181,7 +151,9 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     }
 
     console.log("Generated text length:", generatedText.length);
-    console.log("Generated text preview:", generatedText.substring(0, 100));
+    console.log("Generated text preview (first 200 chars):", generatedText.substring(0, 200));
+    console.log("Generated text first char code:", generatedText.charCodeAt(0));
+    console.log("Generated text type:", typeof generatedText);
 
     // Parse the JSON from the response
     let questionData;
