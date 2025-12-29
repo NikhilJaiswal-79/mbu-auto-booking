@@ -187,12 +187,13 @@
 ✅ **Departure Time removed from rider's offer form**
 ✅ **UI terminology updated: Pickup Location / Drop Location**
 ✅ **Backend matching logic verified and working**
-✅ **In-Journey Quiz application implemented**
-✅ **Dynamic quiz with preference selection (language, context, difficulty)**
-✅ **One question at a time with answer submission**
-✅ **Comprehensive results screen with score and review**
-✅ **Incorrect answers review with explanations**
-✅ **Option to review all questions**
+✅ **In-Journey Quiz application implemented with Gemini API**
+✅ **Quiz only accessible after driver confirms ride (CONFIRMED status)**
+✅ **Dynamic question generation using Google Gemini API**
+✅ **Unlimited questions - continues until student ends quiz**
+✅ **No immediate feedback - solutions shown only at end**
+✅ **Comprehensive results with all questions, answers, and AI-generated explanations**
+✅ **Edge function deployed: generate-quiz-question**
 ⏳ **Chat and phone display (deferred for later)**
 ⏳ **Google OAuth optional (requires setup)**
-⏳ **Gemini API key required for AI extraction (user setup needed)**
+⏳ **Gemini API key required for quiz feature (user setup needed)**
