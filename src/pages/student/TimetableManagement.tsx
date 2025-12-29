@@ -301,100 +301,44 @@ export default function TimetableManagement() {
     try {
       console.log('🧪 Testing Gemini API connection...');
 
-      // Step 1: Refresh session to get a fresh token
-      console.log('Refreshing session...');
-      const { data: { session }, error: sessionError } = await supabase.auth.refreshSession();
+      // Call the dedicated test endpoint (no JWT verification required)
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+      console.log('Calling test-gemini-connection function...');
       
-      if (sessionError || !session) {
-        console.error('Session refresh failed:', sessionError);
-        setTestStatus('fail');
-        setTestError('Authentication failed');
-        setErrorDetails({
-          error: 'Failed to refresh session',
-          details: sessionError?.message || 'No active session',
-          rawResponse: JSON.stringify(sessionError, null, 2)
-        });
-        toast.error('❌ Please log out and log in again');
-        return;
-      }
-
-      console.log('Session refreshed successfully');
-      console.log('Access token:', session.access_token.substring(0, 20) + '...');
-
-      // Step 2: Create test image
-      const testImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
-
-      // Step 3: Call edge function with fresh token
-      console.log('Calling extract-timetable function...');
-      const { data, error } = await supabase.functions.invoke('extract-timetable', {
-        body: {
-          imageData: testImageBase64,
-          mimeType: 'image/png',
+      const response = await fetch(`${supabaseUrl}/functions/v1/test-gemini-connection`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseAnonKey,
         },
       });
 
-      console.log('Function response:', { data, error });
+      console.log('Response status:', response.status);
+      
+      const data = await response.json();
+      console.log('Response data:', data);
 
-      // Step 4: Handle response
-      if (error) {
-        const errorMsg = await error?.context?.text().catch(() => null);
-        console.error('Edge function error:', errorMsg || error?.message);
-        
-        // Check if it's still a JWT error
-        if (error.message?.includes('JWT') || error.message?.includes('401')) {
-          setTestStatus('fail');
-          setTestError('Authentication error persists');
-          setErrorDetails({
-            error: 'JWT verification failed even after refresh',
-            details: errorMsg || error?.message,
-            rawResponse: errorMsg || JSON.stringify(error, null, 2)
-          });
-          toast.error('❌ Authentication error - Please contact support');
-          return;
-        }
-        
-        setTestStatus('fail');
-        setTestError(error.message || 'Unknown error');
-        setErrorDetails({
-          error: error.message || 'Connection test failed',
-          details: errorMsg || error?.message,
-          rawResponse: errorMsg || JSON.stringify(error, null, 2)
-        });
-        toast.error('❌ Connection Test FAILED - Check error details');
-        return;
-      }
-
-      // Step 5: Check response data
-      if (data?.success || data?.error?.includes('Could not extract')) {
-        // Connection successful (even if extraction failed due to test image)
+      // Check response
+      if (data.success) {
         setTestStatus('pass');
         toast.success('✅ Connection Test PASSED - Gemini API is working!');
-      } else if (data?.error?.includes('API key')) {
-        setTestStatus('fail');
-        setTestError('API Key not configured');
-        setErrorDetails({
-          error: 'Gemini API Key Missing',
-          details: data.error,
-          rawResponse: JSON.stringify(data, null, 2)
-        });
-        toast.error('❌ Connection Test FAILED - API Key not configured');
-      } else if (data?.error) {
-        setTestStatus('fail');
-        setTestError(data.error);
-        setErrorDetails({
-          error: data.error,
-          details: data.details,
-          rawResponse: data.rawResponse || JSON.stringify(data, null, 2)
-        });
-        toast.error('❌ Connection Test FAILED - Check error details');
+        console.log('✅ Test passed:', data.message);
       } else {
-        // No error but unexpected response
         setTestStatus('fail');
+        setTestError(data.error || 'Unknown error');
         setErrorDetails({
-          error: 'Unexpected response format',
+          error: data.error || 'Connection test failed',
+          details: data.details,
           rawResponse: JSON.stringify(data, null, 2)
         });
-        toast.error('❌ Connection Test FAILED - Unexpected response');
+        
+        if (data.error?.includes('API key')) {
+          toast.error('❌ Connection Test FAILED - API Key not configured');
+        } else {
+          toast.error('❌ Connection Test FAILED - Check error details');
+        }
       }
     } catch (error: any) {
       console.error('Test connection error:', error);
