@@ -302,6 +302,20 @@ export default function TimetableManagement() {
       const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
       const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
+      // Get the current session token
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      if (!session) {
+        setTestStatus('fail');
+        setTestError('Not authenticated');
+        setErrorDetails({
+          error: 'Authentication required',
+          details: 'Please log in to test the connection'
+        });
+        toast.error('❌ Please log in first');
+        return;
+      }
+
       // Create a simple test image (1x1 white pixel PNG)
       const testImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
 
@@ -310,6 +324,7 @@ export default function TimetableManagement() {
         headers: {
           'Content-Type': 'application/json',
           'apikey': supabaseAnonKey,
+          'Authorization': `Bearer ${session.access_token}`,
         },
         body: JSON.stringify({
           imageData: testImageBase64,
