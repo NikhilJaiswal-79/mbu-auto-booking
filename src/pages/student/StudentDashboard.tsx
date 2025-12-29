@@ -10,6 +10,7 @@ import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBookin
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
 import Chat from '@/components/Chat';
+import { supabase } from '@/db/supabase';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -32,6 +33,8 @@ export default function StudentDashboard() {
   const [cancelling, setCancelling] = useState<string | null>(null);
   const [completing, setCompleting] = useState<string | null>(null);
   const [chatBookingId, setChatBookingId] = useState<string | null>(null);
+  const [testingApi, setTestingApi] = useState(false);
+  const [apiTestResult, setApiTestResult] = useState<any>(null);
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -120,6 +123,68 @@ export default function StudentDashboard() {
       toast.error('Failed to complete booking');
     } finally {
       setCompleting(null);
+    }
+  };
+
+  const testEdgeFunction = async () => {
+    setTestingApi(true);
+    setApiTestResult(null);
+
+    try {
+      console.log('🧪 Testing edge function...');
+      console.log('🔑 Auth status:', await supabase.auth.getSession());
+      
+      const { data, error } = await supabase.functions.invoke('generate-quiz-question', {
+        body: {
+          language: 'Python',
+          context: 'Data Structures',
+          difficulty: 'Beginner',
+          previousQuestions: []
+        }
+      });
+
+      console.log('📦 Response:', { data, error });
+
+      if (error) {
+        const errorText = await error?.context?.text();
+        console.error('❌ Error:', errorText || error.message);
+        
+        setApiTestResult({
+          success: false,
+          error: error.message,
+          errorDetails: errorText,
+          fullError: JSON.stringify(error, null, 2)
+        });
+        
+        toast.error('API Test Failed', {
+          description: error.message || 'Check console for details'
+        });
+      } else {
+        console.log('✅ Success!');
+        
+        setApiTestResult({
+          success: true,
+          data: data
+        });
+        
+        toast.success('API Test Successful!', {
+          description: 'Edge function is working correctly'
+        });
+      }
+    } catch (err: any) {
+      console.error('💥 Catch error:', err);
+      
+      setApiTestResult({
+        success: false,
+        catchError: err.message,
+        fullError: JSON.stringify(err, null, 2)
+      });
+      
+      toast.error('API Test Failed', {
+        description: err.message || 'Check console for details'
+      });
+    } finally {
+      setTestingApi(false);
     }
   };
 
@@ -243,6 +308,48 @@ export default function StudentDashboard() {
                 <User className="h-6 w-6 mb-2" />
                 <span>My Profile</span>
               </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* API Test Card - Temporary for Debugging */}
+        <Card className="border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/20">
+          <CardHeader>
+            <CardTitle className="text-orange-700 dark:text-orange-400">🧪 API Diagnostic Test</CardTitle>
+            <CardDescription>Test the Quiz Edge Function (Temporary Debugging Tool)</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="flex flex-col gap-4">
+              <Button 
+                onClick={testEdgeFunction} 
+                disabled={testingApi}
+                className="bg-orange-600 hover:bg-orange-700"
+              >
+                {testingApi ? 'Testing...' : '🚀 Test Edge Function'}
+              </Button>
+
+              {apiTestResult && (
+                <div className="space-y-2">
+                  <div className={`p-4 rounded-lg ${apiTestResult.success ? 'bg-green-100 dark:bg-green-950' : 'bg-red-100 dark:bg-red-950'}`}>
+                    <h4 className={`font-bold mb-2 ${apiTestResult.success ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}`}>
+                      {apiTestResult.success ? '✅ SUCCESS' : '❌ FAILED'}
+                    </h4>
+                    <pre className="text-xs overflow-auto max-h-64 p-2 bg-white dark:bg-gray-900 rounded">
+                      {JSON.stringify(apiTestResult, null, 2)}
+                    </pre>
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    <p>📝 <strong>Instructions:</strong></p>
+                    <ol className="list-decimal list-inside space-y-1 ml-2">
+                      <li>Press F12 to open browser console</li>
+                      <li>Check console for detailed logs (🧪🔑📦❌✅)</li>
+                      <li>Take screenshot of this result</li>
+                      <li>Take screenshot of console logs</li>
+                      <li>Share both screenshots with developer</li>
+                    </ol>
+                  </div>
+                </div>
+              )}
             </div>
           </CardContent>
         </Card>
