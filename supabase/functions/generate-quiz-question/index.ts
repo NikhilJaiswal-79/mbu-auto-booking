@@ -116,6 +116,36 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
           topP: 0.95,
           maxOutputTokens: 1024,
           responseMimeType: "application/json",
+          responseSchema: {
+            type: "object",
+            properties: {
+              question: {
+                type: "string",
+                description: "The quiz question text"
+              },
+              options: {
+                type: "array",
+                items: {
+                  type: "string"
+                },
+                description: "Array of 4 answer options",
+                minItems: 4,
+                maxItems: 4
+              },
+              correctAnswer: {
+                type: "integer",
+                description: "Index of correct answer (0-3)",
+                minimum: 0,
+                maximum: 3
+              },
+              explanation: {
+                type: "string",
+                description: "Brief explanation of the correct answer (max 200 chars)",
+                maxLength: 200
+              }
+            },
+            required: ["question", "options", "correctAnswer", "explanation"]
+          }
         },
       }),
     });
@@ -169,6 +199,7 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
         console.log("✅ Question parsed successfully (first attempt)");
       } catch (firstError) {
         console.log("⚠️ First parse failed, trying to fix common issues...");
+        console.log("Parse error:", firstError.message);
         
         // Try to extract JSON object if there's extra text
         const jsonMatch = cleanedText.match(/\{[\s\S]*\}/);
@@ -177,16 +208,51 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
           console.log("Extracted JSON object from text");
         }
         
-        // Fix common JSON issues
-        // 1. Replace unescaped newlines in strings
-        cleanedText = cleanedText.replace(/("(?:question|explanation)"\s*:\s*"[^"]*?)(\n)([^"]*?")/g, '$1\\n$3');
+        // Fix common JSON issues more aggressively
+        // 1. Replace literal newlines with \n
+        cleanedText = cleanedText.replace(/\n/g, '\\n');
         
-        // 2. Replace unescaped quotes in strings (but not the closing quote)
-        // This is tricky, so we'll be conservative
+        // 2. Replace literal tabs with \t
+        cleanedText = cleanedText.replace(/\t/g, '\\t');
+        
+        // 3. Fix unescaped quotes (this is tricky, be careful)
+        // Look for quotes that aren't preceded by backslash
+        // cleanedText = cleanedText.replace(/([^\\])"/g, '$1\\"');
+        
+        // 4. Remove any control characters
+        cleanedText = cleanedText.replace(/[\x00-\x1F\x7F]/g, '');
         
         // Try parsing again
-        questionData = JSON.parse(cleanedText);
-        console.log("✅ Question parsed successfully (after cleanup)");
+        try {
+          questionData = JSON.parse(cleanedText);
+          console.log("✅ Question parsed successfully (after cleanup)");
+        } catch (secondError) {
+          console.log("⚠️ Second parse failed, trying aggressive cleanup...");
+          console.log("Parse error:", secondError.message);
+          
+          // Last resort: manually reconstruct the JSON
+          // Extract fields using regex
+          const questionMatch = cleanedText.match(/"question"\s*:\s*"([^"]+)"/);
+          const optionsMatch = cleanedText.match(/"options"\s*:\s*\[(.*?)\]/);
+          const correctAnswerMatch = cleanedText.match(/"correctAnswer"\s*:\s*(\d+)/);
+          const explanationMatch = cleanedText.match(/"explanation"\s*:\s*"([^"]+)"/);
+          
+          if (questionMatch && optionsMatch && correctAnswerMatch && explanationMatch) {
+            // Parse options array
+            const optionsStr = optionsMatch[1];
+            const options = optionsStr.match(/"([^"]+)"/g)?.map(opt => opt.slice(1, -1)) || [];
+            
+            questionData = {
+              question: questionMatch[1],
+              options: options,
+              correctAnswer: parseInt(correctAnswerMatch[1]),
+              explanation: explanationMatch[1]
+            };
+            console.log("✅ Question reconstructed from regex extraction");
+          } else {
+            throw secondError;
+          }
+        }
       }
     } catch (parseError) {
       console.error("❌ Failed to parse question JSON:", parseError);
