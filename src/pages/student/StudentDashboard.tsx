@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle, MessageCircle, Phone, Car } from 'lucide-react';
+import { Calendar, Clock, CreditCard, MapPin, History, User, Home, XCircle, CheckCircle, MessageCircle, Phone, Car, Brain } from 'lucide-react';
 import { getStudentBookings, getActiveSubscription, getUserCredits, cancelBooking, completeBooking } from '@/db/api';
 import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
@@ -290,6 +290,30 @@ export default function StudentDashboard() {
                 <span className="text-xs text-muted-foreground">Manage your rides</span>
               </Button>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* In-Journey Quiz Section */}
+        <Card>
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <Brain className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+              <div>
+                <CardTitle className="text-purple-700 dark:text-purple-400">In-Journey Quiz</CardTitle>
+                <CardDescription>Test your coding knowledge during rides</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent>
+            <Button
+              variant="outline"
+              className="w-full h-32 flex-col border-purple-200 hover:bg-purple-50 dark:border-purple-800 dark:hover:bg-purple-950/20"
+              onClick={() => navigate('/student/quiz')}
+            >
+              <Brain className="h-8 w-8 mb-2 text-purple-600 dark:text-purple-400" />
+              <span className="font-semibold">Start Quiz</span>
+              <span className="text-xs text-muted-foreground">Learn while you travel</span>
+            </Button>
           </CardContent>
         </Card>
 

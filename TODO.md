@@ -187,6 +187,12 @@
 ✅ **Departure Time removed from rider's offer form**
 ✅ **UI terminology updated: Pickup Location / Drop Location**
 ✅ **Backend matching logic verified and working**
+✅ **In-Journey Quiz application implemented**
+✅ **Dynamic quiz with preference selection (language, context, difficulty)**
+✅ **One question at a time with answer submission**
+✅ **Comprehensive results screen with score and review**
+✅ **Incorrect answers review with explanations**
+✅ **Option to review all questions**
 ⏳ **Chat and phone display (deferred for later)**
 ⏳ **Google OAuth optional (requires setup)**
 ⏳ **Gemini API key required for AI extraction (user setup needed)**

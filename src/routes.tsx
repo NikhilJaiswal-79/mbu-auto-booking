@@ -11,6 +11,7 @@ import TimetableManagement from './pages/student/TimetableManagement';
 import OfferRidePage from './pages/student/OfferRidePage';
 import MyRidesPage from './pages/student/MyRidesPage';
 import BrowseRidesPage from './pages/student/BrowseRidesPage';
+import QuizPage from './pages/student/QuizPage';
 import DriverDashboard from './pages/driver/DriverDashboard';
 import DriverHistoryPage from './pages/driver/DriverHistoryPage';
 import DriverProfilePage from './pages/driver/DriverProfilePage';
@@ -88,6 +89,11 @@ const routes: RouteConfig[] = [
     name: 'Browse Rides',
     path: '/student/rides/browse',
     element: <BrowseRidesPage />,
+  },
+  {
+    name: 'Quiz',
+    path: '/student/quiz',
+    element: <QuizPage />,
   },
   {
     name: 'Driver Dashboard',
