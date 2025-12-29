@@ -299,46 +299,43 @@ export default function TimetableManagement() {
     setErrorDetails(null);
 
     try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-      // Get the current session token
-      const { data: { session } } = await supabase.auth.getSession();
-      
-      if (!session) {
-        setTestStatus('fail');
-        setTestError('Not authenticated');
-        setErrorDetails({
-          error: 'Authentication required',
-          details: 'Please log in to test the connection'
-        });
-        toast.error('❌ Please log in first');
-        return;
-      }
-
       // Create a simple test image (1x1 white pixel PNG)
       const testImageBase64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==';
 
-      const response = await fetch(`${supabaseUrl}/functions/v1/extract-timetable`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': supabaseAnonKey,
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
+      console.log('🧪 Testing Gemini API connection...');
+
+      // Use Supabase's built-in invoke method (handles auth automatically)
+      const { data, error } = await supabase.functions.invoke('extract-timetable', {
+        body: {
           imageData: testImageBase64,
           mimeType: 'image/png',
-        }),
+        },
       });
 
-      const data = await response.json();
+      console.log('Test response:', { data, error });
 
-      if (response.ok || data.error?.includes('Could not extract')) {
+      // Check for errors
+      if (error) {
+        const errorMsg = await error?.context?.text();
+        console.error('Edge function error:', errorMsg || error?.message);
+        
+        setTestStatus('fail');
+        setTestError(error.message || 'Unknown error');
+        setErrorDetails({
+          error: error.message || 'Connection test failed',
+          details: errorMsg || error?.message,
+          rawResponse: errorMsg || JSON.stringify(error, null, 2)
+        });
+        toast.error('❌ Connection Test FAILED - Check error details');
+        return;
+      }
+
+      // Check response data
+      if (data?.success || data?.error?.includes('Could not extract')) {
         // Connection successful (even if extraction failed due to test image)
         setTestStatus('pass');
         toast.success('✅ Connection Test PASSED - Gemini API is working!');
-      } else if (data.error?.includes('API key')) {
+      } else if (data?.error?.includes('API key')) {
         setTestStatus('fail');
         setTestError('API Key not configured');
         setErrorDetails({
@@ -347,17 +344,26 @@ export default function TimetableManagement() {
           rawResponse: JSON.stringify(data, null, 2)
         });
         toast.error('❌ Connection Test FAILED - API Key not configured');
-      } else {
+      } else if (data?.error) {
         setTestStatus('fail');
-        setTestError(data.error || 'Unknown error');
+        setTestError(data.error);
         setErrorDetails({
-          error: data.error || 'Connection test failed',
+          error: data.error,
           details: data.details,
           rawResponse: data.rawResponse || JSON.stringify(data, null, 2)
         });
         toast.error('❌ Connection Test FAILED - Check error details');
+      } else {
+        // No error but unexpected response
+        setTestStatus('fail');
+        setErrorDetails({
+          error: 'Unexpected response format',
+          rawResponse: JSON.stringify(data, null, 2)
+        });
+        toast.error('❌ Connection Test FAILED - Unexpected response');
       }
     } catch (error: any) {
+      console.error('Test connection error:', error);
       setTestStatus('fail');
       setTestError(error.message);
       setErrorDetails({
