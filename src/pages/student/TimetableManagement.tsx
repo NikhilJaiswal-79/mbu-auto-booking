@@ -302,31 +302,58 @@ export default function TimetableManagement() {
       console.log('🧪 Testing Gemini API connection...');
       console.log('Calling test-gemini-connection function...');
 
-      // Use Supabase invoke which handles auth automatically
-      // Even though the endpoint doesn't require auth, invoke will work
-      const { data, error } = await supabase.functions.invoke('test-gemini-connection', {
-        body: {},
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+      // Try completely anonymous request - no Authorization header at all
+      const response = await fetch(`${supabaseUrl}/functions/v1/test-gemini-connection`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseAnonKey,
+          // Explicitly no Authorization header
+        },
+        body: JSON.stringify({}),
       });
 
-      console.log('Response:', { data, error });
+      console.log('Response status:', response.status);
+      console.log('Response ok:', response.ok);
 
-      // Handle error from invoke
-      if (error) {
-        console.error('Invoke error:', error);
-        const errorMsg = await error?.context?.text().catch(() => null);
+      let data;
+      try {
+        data = await response.json();
+        console.log('Response data:', data);
+      } catch (parseError) {
+        console.error('Failed to parse response:', parseError);
+        const text = await response.text();
+        console.error('Response text:', text);
         
         setTestStatus('fail');
-        setTestError(error.message || 'Unknown error');
+        setTestError('Invalid response from server');
         setErrorDetails({
-          error: error.message || 'Connection test failed',
-          details: errorMsg || error?.message,
-          rawResponse: errorMsg || JSON.stringify(error, null, 2)
+          error: 'Failed to parse server response',
+          details: `Status: ${response.status}, Parse error: ${parseError.message}`,
+          rawResponse: text
         });
-        toast.error('❌ Connection Test FAILED - Check error details');
+        toast.error('❌ Connection Test FAILED - Invalid server response');
         return;
       }
 
-      // Check response data
+      // Check if we got a 401 error
+      if (response.status === 401) {
+        console.error('401 Unauthorized - JWT verification is enforced');
+        setTestStatus('fail');
+        setTestError('Authentication required by platform');
+        setErrorDetails({
+          error: 'Supabase platform requires authentication',
+          details: 'JWT verification cannot be disabled for this project. The Gemini API key needs to be tested differently.',
+          rawResponse: JSON.stringify(data, null, 2)
+        });
+        toast.error('❌ Platform requires authentication - Cannot test without login');
+        return;
+      }
+
+      // Check response
       if (data?.success) {
         setTestStatus('pass');
         toast.success('✅ Connection Test PASSED - Gemini API is working!');
