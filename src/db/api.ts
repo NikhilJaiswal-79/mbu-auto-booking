@@ -558,6 +558,8 @@ export const getAvailableRides = async (
   startAddress?: string, 
   endAddress?: string
 ) => {
+  console.log('getAvailableRides called with:', { userGender, startAddress, endAddress });
+  
   // Build query with address filters if provided
   let query = supabase
     .from('rides')
@@ -576,23 +578,29 @@ export const getAvailableRides = async (
     .order('departure_date', { ascending: true })
     .order('departure_time', { ascending: true });
 
+  console.log('Rides query result:', { rides, ridesError });
+
   if (ridesError) {
     console.error('getAvailableRides error:', ridesError);
     throw ridesError;
   }
 
   if (!rides || rides.length === 0) {
+    console.log('No rides found');
     return [];
   }
 
   // Get all unique host IDs
   const hostIds = [...new Set(rides.map(r => r.host_id))];
+  console.log('Fetching hosts for IDs:', hostIds);
 
   // Fetch all hosts
   const { data: hosts, error: hostsError } = await supabase
     .from('profiles')
     .select('id, full_name, phone, gender, role')
     .in('id', hostIds);
+
+  console.log('Hosts query result:', { hosts, hostsError });
 
   if (hostsError) {
     console.error('Error fetching hosts:', hostsError);
@@ -610,9 +618,12 @@ export const getAvailableRides = async (
     host: hostMap.get(ride.host_id) || null
   })).filter(ride => {
     // Only show rides from same gender
-    return ride.host && ride.host.gender === userGender;
+    const matches = ride.host && ride.host.gender === userGender;
+    console.log(`Ride ${ride.id}: host gender=${ride.host?.gender}, user gender=${userGender}, matches=${matches}`);
+    return matches;
   });
 
+  console.log('Final rides with hosts:', ridesWithHosts);
   return ridesWithHosts;
 };
 

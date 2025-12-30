@@ -73,7 +73,33 @@ export default function BrowseRidesPage() {
 
     setLoading(true);
     try {
-      const data = await getAvailableRides(profile.gender, startAddress, endAddress);
+      // Normalize addresses - if it's a saved address ID, convert to 'home' or 'mbu'
+      let normalizedStart = startAddress;
+      let normalizedEnd = endAddress;
+      
+      // Check if startAddress is a saved address ID
+      const startAddr = addresses.find(addr => addr.id === startAddress);
+      if (startAddr) {
+        // If it's a home-type address, use 'home'
+        if (startAddr.address_type.toLowerCase() === 'home') {
+          normalizedStart = 'home';
+        }
+        // You can add more logic here if needed for other address types
+      }
+      
+      // Check if endAddress is a saved address ID
+      const endAddr = addresses.find(addr => addr.id === endAddress);
+      if (endAddr) {
+        // If it's a home-type address, use 'home'
+        if (endAddr.address_type.toLowerCase() === 'home') {
+          normalizedEnd = 'home';
+        }
+        // You can add more logic here if needed for other address types
+      }
+      
+      console.log('Searching with:', { original: { startAddress, endAddress }, normalized: { normalizedStart, normalizedEnd } });
+      
+      const data = await getAvailableRides(profile.gender, normalizedStart, normalizedEnd);
       // Filter out rides hosted by current user
       const filteredData = data.filter(ride => ride.host_id !== user?.id);
       setRides(filteredData);
@@ -261,7 +287,7 @@ export default function BrowseRidesPage() {
                           {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
                         </CardTitle>
                         <CardDescription>
-                          Hosted by {ride.host?.full_name || 'Unknown'}
+                          Hosted by {ride.host?.full_name || ride.host?.mbu_id || 'Unknown'}
                         </CardDescription>
                       </div>
                     </div>
@@ -321,7 +347,7 @@ export default function BrowseRidesPage() {
                             </div>
                             <div className="flex items-center gap-2">
                               <User className="h-4 w-4 text-muted-foreground" />
-                              <span>Host: {selectedRide?.host?.full_name}</span>
+                              <span>Host: {selectedRide?.host?.full_name || selectedRide?.host?.mbu_id || 'Unknown'}</span>
                             </div>
                             <div className="flex items-center gap-2">
                               <Calendar className="h-4 w-4 text-muted-foreground" />
