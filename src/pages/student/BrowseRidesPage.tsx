@@ -60,8 +60,15 @@ export default function BrowseRidesPage() {
   };
 
   const handleSearch = async () => {
-    if (!profile?.gender) {
-      toast.error('Please set your gender in profile first');
+    console.log('🔍 Starting search with profile:', profile);
+    
+    if (!profile) {
+      toast.error('Please log in to search for rides');
+      return;
+    }
+
+    if (!profile.gender) {
+      toast.error('Please set your gender in profile first to search for rides');
       navigate('/student/profile');
       return;
     }
@@ -97,19 +104,30 @@ export default function BrowseRidesPage() {
         // You can add more logic here if needed for other address types
       }
       
-      console.log('Searching with:', { original: { startAddress, endAddress }, normalized: { normalizedStart, normalizedEnd } });
+      console.log('🔍 Searching with:', { 
+        original: { startAddress, endAddress }, 
+        normalized: { normalizedStart, normalizedEnd },
+        userGender: profile.gender,
+        userId: user?.id
+      });
       
       const data = await getAvailableRides(profile.gender, normalizedStart, normalizedEnd);
+      
+      console.log('📊 Received rides from API:', data);
+      
       // Filter out rides hosted by current user
       const filteredData = data.filter(ride => ride.host_id !== user?.id);
+      
+      console.log('📊 After filtering out own rides:', filteredData);
+      
       setRides(filteredData);
       if (filteredData.length === 0) {
-        toast.info('No matching rides found');
+        toast.info('No matching rides found. Try different locations or offer your own ride!');
       } else {
         toast.success(`Found ${filteredData.length} matching ride(s)`);
       }
     } catch (error) {
-      console.error('Error searching rides:', error);
+      console.error('❌ Error searching rides:', error);
       toast.error('Failed to search rides');
     } finally {
       setLoading(false);
@@ -196,6 +214,32 @@ export default function BrowseRidesPage() {
           <h1 className="text-3xl font-bold mb-2">Browse Rides</h1>
           <p className="text-muted-foreground">Find rides shared by fellow students</p>
         </div>
+
+        {/* Gender Warning Banner */}
+        {!profile?.gender && (
+          <Card className="mb-6 border-orange-500 bg-orange-50 dark:bg-orange-950/20">
+            <CardContent className="pt-6">
+              <div className="flex items-start gap-3">
+                <div className="text-orange-500 text-2xl">⚠️</div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-1">
+                    Profile Setup Required
+                  </h3>
+                  <p className="text-sm text-orange-800 dark:text-orange-200 mb-3">
+                    Please set your gender in your profile to search for rides. This helps us match you with appropriate ride-sharing partners.
+                  </p>
+                  <Button 
+                    onClick={() => navigate('/student/profile')}
+                    className="bg-orange-500 hover:bg-orange-600"
+                    size="sm"
+                  >
+                    Complete Profile
+                  </Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Search Section */}
         <Card className="mb-6">
