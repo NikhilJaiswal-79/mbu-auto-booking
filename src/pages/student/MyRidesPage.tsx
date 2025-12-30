@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { getMyHostedRides, getRideRequests, getRideParticipants, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
 import type { Ride, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
-import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
+import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -63,6 +63,10 @@ export default function MyRidesPage() {
         getRideParticipants(ride.id),
         getMatchingRideRequests(ride.pickup_location, ride.drop_location, profile.gender),
       ]);
+      
+      console.log('Requests data:', requestsData);
+      console.log('Matching requests data:', matchingRequestsData);
+      
       setRequests(requestsData);
       setParticipants(participantsData);
       // Filter out requests that are already for this specific ride
@@ -218,15 +222,7 @@ export default function MyRidesPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div className="flex items-center gap-2">
-                      <Calendar className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{new Date(ride.departure_date).toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{ride.departure_time}</span>
-                    </div>
+                  <div className="grid grid-cols-2 gap-4 mb-4">
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-muted-foreground" />
                       <span className="text-sm">{ride.available_seats} / {ride.total_seats} seats</span>
@@ -272,7 +268,7 @@ export default function MyRidesPage() {
                                             <User className="h-5 w-5 text-primary-foreground" />
                                           </div>
                                           <div>
-                                            <p className="font-semibold">{request.requester?.full_name}</p>
+                                            <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || 'Unknown User'}</p>
                                             <p className="text-sm text-muted-foreground">
                                               <MapPin className="inline h-3 w-3 mr-1" />
                                               {getLocationDisplay(request.pickup_location)}
@@ -327,7 +323,7 @@ export default function MyRidesPage() {
                                             <User className="h-5 w-5 text-white" />
                                           </div>
                                           <div>
-                                            <p className="font-semibold">{request.requester?.full_name}</p>
+                                            <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || 'Unknown User'}</p>
                                             <p className="text-sm text-muted-foreground">
                                               <Clock className="inline h-3 w-3 mr-1" />
                                               Requested {new Date(request.created_at).toLocaleString('en-US', {

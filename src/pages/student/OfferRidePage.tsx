@@ -24,7 +24,6 @@ const offerRideSchema = z.object({
   drop_location: z.enum(['home', 'mbu'], {
     required_error: 'Please select drop location',
   }),
-  departure_date: z.string().min(1, 'Departure date is required'),
   total_seats: z.string().min(1, 'Number of seats is required'),
 });
 
@@ -40,7 +39,6 @@ export default function OfferRidePage() {
       vehicle_number: '',
       pickup_location: undefined,
       drop_location: undefined,
-      departure_date: '',
       total_seats: '',
     },
   });
@@ -59,13 +57,15 @@ export default function OfferRidePage() {
 
     try {
       setLoading(true);
+      // Use today's date as default
+      const today = new Date().toISOString().split('T')[0];
       await createRide({
         host_id: user.id,
         vehicle_type: data.vehicle_type,
         vehicle_number: data.vehicle_number,
         pickup_location: data.pickup_location,
         drop_location: data.drop_location,
-        departure_date: data.departure_date,
+        departure_date: today,
         departure_time: '00:00', // Default time since time selection is removed
         total_seats: parseInt(data.total_seats),
       });
@@ -185,22 +185,6 @@ export default function OfferRidePage() {
                     </FormItem>
                   )}
                 />
-
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="departure_date"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Departure Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
 
                 <FormField
                   control={form.control}
