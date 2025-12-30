@@ -99,15 +99,30 @@ export default function TimetableManagement() {
 
         const data = await response.json();
         
+        console.log('Response data:', data);
+        
         if (!response.ok) {
           console.error('Function error:', data);
-          toast.error(data.error || 'Failed to extract timetable');
+          const errorMsg = data.error || 'Failed to extract timetable';
+          
+          // Check if it's an API key issue
+          if (errorMsg.includes('API key') || errorMsg.includes('GEMINI_API_KEY')) {
+            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+          } else {
+            toast.error(errorMsg);
+          }
           return;
         }
 
         if (data?.error) {
           console.error('API error:', data.error);
-          toast.error(data.error);
+          
+          // Check if it's an API key issue
+          if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
+            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+          } else {
+            toast.error(data.error);
+          }
           return;
         }
 
@@ -115,10 +130,10 @@ export default function TimetableManagement() {
           // Save to database
           await saveTimetable(user.id, data.timetable);
           setTimetable({ timetable_data: data.timetable });
-          toast.success('Timetable extracted and saved successfully!');
+          toast.success('✅ Timetable extracted and saved successfully!');
         } else {
           console.error('Unexpected response:', data);
-          toast.error('Could not extract timetable data');
+          toast.error('Could not extract timetable data. Please try again or contact support.');
         }
       };
 
@@ -181,25 +196,40 @@ export default function TimetableManagement() {
 
         const data = await response.json();
         
+        console.log('Response data:', data);
+        
         if (!response.ok) {
           console.error('Function error:', data);
-          toast.error(data.error || 'Failed to extract holidays');
+          const errorMsg = data.error || 'Failed to extract holidays';
+          
+          // Check if it's an API key issue
+          if (errorMsg.includes('API key') || errorMsg.includes('GEMINI_API_KEY')) {
+            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+          } else {
+            toast.error(errorMsg);
+          }
           return;
         }
 
         if (data?.error) {
           console.error('API error:', data.error);
-          toast.error(data.error);
+          
+          // Check if it's an API key issue
+          if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
+            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+          } else {
+            toast.error(data.error);
+          }
           return;
         }
 
         if (data?.success && data?.holidays) {
           await addHolidays(data.holidays);
           await loadData();
-          toast.success(`${data.holidays.length} holidays extracted and saved!`);
+          toast.success(`✅ ${data.holidays.length} holidays extracted and saved!`);
         } else {
           console.error('Unexpected response:', data);
-          toast.error('Could not extract holiday data');
+          toast.error('Could not extract holiday data. Please try again or contact support.');
         }
       };
 
