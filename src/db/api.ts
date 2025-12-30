@@ -786,6 +786,8 @@ export const createRideRequest = async (requestData: {
 
 // Accept a ride request
 export const acceptRideRequest = async (requestId: string, rideId: string, requesterId: string) => {
+  console.log('✅ Accepting ride request:', { requestId, rideId, requesterId });
+  
   // Start a transaction-like operation
   // 1. Update request status to accepted
   const { error: requestError } = await supabase
@@ -797,20 +799,23 @@ export const acceptRideRequest = async (requestId: string, rideId: string, reque
     console.error('acceptRideRequest - request update error:', requestError);
     throw requestError;
   }
+  console.log('✅ Request status updated to accepted');
 
   // 2. Create participation record
-  const { error: participationError } = await supabase
+  const { data: participationData, error: participationError } = await supabase
     .from('ride_participations')
     .insert({
       ride_id: rideId,
       participant_id: requesterId,
       role: 'passenger'
-    });
+    })
+    .select();
 
   if (participationError) {
     console.error('acceptRideRequest - participation error:', participationError);
     throw participationError;
   }
+  console.log('✅ Participation record created:', participationData);
 
   // 3. Decrease available seats
   const { data: ride, error: rideError } = await supabase
@@ -833,6 +838,7 @@ export const acceptRideRequest = async (requestId: string, rideId: string, reque
     console.error('acceptRideRequest - ride update error:', updateError);
     throw updateError;
   }
+  console.log('✅ Available seats decreased to:', ride.available_seats - 1);
 
   return true;
 };
@@ -969,6 +975,8 @@ export const getMyRideRequests = async (requesterId: string) => {
 
 // Get ride participations (passengers for a ride)
 export const getRideParticipants = async (rideId: string) => {
+  console.log('👥 Getting ride participants for ride:', rideId);
+  
   // First, get all participations
   const { data: participations, error: participationsError } = await supabase
     .from('ride_participations')
@@ -981,12 +989,16 @@ export const getRideParticipants = async (rideId: string) => {
     throw participationsError;
   }
 
+  console.log('👥 Raw participations:', participations);
+
   if (!participations || participations.length === 0) {
+    console.log('👥 No participations found');
     return [];
   }
 
   // Get all unique participant IDs
   const participantIds = [...new Set(participations.map(p => p.participant_id))];
+  console.log('👥 Participant IDs:', participantIds);
 
   // Fetch all participants
   const { data: participants, error: participantsError } = await supabase
@@ -997,6 +1009,8 @@ export const getRideParticipants = async (rideId: string) => {
   if (participantsError) {
     console.error('Error fetching participants:', participantsError);
   }
+
+  console.log('👥 Participant profiles:', participants);
 
   // Create a map of participant ID to participant data
   const participantMap = new Map();
@@ -1009,6 +1023,8 @@ export const getRideParticipants = async (rideId: string) => {
     ...participation,
     participant: participantMap.get(participation.participant_id) || null
   }));
+
+  console.log('👥 Participations with details:', participationsWithDetails);
 
   return participationsWithDetails;
 };

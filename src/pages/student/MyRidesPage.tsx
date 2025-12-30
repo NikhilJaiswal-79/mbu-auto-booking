@@ -68,8 +68,10 @@ export default function MyRidesPage() {
         getMatchingRideRequests(ride.pickup_location, ride.drop_location),
       ]);
       
-      console.log('Requests data:', requestsData);
-      console.log('Matching requests data:', matchingRequestsData);
+      console.log('🔍 Load Ride Details for ride:', ride.id);
+      console.log('📋 Requests data (pending):', requestsData);
+      console.log('👥 Participants data:', participantsData);
+      console.log('🔎 Matching requests data:', matchingRequestsData);
       
       setRequests(requestsData);
       setParticipants(participantsData);
