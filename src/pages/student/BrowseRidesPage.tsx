@@ -284,16 +284,26 @@ export default function BrowseRidesPage() {
                 </Select>
               </div>
             </div>
+            
+            {/* Gender warning in search card */}
+            {!profile?.gender && (
+              <div className="mb-4 p-3 bg-orange-100 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-md">
+                <p className="text-sm text-orange-800 dark:text-orange-200 font-medium">
+                  ⚠️ Please set your gender in your profile to search for rides
+                </p>
+              </div>
+            )}
+            
             <div className="flex gap-2">
               <Button 
                 onClick={handleSearch} 
                 className="flex-1 bg-green-500 hover:bg-green-600"
-                disabled={loading || !startAddress || !endAddress}
+                disabled={loading || !startAddress || !endAddress || !profile?.gender}
               >
                 <Search className="mr-2 h-4 w-4" />
-                Search Rides
+                {!profile?.gender ? 'Set Gender First' : 'Search Rides'}
               </Button>
-              <Button onClick={handleRefresh} variant="outline" disabled={loading}>
+              <Button onClick={handleRefresh} variant="outline" disabled={loading || !profile?.gender}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Refresh
               </Button>
