@@ -266,7 +266,7 @@ export default function MyRidesPage() {
                                             <User className="h-5 w-5 text-primary-foreground" />
                                           </div>
                                           <div>
-                                            <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || 'Unknown User'}</p>
+                                            <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || request.requester?.email || 'Unknown User'}</p>
                                             <p className="text-sm text-muted-foreground">
                                               <MapPin className="inline h-3 w-3 mr-1" />
                                               {getLocationDisplay(request.pickup_location)}
@@ -321,7 +321,7 @@ export default function MyRidesPage() {
                                             <User className="h-5 w-5 text-white" />
                                           </div>
                                           <div>
-                                            <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || 'Unknown User'}</p>
+                                            <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || request.requester?.email || 'Unknown User'}</p>
                                             <p className="text-sm text-muted-foreground">
                                               <Clock className="inline h-3 w-3 mr-1" />
                                               Requested {new Date(request.created_at).toLocaleString('en-US', {
@@ -361,9 +361,11 @@ export default function MyRidesPage() {
                                           <User className="h-5 w-5 text-white" />
                                         </div>
                                         <div>
-                                          <p className="font-semibold">{participant.participant?.full_name}</p>
+                                          <p className="font-semibold">
+                                            {participant.participant?.full_name || participant.participant?.mbu_id || 'Unknown User'}
+                                          </p>
                                           <p className="text-sm text-muted-foreground">
-                                            📞 {participant.participant?.phone}
+                                            📞 {participant.participant?.phone || 'No phone'}
                                           </p>
                                         </div>
                                       </div>

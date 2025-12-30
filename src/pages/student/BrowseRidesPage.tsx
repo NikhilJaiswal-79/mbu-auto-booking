@@ -292,7 +292,7 @@ export default function BrowseRidesPage() {
                           {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
                         </CardTitle>
                         <CardDescription>
-                          Hosted by {ride.host?.full_name || ride.host?.mbu_id || 'Unknown'}
+                          Hosted by {ride.host?.full_name || ride.host?.mbu_id || ride.host?.email || 'Unknown'}
                         </CardDescription>
                       </div>
                     </div>

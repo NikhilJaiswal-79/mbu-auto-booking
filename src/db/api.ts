@@ -588,7 +588,7 @@ export const getAvailableRides = async (
   // Fetch all hosts
   const { data: hosts, error: hostsError } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, gender, role, mbu_id')
+    .select('id, full_name, phone, gender, role, mbu_id, email')
     .in('id', hostIds);
 
   console.log('🧪 TESTING MODE: Hosts query result:', { hosts, hostsError });
@@ -671,7 +671,7 @@ export const getRideRequests = async (rideId: string) => {
   // Fetch all requesters
   const { data: requesters, error: requestersError } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, gender, role, mbu_id')
+    .select('id, full_name, phone, gender, role, mbu_id, email')
     .in('id', requesterIds);
 
   if (requestersError) {
@@ -822,7 +822,7 @@ export const getMatchingRideRequests = async (
   // Fetch all requesters
   const { data: requesters, error: requestersError } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, gender, role, mbu_id')
+    .select('id, full_name, phone, gender, role, mbu_id, email')
     .in('id', requesterIds);
 
   if (requestersError) {
@@ -923,7 +923,7 @@ export const getRideParticipants = async (rideId: string) => {
   // Fetch all participants
   const { data: participants, error: participantsError } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, gender, role, mbu_id')
+    .select('id, full_name, phone, gender, role, mbu_id, email')
     .in('id', participantIds);
 
   if (participantsError) {
