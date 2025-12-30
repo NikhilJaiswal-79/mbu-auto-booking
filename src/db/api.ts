@@ -552,32 +552,22 @@ export const createRide = async (rideData: {
   return data;
 };
 
-// Get available rides (NO gender filtering - matches by location only)
+// Get available rides (TESTING MODE - NO FILTERS AT ALL)
 export const getAvailableRides = async (
   startAddress?: string, 
   endAddress?: string
 ) => {
-  console.log('getAvailableRides called with:', { startAddress, endAddress });
+  console.log('🧪 TESTING MODE: getAvailableRides called with:', { startAddress, endAddress });
+  console.log('🧪 TESTING MODE: Fetching ALL rides without any filters');
   
-  // Build query with address filters if provided
-  let query = supabase
+  // Get ALL rides without any filters (for testing)
+  const { data: rides, error: ridesError } = await supabase
     .from('rides')
     .select('*')
-    .in('status', ['open', 'full'])
-    .gte('departure_date', new Date().toISOString().split('T')[0]);
+    .order('created_at', { ascending: false })
+    .limit(20); // Limit to 20 for testing
 
-  // Apply address filters if both are provided
-  if (startAddress && endAddress) {
-    query = query
-      .eq('pickup_location', startAddress)
-      .eq('drop_location', endAddress);
-  }
-
-  const { data: rides, error: ridesError } = await query
-    .order('departure_date', { ascending: true })
-    .order('departure_time', { ascending: true });
-
-  console.log('Rides query result:', { rides, ridesError });
+  console.log('🧪 TESTING MODE: Rides query result:', { rides, ridesError });
 
   if (ridesError) {
     console.error('getAvailableRides error:', ridesError);
@@ -585,13 +575,15 @@ export const getAvailableRides = async (
   }
 
   if (!rides || rides.length === 0) {
-    console.log('No rides found');
+    console.log('🧪 TESTING MODE: No rides found in database at all');
     return [];
   }
 
+  console.log(`🧪 TESTING MODE: Found ${rides.length} total rides in database`);
+
   // Get all unique host IDs
   const hostIds = [...new Set(rides.map(r => r.host_id))];
-  console.log('Fetching hosts for IDs:', hostIds);
+  console.log('🧪 TESTING MODE: Fetching hosts for IDs:', hostIds);
 
   // Fetch all hosts
   const { data: hosts, error: hostsError } = await supabase
@@ -599,7 +591,7 @@ export const getAvailableRides = async (
     .select('id, full_name, phone, gender, role, mbu_id')
     .in('id', hostIds);
 
-  console.log('Hosts query result:', { hosts, hostsError });
+  console.log('🧪 TESTING MODE: Hosts query result:', { hosts, hostsError });
 
   if (hostsError) {
     console.error('Error fetching hosts:', hostsError);
@@ -608,21 +600,32 @@ export const getAvailableRides = async (
   // Create a map of host ID to host data
   const hostMap = new Map();
   if (hosts) {
-    hosts.forEach(host => hostMap.set(host.id, host));
+    hosts.forEach(host => {
+      console.log(`🧪 TESTING MODE: Host ${host.id}: name="${host.full_name}", mbu_id="${host.mbu_id}"`);
+      hostMap.set(host.id, host);
+    });
   }
 
-  // Combine rides with host data (NO gender filtering)
-  const ridesWithHosts = rides.map(ride => ({
-    ...ride,
-    host: hostMap.get(ride.host_id) || null
-  })).filter(ride => {
-    // Only filter out rides without host data
-    const hasHost = ride.host !== null;
-    console.log(`Ride ${ride.id}: has host=${hasHost}, host name=${ride.host?.full_name || ride.host?.mbu_id || 'Unknown'}`);
-    return hasHost;
+  // Combine rides with host data (NO filtering at all)
+  const ridesWithHosts = rides.map(ride => {
+    const host = hostMap.get(ride.host_id) || null;
+    console.log(`🧪 TESTING MODE: Ride ${ride.id}:`, {
+      pickup: ride.pickup_location,
+      drop: ride.drop_location,
+      status: ride.status,
+      date: ride.departure_date,
+      host_id: ride.host_id,
+      host_name: host?.full_name,
+      host_mbu_id: host?.mbu_id,
+      has_host: host !== null
+    });
+    return {
+      ...ride,
+      host: host
+    };
   });
 
-  console.log('Final rides with hosts:', ridesWithHosts);
+  console.log(`🧪 TESTING MODE: Returning ${ridesWithHosts.length} rides with host data`);
   return ridesWithHosts;
 };
 

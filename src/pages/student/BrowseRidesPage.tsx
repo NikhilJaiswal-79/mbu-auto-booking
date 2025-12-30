@@ -103,16 +103,14 @@ export default function BrowseRidesPage() {
       
       console.log('📊 Received rides from API:', data);
       
-      // Filter out rides hosted by current user
-      const filteredData = data.filter(ride => ride.host_id !== user?.id);
+      // TESTING MODE: Show ALL rides including own rides
+      console.log('🧪 TESTING MODE: Showing ALL rides (including own rides)');
       
-      console.log('📊 After filtering out own rides:', filteredData);
-      
-      setRides(filteredData);
-      if (filteredData.length === 0) {
-        toast.info('No matching rides found. Try different locations or offer your own ride!');
+      setRides(data);
+      if (data.length === 0) {
+        toast.info('No rides found in database at all!');
       } else {
-        toast.success(`Found ${filteredData.length} matching ride(s)`);
+        toast.success(`🧪 TESTING: Found ${data.length} total ride(s) - showing ALL rides`);
       }
     } catch (error) {
       console.error('❌ Error searching rides:', error);
