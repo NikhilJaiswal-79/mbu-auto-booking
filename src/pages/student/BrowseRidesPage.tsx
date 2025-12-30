@@ -60,19 +60,8 @@ export default function BrowseRidesPage() {
   };
 
   const handleSearch = async () => {
-    console.log('🔍 Starting search with profile:', profile);
+    console.log('🔍 Starting search');
     
-    if (!profile) {
-      toast.error('Please log in to search for rides');
-      return;
-    }
-
-    if (!profile.gender) {
-      toast.error('Please set your gender in profile first to search for rides');
-      navigate('/student/profile');
-      return;
-    }
-
     if (!startAddress || !endAddress) {
       toast.error('Please select both pickup and drop locations');
       return;
@@ -107,11 +96,10 @@ export default function BrowseRidesPage() {
       console.log('🔍 Searching with:', { 
         original: { startAddress, endAddress }, 
         normalized: { normalizedStart, normalizedEnd },
-        userGender: profile.gender,
         userId: user?.id
       });
       
-      const data = await getAvailableRides(profile.gender, normalizedStart, normalizedEnd);
+      const data = await getAvailableRides(normalizedStart, normalizedEnd);
       
       console.log('📊 Received rides from API:', data);
       
@@ -215,32 +203,6 @@ export default function BrowseRidesPage() {
           <p className="text-muted-foreground">Find rides shared by fellow students</p>
         </div>
 
-        {/* Gender Warning Banner */}
-        {!profile?.gender && (
-          <Card className="mb-6 border-orange-500 bg-orange-50 dark:bg-orange-950/20">
-            <CardContent className="pt-6">
-              <div className="flex items-start gap-3">
-                <div className="text-orange-500 text-2xl">⚠️</div>
-                <div className="flex-1">
-                  <h3 className="font-semibold text-orange-900 dark:text-orange-100 mb-1">
-                    Profile Setup Required
-                  </h3>
-                  <p className="text-sm text-orange-800 dark:text-orange-200 mb-3">
-                    Please set your gender in your profile to search for rides. This helps us match you with appropriate ride-sharing partners.
-                  </p>
-                  <Button 
-                    onClick={() => navigate('/student/profile')}
-                    className="bg-orange-500 hover:bg-orange-600"
-                    size="sm"
-                  >
-                    Complete Profile
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
         {/* Search Section */}
         <Card className="mb-6">
           <CardHeader>
@@ -285,25 +247,16 @@ export default function BrowseRidesPage() {
               </div>
             </div>
             
-            {/* Gender warning in search card */}
-            {!profile?.gender && (
-              <div className="mb-4 p-3 bg-orange-100 dark:bg-orange-900/20 border border-orange-300 dark:border-orange-700 rounded-md">
-                <p className="text-sm text-orange-800 dark:text-orange-200 font-medium">
-                  ⚠️ Please set your gender in your profile to search for rides
-                </p>
-              </div>
-            )}
-            
             <div className="flex gap-2">
               <Button 
                 onClick={handleSearch} 
                 className="flex-1 bg-green-500 hover:bg-green-600"
-                disabled={loading || !startAddress || !endAddress || !profile?.gender}
+                disabled={loading || !startAddress || !endAddress}
               >
                 <Search className="mr-2 h-4 w-4" />
-                {!profile?.gender ? 'Set Gender First' : 'Search Rides'}
+                Search Rides
               </Button>
-              <Button onClick={handleRefresh} variant="outline" disabled={loading || !profile?.gender}>
+              <Button onClick={handleRefresh} variant="outline" disabled={loading}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 Refresh
               </Button>

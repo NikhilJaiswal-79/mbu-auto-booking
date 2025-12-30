@@ -552,13 +552,12 @@ export const createRide = async (rideData: {
   return data;
 };
 
-// Get available rides (with gender filtering)
+// Get available rides (NO gender filtering - matches by location only)
 export const getAvailableRides = async (
-  userGender: string, 
   startAddress?: string, 
   endAddress?: string
 ) => {
-  console.log('getAvailableRides called with:', { userGender, startAddress, endAddress });
+  console.log('getAvailableRides called with:', { startAddress, endAddress });
   
   // Build query with address filters if provided
   let query = supabase
@@ -597,7 +596,7 @@ export const getAvailableRides = async (
   // Fetch all hosts
   const { data: hosts, error: hostsError } = await supabase
     .from('profiles')
-    .select('id, full_name, phone, gender, role')
+    .select('id, full_name, phone, gender, role, mbu_id')
     .in('id', hostIds);
 
   console.log('Hosts query result:', { hosts, hostsError });
@@ -612,15 +611,15 @@ export const getAvailableRides = async (
     hosts.forEach(host => hostMap.set(host.id, host));
   }
 
-  // Combine rides with host data and filter by gender
+  // Combine rides with host data (NO gender filtering)
   const ridesWithHosts = rides.map(ride => ({
     ...ride,
     host: hostMap.get(ride.host_id) || null
   })).filter(ride => {
-    // Only show rides from same gender
-    const matches = ride.host && ride.host.gender === userGender;
-    console.log(`Ride ${ride.id}: host gender=${ride.host?.gender}, user gender=${userGender}, matches=${matches}`);
-    return matches;
+    // Only filter out rides without host data
+    const hasHost = ride.host !== null;
+    console.log(`Ride ${ride.id}: has host=${hasHost}, host name=${ride.host?.full_name || ride.host?.mbu_id || 'Unknown'}`);
+    return hasHost;
   });
 
   console.log('Final rides with hosts:', ridesWithHosts);
@@ -644,8 +643,8 @@ export const getMyHostedRides = async (hostId: string) => {
   return Array.isArray(rides) ? rides : [];
 };
 
-// Get ride requests for a specific ride (with gender filtering)
-export const getRideRequests = async (rideId: string, hostGender: string) => {
+// Get ride requests for a specific ride (NO gender filtering)
+export const getRideRequests = async (rideId: string) => {
   // First, get all requests for this ride
   const { data: requests, error: requestsError } = await supabase
     .from('ride_requests')
@@ -682,13 +681,13 @@ export const getRideRequests = async (rideId: string, hostGender: string) => {
     requesters.forEach(requester => requesterMap.set(requester.id, requester));
   }
 
-  // Combine requests with requester data and filter by gender
+  // Combine requests with requester data (NO gender filtering)
   const requestsWithDetails = requests.map(request => ({
     ...request,
     requester: requesterMap.get(request.requester_id) || null
   })).filter(request => {
-    // Only show requests from same gender
-    return request.requester && request.requester.gender === hostGender;
+    // Only filter out requests without requester data
+    return request.requester !== null;
   });
 
   return requestsWithDetails;
@@ -785,8 +784,7 @@ export const rejectRideRequest = async (requestId: string) => {
 // Get all ride requests matching a specific route (for riders to see potential passengers)
 export const getMatchingRideRequests = async (
   pickupLocation: string,
-  dropLocation: string,
-  hostGender: string
+  dropLocation: string
 ) => {
   // Get all pending ride requests
   const { data: allRequests, error: requestsError } = await supabase
@@ -834,7 +832,7 @@ export const getMatchingRideRequests = async (
     requesters.forEach(requester => requesterMap.set(requester.id, requester));
   }
 
-  // Combine requests with requester data and filter by gender
+  // Combine requests with requester data (NO gender filtering)
   const requestsWithDetails = matchingRequests.map(request => ({
     id: request.id,
     ride_id: request.ride_id,
@@ -845,8 +843,8 @@ export const getMatchingRideRequests = async (
     updated_at: request.updated_at,
     requester: requesterMap.get(request.requester_id) || null
   })).filter(request => {
-    // Only show requests from same gender
-    return request.requester && request.requester.gender === hostGender;
+    // Only filter out requests without requester data
+    return request.requester !== null;
   });
 
   return requestsWithDetails;

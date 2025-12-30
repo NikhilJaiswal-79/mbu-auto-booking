@@ -54,14 +54,12 @@ export default function MyRidesPage() {
   };
 
   const loadRideDetails = async (ride: Ride) => {
-    if (!profile?.gender) return;
-
     try {
       setSelectedRide(ride);
       const [requestsData, participantsData, matchingRequestsData] = await Promise.all([
-        getRideRequests(ride.id, profile.gender),
+        getRideRequests(ride.id),
         getRideParticipants(ride.id),
-        getMatchingRideRequests(ride.pickup_location, ride.drop_location, profile.gender),
+        getMatchingRideRequests(ride.pickup_location, ride.drop_location),
       ]);
       
       console.log('Requests data:', requestsData);
