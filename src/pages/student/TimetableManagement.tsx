@@ -26,14 +26,6 @@ export default function TimetableManagement() {
   const [holidays, setHolidays] = useState<any[]>([]);
   const [newLeaveDate, setNewLeaveDate] = useState('');
   const [newLeaveReason, setNewLeaveReason] = useState('');
-  const [errorDetails, setErrorDetails] = useState<{
-    error: string;
-    details?: string;
-    rawResponse?: string;
-    rawResponsePreview?: string;
-  } | null>(null);
-  const [testStatus, setTestStatus] = useState<'idle' | 'testing' | 'pass' | 'fail'>('idle');
-  const [testError, setTestError] = useState<string>('');
 
   useEffect(() => {
     if (!user || !profile) return;
@@ -109,43 +101,24 @@ export default function TimetableManagement() {
         
         if (!response.ok) {
           console.error('Function error:', data);
-          setErrorDetails({
-            error: data.error || 'Failed to extract timetable',
-            details: data.details,
-            rawResponse: data.rawResponse,
-            rawResponsePreview: data.rawResponsePreview
-          });
-          toast.error(data.error || 'Failed to extract timetable - Check error details below');
+          toast.error(data.error || 'Failed to extract timetable');
           return;
         }
 
         if (data?.error) {
           console.error('API error:', data.error);
-          setErrorDetails({
-            error: data.error,
-            details: data.details,
-            rawResponse: data.rawResponse,
-            rawResponsePreview: data.rawResponsePreview
-          });
-          toast.error(data.error + ' - Check error details below');
+          toast.error(data.error);
           return;
         }
 
         if (data?.success && data?.timetable) {
-          // Clear any previous errors
-          setErrorDetails(null);
           // Save to database
           await saveTimetable(user.id, data.timetable);
           setTimetable({ timetable_data: data.timetable });
           toast.success('Timetable extracted and saved successfully!');
         } else {
           console.error('Unexpected response:', data);
-          setErrorDetails({
-            error: 'Could not extract timetable data',
-            details: 'Unexpected response format',
-            rawResponse: JSON.stringify(data, null, 2)
-          });
-          toast.error('Could not extract timetable data - Check error details below');
+          toast.error('Could not extract timetable data');
         }
       };
 
@@ -210,42 +183,23 @@ export default function TimetableManagement() {
         
         if (!response.ok) {
           console.error('Function error:', data);
-          setErrorDetails({
-            error: data.error || 'Failed to extract holidays',
-            details: data.details,
-            rawResponse: data.rawResponse,
-            rawResponsePreview: data.rawResponsePreview
-          });
-          toast.error(data.error || 'Failed to extract holidays - Check error details below');
+          toast.error(data.error || 'Failed to extract holidays');
           return;
         }
 
         if (data?.error) {
           console.error('API error:', data.error);
-          setErrorDetails({
-            error: data.error,
-            details: data.details,
-            rawResponse: data.rawResponse,
-            rawResponsePreview: data.rawResponsePreview
-          });
-          toast.error(data.error + ' - Check error details below');
+          toast.error(data.error);
           return;
         }
 
         if (data?.success && data?.holidays) {
-          // Clear any previous errors
-          setErrorDetails(null);
           await addHolidays(data.holidays);
           await loadData();
           toast.success(`${data.holidays.length} holidays extracted and saved!`);
         } else {
           console.error('Unexpected response:', data);
-          setErrorDetails({
-            error: 'Could not extract holiday data',
-            details: 'Unexpected response format',
-            rawResponse: JSON.stringify(data, null, 2)
-          });
-          toast.error('Could not extract holiday data - Check error details below');
+          toast.error('Could not extract holiday data');
         }
       };
 
@@ -293,99 +247,6 @@ export default function TimetableManagement() {
     }
   };
 
-  const handleTestConnection = async () => {
-    setTestStatus('testing');
-    setTestError('');
-    setErrorDetails(null);
-
-    try {
-      console.log('🧪 Testing Gemini API connection...');
-      console.log('Calling test-gemini-connection function...');
-
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-
-      // Try completely anonymous request - no Authorization header at all
-      const response = await fetch(`${supabaseUrl}/functions/v1/test-gemini-connection`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'apikey': supabaseAnonKey,
-          // Explicitly no Authorization header
-        },
-        body: JSON.stringify({}),
-      });
-
-      console.log('Response status:', response.status);
-      console.log('Response ok:', response.ok);
-
-      let data;
-      try {
-        data = await response.json();
-        console.log('Response data:', data);
-      } catch (parseError) {
-        console.error('Failed to parse response:', parseError);
-        const text = await response.text();
-        console.error('Response text:', text);
-        
-        setTestStatus('fail');
-        setTestError('Invalid response from server');
-        setErrorDetails({
-          error: 'Failed to parse server response',
-          details: `Status: ${response.status}, Parse error: ${parseError.message}`,
-          rawResponse: text
-        });
-        toast.error('❌ Connection Test FAILED - Invalid server response');
-        return;
-      }
-
-      // Check if we got a 401 error
-      if (response.status === 401) {
-        console.error('401 Unauthorized - JWT verification is enforced');
-        setTestStatus('fail');
-        setTestError('Authentication required by platform');
-        setErrorDetails({
-          error: 'Supabase platform requires authentication',
-          details: 'JWT verification cannot be disabled for this project. The Gemini API key needs to be tested differently.',
-          rawResponse: JSON.stringify(data, null, 2)
-        });
-        toast.error('❌ Platform requires authentication - Cannot test without login');
-        return;
-      }
-
-      // Check response
-      if (data?.success) {
-        setTestStatus('pass');
-        toast.success('✅ Connection Test PASSED - Gemini API is working!');
-        console.log('✅ Test passed:', data.message);
-      } else {
-        setTestStatus('fail');
-        setTestError(data?.error || 'Unknown error');
-        setErrorDetails({
-          error: data?.error || 'Connection test failed',
-          details: data?.details,
-          rawResponse: JSON.stringify(data, null, 2)
-        });
-        
-        if (data?.error?.includes('API key')) {
-          toast.error('❌ Connection Test FAILED - API Key not configured');
-        } else {
-          toast.error('❌ Connection Test FAILED - Check error details');
-        }
-      }
-    } catch (error: any) {
-      console.error('Test connection error:', error);
-      setTestStatus('fail');
-      setTestError(error.message);
-      setErrorDetails({
-        error: 'Network or connection error',
-        details: error.message,
-        rawResponse: error.stack
-      });
-      toast.error('❌ Connection Test FAILED - Network error');
-    }
-  };
-
   const getDayName = (day: string) => {
     return day.charAt(0).toUpperCase() + day.slice(1);
   };
@@ -429,83 +290,19 @@ export default function TimetableManagement() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                {/* Test Connection Button */}
-                <div className="flex items-center justify-between p-4 bg-muted/50 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <div className="text-sm font-medium">Test Gemini API Connection</div>
-                    {testStatus === 'pass' && (
-                      <span className="px-2 py-1 text-xs font-semibold bg-green-500 text-white rounded">PASS</span>
-                    )}
-                    {testStatus === 'fail' && (
-                      <span className="px-2 py-1 text-xs font-semibold bg-red-500 text-white rounded">FAIL</span>
-                    )}
-                    {testStatus === 'testing' && (
-                      <span className="px-2 py-1 text-xs font-semibold bg-blue-500 text-white rounded animate-pulse">TESTING...</span>
-                    )}
+                {/* Info Message */}
+                <div className="flex items-start gap-3 p-4 bg-blue-50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                  <div className="text-blue-600 dark:text-blue-400 text-xl">ℹ️</div>
+                  <div className="flex-1 text-sm">
+                    <div className="font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                      AI-Powered Timetable Extraction
+                    </div>
+                    <div className="text-blue-800 dark:text-blue-200">
+                      Upload your timetable image and our AI will automatically extract your class timings. 
+                      The system uses Google's Gemini AI to read and understand your schedule.
+                    </div>
                   </div>
-                  <Button
-                    onClick={handleTestConnection}
-                    disabled={testStatus === 'testing'}
-                    variant="outline"
-                    size="sm"
-                  >
-                    Test
-                  </Button>
                 </div>
-
-                {/* Error Details Display */}
-                {errorDetails && (
-                  <div className="border-2 border-red-500 rounded-lg p-4 bg-red-50 dark:bg-red-950/20 space-y-3">
-                    <div className="flex items-start gap-2">
-                      <div className="text-red-600 dark:text-red-400 font-semibold">⚠️ Error Details:</div>
-                    </div>
-                    
-                    <div className="space-y-2 text-sm">
-                      <div>
-                        <span className="font-semibold text-red-700 dark:text-red-300">Error Message:</span>
-                        <div className="mt-1 p-2 bg-white dark:bg-gray-900 rounded border border-red-300 dark:border-red-700 font-mono text-xs">
-                          {errorDetails.error}
-                        </div>
-                      </div>
-
-                      {errorDetails.details && (
-                        <div>
-                          <span className="font-semibold text-red-700 dark:text-red-300">Details:</span>
-                          <div className="mt-1 p-2 bg-white dark:bg-gray-900 rounded border border-red-300 dark:border-red-700 font-mono text-xs">
-                            {errorDetails.details}
-                          </div>
-                        </div>
-                      )}
-
-                      {errorDetails.rawResponsePreview && (
-                        <div>
-                          <span className="font-semibold text-red-700 dark:text-red-300">Raw Response Preview (first 500 chars):</span>
-                          <div className="mt-1 p-2 bg-white dark:bg-gray-900 rounded border border-red-300 dark:border-red-700 font-mono text-xs whitespace-pre-wrap break-all max-h-40 overflow-y-auto">
-                            {errorDetails.rawResponsePreview}
-                          </div>
-                        </div>
-                      )}
-
-                      {errorDetails.rawResponse && (
-                        <div>
-                          <span className="font-semibold text-red-700 dark:text-red-300">Full Raw Response:</span>
-                          <div className="mt-1 p-2 bg-white dark:bg-gray-900 rounded border border-red-300 dark:border-red-700 font-mono text-xs whitespace-pre-wrap break-all max-h-60 overflow-y-auto">
-                            {errorDetails.rawResponse}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    <Button
-                      onClick={() => setErrorDetails(null)}
-                      variant="outline"
-                      size="sm"
-                      className="w-full"
-                    >
-                      Clear Error Details
-                    </Button>
-                  </div>
-                )}
 
                 <div className="border-2 border-dashed rounded-lg p-8 text-center">
                   <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
