@@ -629,12 +629,13 @@ export const getAvailableRides = async (
   return ridesWithHosts;
 };
 
-// Get my hosted rides
+// Get my hosted rides (exclude completed and cancelled)
 export const getMyHostedRides = async (hostId: string) => {
   const { data: rides, error } = await supabase
     .from('rides')
     .select('*')
     .eq('host_id', hostId)
+    .not('status', 'in', '("completed","cancelled")')
     .order('departure_date', { ascending: false })
     .order('departure_time', { ascending: false });
 
@@ -644,6 +645,73 @@ export const getMyHostedRides = async (hostId: string) => {
   }
 
   return Array.isArray(rides) ? rides : [];
+};
+
+// Get rides where I'm a passenger (accepted rides)
+export const getMyPassengerRides = async (userId: string) => {
+  // Get all participations where user is a passenger
+  const { data: participations, error: participationsError } = await supabase
+    .from('ride_participations')
+    .select('ride_id')
+    .eq('participant_id', userId)
+    .eq('role', 'passenger');
+
+  if (participationsError) {
+    console.error('getMyPassengerRides error:', participationsError);
+    throw participationsError;
+  }
+
+  if (!participations || participations.length === 0) {
+    return [];
+  }
+
+  // Get all ride IDs
+  const rideIds = participations.map(p => p.ride_id);
+
+  // Fetch all rides (exclude completed and cancelled)
+  const { data: rides, error: ridesError } = await supabase
+    .from('rides')
+    .select('*')
+    .in('id', rideIds)
+    .not('status', 'in', '("completed","cancelled")')
+    .order('departure_date', { ascending: false })
+    .order('departure_time', { ascending: false });
+
+  if (ridesError) {
+    console.error('Error fetching passenger rides:', ridesError);
+    throw ridesError;
+  }
+
+  if (!rides || rides.length === 0) {
+    return [];
+  }
+
+  // Get all unique host IDs
+  const hostIds = [...new Set(rides.map(r => r.host_id))];
+
+  // Fetch all hosts
+  const { data: hosts, error: hostsError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, gender, role, mbu_id, email')
+    .in('id', hostIds);
+
+  if (hostsError) {
+    console.error('Error fetching hosts:', hostsError);
+  }
+
+  // Create a map of host ID to host data
+  const hostMap = new Map();
+  if (hosts) {
+    hosts.forEach(host => hostMap.set(host.id, host));
+  }
+
+  // Combine rides with host data
+  const ridesWithHosts = rides.map(ride => ({
+    ...ride,
+    host: hostMap.get(ride.host_id) || null
+  }));
+
+  return ridesWithHosts;
 };
 
 // Get ride requests for a specific ride (NO gender filtering)

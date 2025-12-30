@@ -4,8 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getMyHostedRides, getRideRequests, getRideParticipants, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
-import type { Ride, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
+import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
+import type { Ride, RideWithHost, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
 import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
 import {
@@ -21,6 +21,8 @@ export default function MyRidesPage() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
   const [rides, setRides] = useState<Ride[]>([]);
+  const [passengerRides, setPassengerRides] = useState<RideWithHost[]>([]);
+  const [activeTab, setActiveTab] = useState<'hosted' | 'passenger'>('hosted');
   const [selectedRide, setSelectedRide] = useState<Ride | null>(null);
   const [requests, setRequests] = useState<RideRequestWithDetails[]>([]);
   const [participants, setParticipants] = useState<RideParticipationWithDetails[]>([]);
@@ -43,8 +45,12 @@ export default function MyRidesPage() {
 
     try {
       setLoading(true);
-      const data = await getMyHostedRides(user.id);
-      setRides(data);
+      const [hosted, passenger] = await Promise.all([
+        getMyHostedRides(user.id),
+        getMyPassengerRides(user.id)
+      ]);
+      setRides(hosted);
+      setPassengerRides(passenger);
     } catch (error) {
       console.error('Failed to load rides:', error);
       toast.error('Failed to load rides');
@@ -123,6 +129,8 @@ export default function MyRidesPage() {
     }
   };
 
+  const completeRideHandler = handleCompleteRide; // Alias for passenger tab
+
   const handleCancelRide = async (rideId: string) => {
     try {
       setActionLoading(true);
@@ -186,7 +194,30 @@ export default function MyRidesPage() {
           </Button>
         </div>
 
-        {rides.length === 0 ? (
+        {/* Tabs */}
+        <div className="flex gap-2 mb-6">
+          <Button
+            variant={activeTab === 'hosted' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('hosted')}
+            className={activeTab === 'hosted' ? 'bg-green-500 hover:bg-green-600' : ''}
+          >
+            <Car className="mr-2 h-4 w-4" />
+            My Offered Rides ({rides.length})
+          </Button>
+          <Button
+            variant={activeTab === 'passenger' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('passenger')}
+            className={activeTab === 'passenger' ? 'bg-green-500 hover:bg-green-600' : ''}
+          >
+            <Users className="mr-2 h-4 w-4" />
+            Rides I Joined ({passengerRides.length})
+          </Button>
+        </div>
+
+        {/* Hosted Rides Tab */}
+        {activeTab === 'hosted' && (
+          <>
+            {rides.length === 0 ? (
           <Card>
             <CardContent className="py-12 text-center">
               <Car className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -411,6 +442,83 @@ export default function MyRidesPage() {
               </Card>
             ))}
           </div>
+        )}
+          </>
+        )}
+
+        {/* Passenger Rides Tab */}
+        {activeTab === 'passenger' && (
+          <>
+            {passengerRides.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Users className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No joined rides yet</h3>
+                  <p className="text-muted-foreground mb-4">Browse and join rides shared by fellow students</p>
+                  <Button onClick={() => navigate('/student/rides/browse')} className="bg-green-500 hover:bg-green-600">
+                    Browse Rides
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-4">
+                {passengerRides.map((ride) => (
+                  <Card key={ride.id}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center">
+                            {ride.vehicle_type === 'car' ? '🚗' : '🏍️'}
+                          </div>
+                          <div>
+                            <CardTitle className="text-xl">
+                              {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
+                            </CardTitle>
+                            <CardDescription>
+                              Hosted by {ride.host?.full_name || ride.host?.mbu_id || ride.host?.email || 'Unknown'}
+                            </CardDescription>
+                          </div>
+                        </div>
+                        <Badge className="bg-green-500">
+                          Joined
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div className="flex items-center gap-2">
+                          <MapPin className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{ride.departure_date}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Clock className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{ride.departure_time}</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Users className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{ride.available_seats} / {ride.total_seats} seats</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Car className="h-4 w-4 text-muted-foreground" />
+                          <span className="text-sm">{ride.vehicle_number}</span>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <Button
+                          onClick={() => completeRideHandler(ride.id)}
+                          className="flex-1 bg-green-500 hover:bg-green-600"
+                          disabled={actionLoading}
+                        >
+                          <CheckCircle className="mr-2 h-4 w-4" />
+                          Complete Ride
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     </div>
