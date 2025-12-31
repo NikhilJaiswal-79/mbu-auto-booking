@@ -30,6 +30,7 @@ export default function MyRidesPage() {
   const [matchingRequests, setMatchingRequests] = useState<RideRequestWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [dialogLoading, setDialogLoading] = useState(false);
 
   const getLocationDisplay = (location: string) => {
     if (location === 'home') return '🏠 Home';
@@ -73,6 +74,7 @@ export default function MyRidesPage() {
 
   const loadRideDetails = async (ride: Ride) => {
     try {
+      setDialogLoading(true);
       setSelectedRide(ride);
       const [requestsData, participantsData, matchingRequestsData] = await Promise.all([
         getRideRequests(ride.id),
@@ -93,6 +95,8 @@ export default function MyRidesPage() {
     } catch (error) {
       console.error('Failed to load ride details:', error);
       toast.error('Failed to load ride details');
+    } finally {
+      setDialogLoading(false);
     }
   };
 
@@ -319,7 +323,15 @@ export default function MyRidesPage() {
                           </DialogDescription>
                         </DialogHeader>
 
-                        <div className="space-y-6">
+                        {dialogLoading ? (
+                          <div className="flex items-center justify-center py-12">
+                            <div className="text-center">
+                              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+                              <p className="text-muted-foreground">Loading ride details...</p>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-6">
                           {/* Potential Passengers */}
                           {requests.length > 0 && (
                             <div>
@@ -466,7 +478,8 @@ export default function MyRidesPage() {
                               No acceptances, passengers, or matching requests yet
                             </div>
                           )}
-                        </div>
+                          </div>
+                        )}
                       </DialogContent>
                     </Dialog>
 
