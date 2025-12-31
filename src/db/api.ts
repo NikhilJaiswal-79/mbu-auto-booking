@@ -716,6 +716,8 @@ export const getMyPassengerRides = async (userId: string) => {
 
 // Get ride requests for a specific ride (NO gender filtering)
 export const getRideRequests = async (rideId: string) => {
+  console.log('📋 Getting ride requests for ride:', rideId);
+  
   // First, get all requests for this ride
   const { data: requests, error: requestsError } = await supabase
     .from('ride_requests')
@@ -729,12 +731,16 @@ export const getRideRequests = async (rideId: string) => {
     throw requestsError;
   }
 
+  console.log('📋 Raw requests (pending only):', requests);
+
   if (!requests || requests.length === 0) {
+    console.log('📋 No pending requests found');
     return [];
   }
 
   // Get all unique requester IDs
   const requesterIds = [...new Set(requests.map(r => r.requester_id))];
+  console.log('📋 Requester IDs:', requesterIds);
 
   // Fetch all requesters
   const { data: requesters, error: requestersError } = await supabase
@@ -745,6 +751,8 @@ export const getRideRequests = async (rideId: string) => {
   if (requestersError) {
     console.error('Error fetching requesters:', requestersError);
   }
+
+  console.log('📋 Requester profiles:', requesters);
 
   // Create a map of requester ID to requester data
   const requesterMap = new Map();
@@ -761,6 +769,8 @@ export const getRideRequests = async (rideId: string) => {
     return request.requester !== null;
   });
 
+  console.log('📋 Requests with details:', requestsWithDetails);
+
   return requestsWithDetails;
 };
 
@@ -770,6 +780,8 @@ export const createRideRequest = async (requestData: {
   requester_id: string;
   pickup_location: string;
 }) => {
+  console.log('📝 Creating ride request:', requestData);
+  
   const { data, error } = await supabase
     .from('ride_requests')
     .insert(requestData)
@@ -781,6 +793,7 @@ export const createRideRequest = async (requestData: {
     throw error;
   }
 
+  console.log('📝 Ride request created successfully:', data);
   return data;
 };
 
