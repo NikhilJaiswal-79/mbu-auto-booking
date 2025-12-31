@@ -50,17 +50,24 @@ export default function MyRidesPage() {
         getMyHostedRides(user.id),
         getMyPassengerRides(user.id)
       ]);
+      
+      console.log('🚗 Loaded hosted rides:', hosted);
+      console.log('🚗 Loaded passenger rides:', passenger);
+      
       setRides(hosted);
       setPassengerRides(passenger);
       
       // Load request counts for each hosted ride
+      console.log('📊 Loading request counts for', hosted.length, 'rides...');
       const counts: Record<string, number> = {};
       await Promise.all(
         hosted.map(async (ride) => {
           const requests = await getRideRequests(ride.id);
           counts[ride.id] = requests.length;
+          console.log(`📊 Ride ${ride.id}: ${requests.length} pending requests`);
         })
       );
+      console.log('📊 Final counts:', counts);
       setRideRequestCounts(counts);
     } catch (error) {
       console.error('Failed to load rides:', error);
@@ -282,7 +289,12 @@ export default function MyRidesPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => loadRideDetails(ride)}
+                          onClick={() => {
+                            console.log('🔘 Button clicked for ride:', ride.id);
+                            console.log('🔘 Current count for this ride:', rideRequestCounts[ride.id]);
+                            console.log('🔘 All counts:', rideRequestCounts);
+                            loadRideDetails(ride);
+                          }}
                         >
                           <Users className="mr-2 h-4 w-4" />
                           View Acceptances ({rideRequestCounts[ride.id] || 0} pending)
