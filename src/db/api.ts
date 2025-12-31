@@ -647,6 +647,89 @@ export const getMyHostedRides = async (hostId: string) => {
   return Array.isArray(rides) ? rides : [];
 };
 
+// Get ride history (completed and cancelled rides)
+export const getMyRideHistory = async (userId: string) => {
+  const { data: rides, error } = await supabase
+    .from('rides')
+    .select('*')
+    .eq('host_id', userId)
+    .in('status', ['completed', 'cancelled'])
+    .order('updated_at', { ascending: false });
+
+  if (error) {
+    console.error('getMyRideHistory error:', error);
+    throw error;
+  }
+
+  return Array.isArray(rides) ? rides : [];
+};
+
+// Get passenger ride history (completed and cancelled rides where user was a passenger)
+export const getMyPassengerRideHistory = async (userId: string) => {
+  // Get all participations where user is a passenger
+  const { data: participations, error: participationsError } = await supabase
+    .from('ride_participations')
+    .select('ride_id')
+    .eq('participant_id', userId)
+    .eq('role', 'passenger');
+
+  if (participationsError) {
+    console.error('getMyPassengerRideHistory error:', participationsError);
+    throw participationsError;
+  }
+
+  if (!participations || participations.length === 0) {
+    return [];
+  }
+
+  // Get all ride IDs
+  const rideIds = participations.map(p => p.ride_id);
+
+  // Fetch completed/cancelled rides
+  const { data: rides, error: ridesError } = await supabase
+    .from('rides')
+    .select('*')
+    .in('id', rideIds)
+    .in('status', ['completed', 'cancelled'])
+    .order('updated_at', { ascending: false });
+
+  if (ridesError) {
+    console.error('Error fetching passenger ride history:', ridesError);
+    throw ridesError;
+  }
+
+  if (!rides || rides.length === 0) {
+    return [];
+  }
+
+  // Get all unique host IDs
+  const hostIds = [...new Set(rides.map(r => r.host_id))];
+
+  // Fetch all hosts
+  const { data: hosts, error: hostsError } = await supabase
+    .from('profiles')
+    .select('id, full_name, phone, gender, role, mbu_id, email')
+    .in('id', hostIds);
+
+  if (hostsError) {
+    console.error('Error fetching hosts:', hostsError);
+  }
+
+  // Create a map of host ID to host data
+  const hostMap = new Map();
+  if (hosts) {
+    hosts.forEach(host => hostMap.set(host.id, host));
+  }
+
+  // Combine rides with host data
+  const ridesWithHosts = rides.map(ride => ({
+    ...ride,
+    host: hostMap.get(ride.host_id) || null
+  }));
+
+  return ridesWithHosts;
+};
+
 // Get pending request counts for multiple rides
 export const getRideRequestCounts = async (rideIds: string[]): Promise<Record<string, number>> => {
   if (rideIds.length === 0) {

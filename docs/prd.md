@@ -3,8 +3,8 @@
 ## 1. Application Overview
 
 ### 1.1 Application Name
-\nMBU Auto Booking Platform
 
+MBU Auto Booking Platform\n
 ### 1.2 Application Description
 
 A comprehensive transportation platform exclusively for MBU (Mohan Babu University) students, offering two core services:
@@ -19,8 +19,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 ### 2.1 User Authentication
 
 - Google Authentication for Students and Auto Drivers
-- Role-based access control (Student/Driver)
-- MBU verification required for all users
+- Role-based access control (Student/Driver)\n- MBU verification required for all users
 - **Gender Selection at Login: During first-time login, students must select their gender (Male / Female / Other) before proceeding to the platform**
 
 ### 2.2 Student Profile Management
@@ -57,8 +56,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Cash/Online
 - Click 'Book Auto' to notify nearby available drivers
 - Option to cancel booking before driver acceptance
-
-#### 2.4.3 Driver Request Interface
+\n#### 2.4.3 Driver Request Interface
 
 - Display incoming ride requests with:
   - Pickup location\n  - Drop location
@@ -119,8 +117,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Select departure location (must be MBU or saved address)
 - Select destination location (must be MBU or saved address)
 - Set departure date and time
-- Specify available seats
-- Click 'Offer Ride' to publish\n\n##### Ride Request Management
+- Specify available seats\n- Click 'Offer Ride' to publish\n\n##### Ride Request Management
 
 - **View incoming ride requests from students with matching destination**
 - Display request details:\n  - Requester name
@@ -139,10 +136,13 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Create RIDE_PARTICIPATION record linking requester to ride
   - Update ride status to PARTIAL if seats > 0
   - Update ride status to FULL if seats = 0
-  - Notify requester of acceptance
+  - **Send confirmation notification to requester with message: Your ride request has been accepted! The host will contact you soon.**
+  - **Display requester name in Confirmed Passengers section of host interface**
+  - **Enable 'Complete Ride' button for requester (visible only after acceptance)**
   - Exchange contact information between host and participant
   - If seats = 0, hide ride from search results
-\n#### 2.5.3 Requesting a Ride (Ride Participant Flow)
+
+#### 2.5.3 Requesting a Ride (Ride Participant Flow)
 
 ##### Address Selection for Ride Requestor
 
@@ -184,25 +184,41 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **If host approves the request:**
   - System creates RIDE_PARTICIPATION record
   - Reduces available seats by 1
-  - Sends approval notification to ride requestor
+  - **Sends confirmation notification to ride requestor with message: Your ride request has been accepted! The host will contact you soon.**
+  - **Requestor's name moves to Confirmed Passengers section in host interface**
   - Requestor receives host contact information
   - Requestor views ride details and meeting point
+  - **'Complete Ride' button becomes visible in requestor interface**
   - Ride status updates to CONFIRMED for that participant
 - **If host rejects the request:**
   - System sends rejection notification to requestor
   - Notification displays: 'Your request was declined by the host'
   - Requestor can search again and request other available rides
 
-#### 2.5.4 Ride Completion and History
+##### Ride Completion by Requestor
+
+- **After host accepts request, requestor sees 'Complete Ride' button in their interface**
+- **Requestor clicks 'Complete Ride' button upon reaching destination**
+- **System updates ride participation status to COMPLETED for that requestor**
+- **Ride details automatically moved to requestor's ride-sharing history**
+- **Requestor's completed ride displays:**
+  - Ride date and time
+  - Route details (start_address → end_address)
+  - Host details (name, vehicle type, vehicle number)
+  - Ride status: COMPLETED
+- **Host interface updates to reflect requestor's completion status**
+- **If all participants complete ride, host can mark entire ride as COMPLETED**
+\n#### 2.5.4 Ride Completion and History
 
 - Host marks ride as COMPLETED after reaching destination
+- **Individual participants can mark their participation as COMPLETED independently**
 - All participants receive completion notification
 - Ride details saved to student ride-sharing history (separate from auto bookings)
 - History displays:
   - Ride date and time
-  - Route details (start_address → end_address)\n  - Participants list (for hosts)\n  - Host details (for participants)
-  - Ride status\n
-### 2.6 Automated Timetable-Based Booking\n
+  - Route details (start_address → end_address)
+  - Participants list (for hosts)\n  - Host details (for participants)
+  - Ride status\n\n### 2.6 Automated Timetable-Based Booking\n
 #### 2.6.1 Core Principle
 
 - Once student completes initial setup (login, save address, upload timetable, configure settings), auto booking happens automatically every day\n- No daily confirmation required from student
@@ -242,7 +258,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Payment selection logic:
   - If Subscription is active → use subscription\n  - Else if Credits are available → use credits
   - Else → fallback to cash/online
-\n### 2.7 Leave and Holiday Management
+
+### 2.7 Leave and Holiday Management
 
 #### 2.7.1 Student Leave Feature
 
@@ -269,16 +286,14 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - On official holidays:
   - No auto bookings generated
   - Saturday and Sunday are default holidays
-
-### 2.8 Driver Side – Night Advance Requests
+\n### 2.8 Driver Side – Night Advance Requests
 
 #### 2.8.1 Driver Notification Flow
 
 - At 8:00 PM, drivers receive list of next-day ride requests
 - Each request displays:
-  - Pickup location
-  - Drop location\n  - Ride time
-  - Distance and estimated fare
+  - Pickup location\n  - Drop location
+  - Ride time\n  - Distance and estimated fare
   - Payment mode
 \n#### 2.8.2 Driver Acceptance Rules
 
@@ -397,7 +412,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Rides joined
   - Host details
   - Ride status and completion details
-- No mixing of auto booking and ride-sharing data
+- **Participant history automatically updated when participant clicks 'Complete Ride'**\n- No mixing of auto booking and ride-sharing data
 
 ### 2.13 Theme Settings
 
@@ -423,8 +438,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **System continuously serves new questions to the student for as long as they continue playing**
 - **Quiz session ends only when:**
   - Student explicitly chooses to stop by clicking 'End Quiz' button
-  - Student clicks 'Complete Ride' button (ride completion)
-  - Ride status changes to COMPLETED (automatic termination)
+  - Student clicks 'Complete Ride' button (ride completion)\n  - Ride status changes to COMPLETED (automatic termination)
 - **Questions are dynamically generated and served one at a time without interruption until termination**
 \n#### 2.14.3 Initial User Preference Selection
 
@@ -769,7 +783,10 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Real-time updates for ride requests when students with matching destinations send requests**
 - **Real-time updates for driver's matching ride request display when new requests arrive or existing requests change**
 - **Real-time quiz state synchronization: when ride status changes to COMPLETED, quiz automatically ends**
-\n### 3.6 Scheduled Background Jobs
+- **Real-time updates for requestor when host accepts ride request (notification and 'Complete Ride' button activation)**
+- **Real-time updates for host interface when requestor completes ride (participant status update)**
+
+### 3.6 Scheduled Background Jobs
 
 - Implement nightly scheduled job at 8:00 PM for automatic booking generation
 - Job must check timetables, leaves, and holidays for all eligible students
@@ -783,8 +800,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Ensure accurate extraction of class timings and holiday dates
 - **Ensure accurate generation of quiz questions matching student preferences**
 - Handle API rate limits and error responses gracefully
-
-### 3.8 Database Schema Requirements
+\n### 3.8 Database Schema Requirements
 
 #### 3.8.1 Separate Tables for Ride Types
 
@@ -794,7 +810,9 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - **QUIZ_SESSIONS: For quiz session tracking**
   - **QUIZ_ANSWERS: For individual quiz answer records (no separate QUESTIONS table needed since questions are generated dynamically)**
 - No foreign key relationships between auto bookings and student rides
-- Maintain separate history queries and views\n- **Link quiz sessions to auto bookings via ride_id foreign key**
+- Maintain separate history queries and views
+- **Link quiz sessions to auto bookings via ride_id foreign key**
+- **RIDE_PARTICIPATIONS table must include completion_status field to track individual participant completion**
 
 #### 3.8.2 Gender-Based Filtering Logic
 
@@ -846,6 +864,17 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **No separate QUESTIONS table needed since all questions are dynamically generated and stored per session**
 - **Index session_id for fast retrieval of all questions in a quiz session**
 - **Index is_correct for quick calculation of correct answer count**
+\n#### 3.8.7 Ride Participation Completion Tracking
+
+- **RIDE_PARTICIPATIONS table must include:**
+  - Participation ID (primary key)
+  - Ride ID (foreign key to STUDENT_RIDES)
+  - Participant ID (foreign key to USERS)\n  - Request timestamp
+  - Acceptance timestamp
+  - Completion timestamp
+  - Participation status (PENDING, CONFIRMED, COMPLETED)
+- **Index participation_status for fast filtering of active/completed participations**
+- **Index ride_id for fast retrieval of all participants for a specific ride**
 \n### 3.9 Email Service Integration
 
 - **Configure email service in backend using SMTP or email API**
@@ -857,14 +886,14 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Log email delivery status for monitoring and debugging**
 - **Handle email errors gracefully without blocking booking confirmation**
 
-## 4. Business Rules\n
+## 4. Business Rules
+
 ### 4.1 Verification Requirements
 
 - All rides (auto bookings and student ride-sharing) must have MBU as either pickup or drop location
 - Only MBU-verified students can access ride-sharing features
 - **Only MBU-verified students can access quiz feature**
-\n### 4.2 Auto-Rickshaw Booking Cancellation
-
+\n### 4.2 Auto-Rickshaw Booking Cancellation\n
 - Students can cancel bookings only before driver acceptance
 - Once driver accepts, cancellation is not allowed
 - Cancelled bookings are removed from driver request lists immediately
@@ -886,9 +915,11 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - 'Complete Ride' button appears only after ride status changes to IN_PROGRESS
 - Only student can mark auto-rickshaw ride as completed
 - Only host can mark student ride-sharing as completed
+- **Individual participants can mark their own participation as completed independently**
 - Once completed, ride cannot be reopened or modified
 - Completed rides automatically appear in respective ride history with timestamp
 - **When ride is marked as COMPLETED, any active quiz session automatically ends**
+- **When participant marks participation as COMPLETED, their ride details move to ride-sharing history**
 
 ### 4.6 Student Ride-Sharing Rules
 
@@ -925,10 +956,13 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Host receives notification and views request in 'Ride Request Management' section**
 - **Host can approve or reject request based on interest**
 - **If host approves:**
-  - System creates RIDE_PARTICIPATION record
+  - System creates RIDE_PARTICIPATION record with status CONFIRMED
   - Reduces available seats by 1
-  - Sends approval notification to requestor
+  - **Sends confirmation notification to requestor with message: Your ride request has been accepted! The host will contact you soon.**
+  - **Requestor's name moves to Confirmed Passengers section in host interface**
   - Requestor receives host contact information
+  - Requestor views ride details and meeting point
+  - **'Complete Ride' button becomes visible in requestor interface**
   - Ride status updates to CONFIRMED for that participant
 - **If host rejects:**
   - System sends rejection notification to requestor
@@ -947,13 +981,31 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Vehicle details form accessible directly from dashboard**
 - **Students can upload vehicle details at any time before offering a ride**
 - **Dashboard displays active ride offers and incoming requests**
+\n#### 4.6.7 Participant Ride Completion Rules
+
+- **After host accepts request, requestor sees 'Complete Ride' button in their interface**
+- **'Complete Ride' button remains visible throughout journey until clicked**
+- **Requestor clicks 'Complete Ride' button upon reaching destination**
+- **System updates RIDE_PARTICIPATION record:**
+  - Set completion_timestamp to current time
+  - Update participation_status to COMPLETED
+- **Ride details automatically moved to requestor's ride-sharing history**
+- **Requestor's completed ride displays:**
+  - Ride date and time
+  - Route details (start_address → end_address)
+  - Host details (name, vehicle type, vehicle number)
+  - Participation status: COMPLETED
+- **Host interface updates in real-time to reflect requestor's completion status**
+- **Host can view which participants have completed their journey**
+- **If all participants complete ride, host can mark entire ride as COMPLETED**
 \n### 4.7 Data Separation Rules
 
 - Auto-rickshaw bookings and student ride-sharing data must never mix
 - Separate database tables for each ride type
 - Separate history views for each ride type
 - Separate analytics and reporting for each service
-- **Quiz data stored in separate tables (QUIZ_SESSIONS, QUIZ_ANSWERS)**\n- **Quiz history displayed separately from ride history**
+- **Quiz data stored in separate tables (QUIZ_SESSIONS, QUIZ_ANSWERS)**
+- **Quiz history displayed separately from ride history**
 \n### 4.8 Driver Matching Request Display Rules
 
 - **Only display ride requests where student's pickup and drop locations exactly match driver's route**
@@ -1030,8 +1082,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Quiz history is separate from ride history**
 - **Students can view past quiz sessions with full details (score, questions, answers, explanations)**
 - **Quiz data is never deleted, allowing students to track learning progress over time**
-
-### 4.10 Email Notification Rules
+\n### 4.10 Email Notification Rules
 
 - **Confirmation email sent to student immediately after driver confirms booking**
 - **Email contains complete ride details (driver name, vehicle number, pickup time, pickup location, drop location, payment mode)**
@@ -1040,9 +1091,18 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **In-app notification serves as fallback if email delivery fails**
 - **Email credentials stored securely in .env file**
 - **Email service errors logged for monitoring and debugging**
-\n## 5. Design Style\n
+\n### 4.11 Ride-Sharing Notification Rules
+
+- **When host accepts ride request, system sends confirmation notification to requestor**
+- **Notification message: Your ride request has been accepted! The host will contact you soon.**
+- **Notification triggers real-time UI update in requestor interface**
+- **Requestor's name moves to Confirmed Passengers section in host interface**
+- **'Complete Ride' button becomes visible in requestor interface immediately after acceptance**
+- **Notification includes host contact information for direct communication**
+\n## 5. Design Style
+
 - Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents; Green (#4CAF50) for ride-sharing features to differentiate from auto bookings; **Purple (#9C27B0) for quiz feature to distinguish from other services**
-- Layout: Card-based design with clear separation between auto bookings, ride-sharing, and quiz sections; tabbed interface for switching between 'Book Auto', 'Share Ride', and 'Quiz' modes; **prominent 'Play Quiz' button in student dashboard (visible only when ride is confirmed)**; **prominent 'Start a Ride' button in student dashboard with vehicle details form**; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, payment preferences, and vehicle details; separate history tabs for auto bookings, ride-sharing, and quiz sessions; **gender selection modal during first-time login**; **'Find a Ride' section with dual drop-down menus for start_address and end_address selection, followed by dedicated 'Search' button and 'Refresh' button**; **dedicated 'Matching Requests' section in driver interface displaying filtered list of students with exact address matches**; **quiz preference selection screen with three stacked dropdown menus and centered 'Play Quiz' button**; **quiz question display screen with large question text, four answer option buttons, and 'Submit Answer' button**; **quiz results screen with prominent score display, expandable answer review cards, and action buttons**\n- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators (car icon for ride-sharing, auto icon for auto bookings, brain icon for quiz feature), gender badges with distinct colors (blue for male, pink for female, purple for other), seat availability indicators with progress bars, **vehicle details input fields with validation icons**, **address drop-down menus with saved address icons**, **search button with magnifying glass icon**, **matching indicator badges showing exact address matches**, **timestamp display in gray color with clock icon**, **student name in bold with profile icon**, **route details with arrow icon (pickup → drop)**; **quiz preference dropdowns with rounded corners and subtle shadows**; **'Play Quiz' button with gradient background (purple to blue) when active, gray when disabled**; **question counter badge in top left corner**; **answer option buttons with hover effect and selection highlight**; **'Submit Answer' button in primary blue, 'End Quiz' button in secondary gray**; **score display with circular progress chart in purple**; **answer review cards with student's answer and correct answer side-by-side, explanation text below**; **explanation text in smaller font with lightbulb icon**\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed/Full), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, **vehicle details form with validation and save button**, ride request cards with accept/reject buttons, seat counter with visual feedback, gender filter toggle in ride search, retry and manual entry buttons for failed AI extractions, **'Start a Ride' call-to-action button with icon in dashboard**, **real-time notification badges for matching ride requests**, **'Search' button with loading animation during query execution**, **'Request Ride' button with confirmation modal**, **approval/rejection action buttons in host's request management interface**, **'Accept Request' and 'View Details' buttons in driver's matching request cards**, **real-time update indicator (e.g., pulsing dot) showing live data sync**, **empty state illustration with message when no matching requests exist**; **'Play Quiz' button with pulsing animation when ride is confirmed**; **dropdown menus with smooth expand/collapse animation**; **answer option buttons with tap feedback (scale animation)**; **'Submit Answer' button with loading spinner during Gemini API call**; **'End Quiz' confirmation dialog with 'Yes' and 'Cancel' buttons**; **results screen with fade-in animation**; **expandable answer review cards with smooth accordion animation**; **'Review All Questions' button with scroll-to-top functionality**; **'Start New Quiz' button with reset animation**; **quiz history cards with tap-to-expand functionality**; **email icon with notification badge indicating confirmation email sent**\n
+- Layout: Card-based design with clear separation between auto bookings, ride-sharing, and quiz sections; tabbed interface for switching between 'Book Auto', 'Share Ride', and 'Quiz' modes; **prominent 'Play Quiz' button in student dashboard (visible only when ride is confirmed)**; **prominent 'Start a Ride' button in student dashboard with vehicle details form**; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, payment preferences, and vehicle details; separate history tabs for auto bookings, ride-sharing, and quiz sessions; **gender selection modal during first-time login**; **'Find a Ride' section with dual drop-down menus for start_address and end_address selection, followed by dedicated 'Search' button and 'Refresh' button**; **dedicated 'Matching Requests' section in driver interface displaying filtered list of students with exact address matches**; **quiz preference selection screen with three stacked dropdown menus and centered 'Play Quiz' button**; **quiz question display screen with large question text, four answer option buttons, and 'Submit Answer' button**; **quiz results screen with prominent score display, expandable answer review cards, and action buttons**; **Confirmed Passengers section in host interface displaying accepted requestors with completion status indicators**; **'Complete Ride' button in requestor interface (visible after host acceptance)**\n- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators (car icon for ride-sharing, auto icon for auto bookings, brain icon for quiz feature), gender badges with distinct colors (blue for male, pink for female, purple for other), seat availability indicators with progress bars, **vehicle details input fields with validation icons**, **address drop-down menus with saved address icons**, **search button with magnifying glass icon**, **matching indicator badges showing exact address matches**, **timestamp display in gray color with clock icon**, **student name in bold with profile icon**, **route details with arrow icon (pickup → drop)**; **quiz preference dropdowns with rounded corners and subtle shadows**; **'Play Quiz' button with gradient background (purple to blue) when active, gray when disabled**; **question counter badge in top left corner**; **answer option buttons with hover effect and selection highlight**; **'Submit Answer' button in primary blue, 'End Quiz' button in secondary gray**; **score display with circular progress chart in purple**; **answer review cards with student's answer and correct answer side-by-side, explanation text below**; **explanation text in smaller font with lightbulb icon**; **Confirmed Passengers cards with participant name, acceptance timestamp, and completion status badge (green checkmark for completed, gray clock for in progress)**; **'Complete Ride' button in requestor interface with green background and checkmark icon**; **notification badge with confirmation message and host contact info**\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed/Full), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, **vehicle details form with validation and save button**, ride request cards with accept/reject buttons, seat counter with visual feedback, gender filter toggle in ride search, retry and manual entry buttons for failed AI extractions, **'Start a Ride' call-to-action button with icon in dashboard**, **real-time notification badges for matching ride requests**, **'Search' button with loading animation during query execution**, **'Request Ride' button with confirmation modal**, **approval/rejection action buttons in host's request management interface**, **'Accept Request' and 'View Details' buttons in driver's matching request cards**, **real-time update indicator (e.g., pulsing dot) showing live data sync**, **empty state illustration with message when no matching requests exist**; **'Play Quiz' button with pulsing animation when ride is confirmed**; **dropdown menus with smooth expand/collapse animation**; **answer option buttons with tap feedback (scale animation)**; **'Submit Answer' button with loading spinner during Gemini API call**; **'End Quiz' confirmation dialog with 'Yes' and 'Cancel' buttons**; **results screen with fade-in animation**; **expandable answer review cards with smooth accordion animation**; **'Review All Questions' button with scroll-to-top functionality**; **'Start New Quiz' button with reset animation**; **quiz history cards with tap-to-expand functionality**; **email icon with notification badge indicating confirmation email sent**; **confirmation notification toast with slide-in animation when host accepts request**; **'Complete Ride' button with tap feedback and success animation**; **Confirmed Passengers section with real-time status updates and smooth transitions**; **completion status badge with color-coded indicators (green for completed, gray for in progress)**\n
 ## 6. Reference Files
 
 1. Console Screenshot: image.png

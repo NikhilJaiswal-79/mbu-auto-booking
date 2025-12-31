@@ -4,10 +4,10 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, acceptMatchingRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
+import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, acceptMatchingRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests, getMyRideHistory, getMyPassengerRideHistory } from '@/db/api';
 import type { Ride, RideWithHost, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
-import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
+import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search, History } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -23,7 +23,9 @@ export default function MyRidesPage() {
   const navigate = useNavigate();
   const [rides, setRides] = useState<Ride[]>([]);
   const [passengerRides, setPassengerRides] = useState<RideWithHost[]>([]);
-  const [activeTab, setActiveTab] = useState<'hosted' | 'passenger'>('hosted');
+  const [historyRides, setHistoryRides] = useState<Ride[]>([]);
+  const [passengerHistoryRides, setPassengerHistoryRides] = useState<RideWithHost[]>([]);
+  const [activeTab, setActiveTab] = useState<'hosted' | 'passenger' | 'history'>('hosted');
   const [rideRequestCounts, setRideRequestCounts] = useState<Record<string, number>>({});
   const [selectedRide, setSelectedRide] = useState<Ride | null>(null);
   const [requests, setRequests] = useState<RideRequestWithDetails[]>([]);
@@ -48,16 +50,22 @@ export default function MyRidesPage() {
 
     try {
       setLoading(true);
-      const [hosted, passenger] = await Promise.all([
+      const [hosted, passenger, history, passengerHistory] = await Promise.all([
         getMyHostedRides(user.id),
-        getMyPassengerRides(user.id)
+        getMyPassengerRides(user.id),
+        getMyRideHistory(user.id),
+        getMyPassengerRideHistory(user.id)
       ]);
       
       console.log('🚗 Loaded hosted rides:', hosted);
       console.log('🚗 Loaded passenger rides:', passenger);
+      console.log('📜 Loaded ride history:', history);
+      console.log('📜 Loaded passenger history:', passengerHistory);
       
       setRides(hosted);
       setPassengerRides(passenger);
+      setHistoryRides(history);
+      setPassengerHistoryRides(passengerHistory);
       
       // Load request counts for all hosted rides in one query
       const rideIds = hosted.map(ride => ride.id);
@@ -65,11 +73,64 @@ export default function MyRidesPage() {
       const counts = await getRideRequestCounts(rideIds);
       console.log('📊 Received counts:', counts);
       setRideRequestCounts(counts);
+
+      // Check for recently confirmed rides and notify the user
+      await checkForNewConfirmations();
     } catch (error) {
       console.error('Failed to load rides:', error);
       toast.error('Failed to load rides');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const checkForNewConfirmations = async () => {
+    if (!user) return;
+
+    try {
+      // Check for ride requests that were recently accepted (within last 5 minutes)
+      const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
+      
+      const { data: recentlyAccepted, error } = await supabase
+        .from('ride_requests')
+        .select(`
+          *,
+          rides!inner(
+            pickup_location,
+            drop_location,
+            departure_date,
+            departure_time,
+            vehicle_number,
+            host_id,
+            profiles!rides_host_id_fkey(full_name, mbu_id)
+          )
+        `)
+        .eq('requester_id', user.id)
+        .eq('status', 'accepted')
+        .gte('updated_at', fiveMinutesAgo);
+
+      if (error) {
+        console.error('Error checking confirmations:', error);
+        return;
+      }
+
+      if (recentlyAccepted && recentlyAccepted.length > 0) {
+        // Show notification for each recently confirmed ride
+        recentlyAccepted.forEach((request: any) => {
+          const ride = request.rides;
+          const hostName = ride.profiles?.full_name || ride.profiles?.mbu_id || 'Host';
+          
+          toast.success(
+            `🎉 Your ride request has been confirmed by ${hostName}!`,
+            {
+              description: `${getLocationDisplay(ride.pickup_location)} → ${getLocationDisplay(ride.drop_location)} on ${ride.departure_date} at ${ride.departure_time}`,
+              duration: 8000,
+            }
+          );
+        });
+      }
+    } catch (error) {
+      console.error('Error checking for confirmations:', error);
     }
   };
 
@@ -276,6 +337,14 @@ export default function MyRidesPage() {
           >
             <Users className="mr-2 h-4 w-4" />
             Rides I Joined ({passengerRides.length})
+          </Button>
+          <Button
+            variant={activeTab === 'history' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('history')}
+            className={activeTab === 'history' ? 'bg-green-500 hover:bg-green-600' : ''}
+          >
+            <History className="mr-2 h-4 w-4" />
+            History ({historyRides.length + passengerHistoryRides.length})
           </Button>
         </div>
 
@@ -620,6 +689,127 @@ export default function MyRidesPage() {
                     </CardContent>
                   </Card>
                 ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* History Tab */}
+        {activeTab === 'history' && (
+          <>
+            {historyRides.length === 0 && passengerHistoryRides.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <History className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No ride history yet</h3>
+                  <p className="text-muted-foreground">Completed and cancelled rides will appear here</p>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="space-y-6">
+                {/* Hosted Ride History */}
+                {historyRides.length > 0 && (
+                  <div>
+                    <h2 className="text-xl font-semibold mb-4">My Offered Rides</h2>
+                    <div className="grid gap-4">
+                      {historyRides.map((ride) => (
+                        <Card key={ride.id} className="opacity-75">
+                          <CardHeader>
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center">
+                                  {ride.vehicle_type === 'car' ? '🚗' : '🏍️'}
+                                </div>
+                                <div>
+                                  <CardTitle className="text-xl">
+                                    {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
+                                  </CardTitle>
+                                  <CardDescription>{ride.vehicle_number}</CardDescription>
+                                </div>
+                              </div>
+                              <Badge className={getStatusColor(ride.status)}>
+                                {ride.status.toUpperCase()}
+                              </Badge>
+                            </div>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.departure_date}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.departure_time}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Users className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.total_seats - ride.available_seats} passengers</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Car className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm capitalize">{ride.vehicle_type}</span>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Passenger Ride History */}
+                {passengerHistoryRides.length > 0 && (
+                  <div>
+                    <h2 className="text-xl font-semibold mb-4">Rides I Joined</h2>
+                    <div className="grid gap-4">
+                      {passengerHistoryRides.map((ride) => (
+                        <Card key={ride.id} className="opacity-75">
+                          <CardHeader>
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-center gap-4">
+                                <div className="w-12 h-12 bg-gray-400 rounded-full flex items-center justify-center">
+                                  {ride.vehicle_type === 'car' ? '🚗' : '🏍️'}
+                                </div>
+                                <div>
+                                  <CardTitle className="text-xl">
+                                    {getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)}
+                                  </CardTitle>
+                                  <CardDescription>
+                                    Hosted by {ride.host?.full_name || ride.host?.mbu_id || ride.host?.email || 'Unknown'}
+                                  </CardDescription>
+                                </div>
+                              </div>
+                              <Badge className={getStatusColor(ride.status)}>
+                                {ride.status.toUpperCase()}
+                              </Badge>
+                            </div>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                              <div className="flex items-center gap-2">
+                                <MapPin className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.departure_date}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Clock className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.departure_time}</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Users className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.available_seats} / {ride.total_seats} seats</span>
+                              </div>
+                              <div className="flex items-center gap-2">
+                                <Car className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-sm">{ride.vehicle_number}</span>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </>
