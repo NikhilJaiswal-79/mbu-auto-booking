@@ -767,9 +767,10 @@ export const getRideRequests = async (rideId: string) => {
   }
 
   console.log('📋 Raw requests (pending only):', requests);
+  console.log('📋 Number of requests:', requests?.length || 0);
 
   if (!requests || requests.length === 0) {
-    console.log('📋 No pending requests found');
+    console.log('📋 No pending requests found for ride:', rideId);
     return [];
   }
 
@@ -788,6 +789,7 @@ export const getRideRequests = async (rideId: string) => {
   }
 
   console.log('📋 Requester profiles:', requesters);
+  console.log('📋 Number of profiles:', requesters?.length || 0);
 
   // Create a map of requester ID to requester data
   const requesterMap = new Map();
@@ -801,10 +803,15 @@ export const getRideRequests = async (rideId: string) => {
     requester: requesterMap.get(request.requester_id) || null
   })).filter(request => {
     // Only filter out requests without requester data
-    return request.requester !== null;
+    const hasRequester = request.requester !== null;
+    if (!hasRequester) {
+      console.warn('⚠️ Request without requester data:', request.id);
+    }
+    return hasRequester;
   });
 
-  console.log('📋 Requests with details:', requestsWithDetails);
+  console.log('📋 Requests with details (final):', requestsWithDetails);
+  console.log('📋 Final count:', requestsWithDetails.length);
 
   return requestsWithDetails;
 };

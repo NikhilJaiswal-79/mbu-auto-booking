@@ -16,6 +16,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { supabase } from '@/db/supabase';
 
 export default function MyRidesPage() {
   const { user, profile } = useAuth();
@@ -74,8 +75,26 @@ export default function MyRidesPage() {
 
   const loadRideDetails = async (ride: Ride) => {
     try {
+      console.log('🔍 ===== LOAD RIDE DETAILS START =====');
+      console.log('🔍 Ride ID:', ride.id);
+      console.log('🔍 Ride vehicle:', ride.vehicle_number);
+      console.log('🔍 Current user ID:', user?.id);
+      console.log('🔍 Ride host ID:', ride.host_id);
+      console.log('🔍 Is user the host?:', user?.id === ride.host_id);
+      
       setDialogLoading(true);
       setSelectedRide(ride);
+      
+      // Test direct query
+      console.log('🧪 Testing direct Supabase query...');
+      const { data: testData, error: testError } = await supabase
+        .from('ride_requests')
+        .select('*')
+        .eq('ride_id', ride.id)
+        .eq('status', 'pending');
+      console.log('🧪 Test query result:', testData);
+      console.log('🧪 Test query error:', testError);
+      
       const [requestsData, participantsData, matchingRequestsData] = await Promise.all([
         getRideRequests(ride.id),
         getRideParticipants(ride.id),
@@ -84,14 +103,24 @@ export default function MyRidesPage() {
       
       console.log('🔍 Load Ride Details for ride:', ride.id);
       console.log('📋 Requests data (pending):', requestsData);
+      console.log('📋 Requests count:', requestsData.length);
       console.log('👥 Participants data:', participantsData);
+      console.log('👥 Participants count:', participantsData.length);
       console.log('🔎 Matching requests data:', matchingRequestsData);
+      console.log('🔎 Matching requests count:', matchingRequestsData.length);
       
       setRequests(requestsData);
+      console.log('✅ Set requests state with', requestsData.length, 'items');
+      
       setParticipants(participantsData);
+      console.log('✅ Set participants state with', participantsData.length, 'items');
+      
       // Filter out requests that are already for this specific ride
       const otherMatchingRequests = matchingRequestsData.filter(req => req.ride_id !== ride.id);
       setMatchingRequests(otherMatchingRequests);
+      console.log('✅ Set matching requests state with', otherMatchingRequests.length, 'items');
+      
+      console.log('🔍 ===== LOAD RIDE DETAILS END =====');
     } catch (error) {
       console.error('Failed to load ride details:', error);
       toast.error('Failed to load ride details');
@@ -322,6 +351,14 @@ export default function MyRidesPage() {
                             Manage acceptances for your ride
                           </DialogDescription>
                         </DialogHeader>
+
+                        {(() => {
+                          console.log('🎨 DIALOG RENDER - dialogLoading:', dialogLoading);
+                          console.log('🎨 DIALOG RENDER - requests.length:', requests.length);
+                          console.log('🎨 DIALOG RENDER - participants.length:', participants.length);
+                          console.log('🎨 DIALOG RENDER - matchingRequests.length:', matchingRequests.length);
+                          return null;
+                        })()}
 
                         {dialogLoading ? (
                           <div className="flex items-center justify-center py-12">
