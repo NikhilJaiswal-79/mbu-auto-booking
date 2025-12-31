@@ -23,6 +23,7 @@ export default function MyRidesPage() {
   const [rides, setRides] = useState<Ride[]>([]);
   const [passengerRides, setPassengerRides] = useState<RideWithHost[]>([]);
   const [activeTab, setActiveTab] = useState<'hosted' | 'passenger'>('hosted');
+  const [rideRequestCounts, setRideRequestCounts] = useState<Record<string, number>>({});
   const [selectedRide, setSelectedRide] = useState<Ride | null>(null);
   const [requests, setRequests] = useState<RideRequestWithDetails[]>([]);
   const [participants, setParticipants] = useState<RideParticipationWithDetails[]>([]);
@@ -51,6 +52,16 @@ export default function MyRidesPage() {
       ]);
       setRides(hosted);
       setPassengerRides(passenger);
+      
+      // Load request counts for each hosted ride
+      const counts: Record<string, number> = {};
+      await Promise.all(
+        hosted.map(async (ride) => {
+          const requests = await getRideRequests(ride.id);
+          counts[ride.id] = requests.length;
+        })
+      );
+      setRideRequestCounts(counts);
     } catch (error) {
       console.error('Failed to load rides:', error);
       toast.error('Failed to load rides');
@@ -106,6 +117,7 @@ export default function MyRidesPage() {
       setActionLoading(true);
       await rejectRideRequest(requestId);
       toast.success('Request rejected');
+      await loadRides();
       if (selectedRide) {
         await loadRideDetails(selectedRide);
       }
@@ -273,7 +285,7 @@ export default function MyRidesPage() {
                           onClick={() => loadRideDetails(ride)}
                         >
                           <Users className="mr-2 h-4 w-4" />
-                          View Acceptances ({ride.status === 'open' ? 'Pending' : 'All'})
+                          View Acceptances ({rideRequestCounts[ride.id] || 0} pending)
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -285,10 +297,10 @@ export default function MyRidesPage() {
                         </DialogHeader>
 
                         <div className="space-y-6">
-                          {/* Pending Acceptances */}
+                          {/* Potential Passengers */}
                           {requests.length > 0 && (
                             <div>
-                              <h3 className="font-semibold mb-3">Pending Acceptances</h3>
+                              <h3 className="font-semibold mb-3">Potential Passengers ({requests.length})</h3>
                               <div className="space-y-3">
                                 {requests.map((request) => (
                                   <Card key={request.id}>
@@ -310,8 +322,8 @@ export default function MyRidesPage() {
                                           <Button
                                             size="sm"
                                             onClick={() => handleAcceptRequest(request.id, request.ride_id, request.requester_id)}
-                                            disabled={actionLoading || ride.available_seats === 0}
-                                            className="bg-green-500 hover:bg-green-600"
+                                            disabled={actionLoading || (selectedRide?.available_seats || 0) === 0}
+                                            className="bg-green-500 hover:bg-green-600 text-white"
                                           >
                                             <CheckCircle className="mr-1 h-4 w-4" />
                                             Accept
