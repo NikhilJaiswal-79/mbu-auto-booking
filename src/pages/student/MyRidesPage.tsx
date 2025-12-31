@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
+import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, acceptMatchingRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
 import type { Ride, RideWithHost, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
 import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
@@ -108,6 +108,23 @@ export default function MyRidesPage() {
     } catch (error) {
       console.error('Failed to accept request:', error);
       toast.error('Failed to accept request');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
+  const handleAcceptMatchingRequest = async (requestId: string, requesterId: string) => {
+    if (!selectedRide) return;
+    
+    try {
+      setActionLoading(true);
+      await acceptMatchingRideRequest(requestId, selectedRide.id, requesterId);
+      toast.success('Student invited to your ride!');
+      await loadRides();
+      await loadRideDetails(selectedRide);
+    } catch (error) {
+      console.error('Failed to accept matching request:', error);
+      toast.error('Failed to invite student');
     } finally {
       setActionLoading(false);
     }
@@ -360,7 +377,7 @@ export default function MyRidesPage() {
                                 <h3 className="font-semibold">Students Looking for This Route</h3>
                               </div>
                               <p className="text-sm text-muted-foreground mb-3">
-                                These students are looking for rides matching your route ({getLocationDisplay(ride.pickup_location)} → {getLocationDisplay(ride.drop_location)})
+                                These students are looking for rides matching your route ({getLocationDisplay(selectedRide?.pickup_location || '')} → {getLocationDisplay(selectedRide?.drop_location || '')})
                               </p>
                               <div className="space-y-3">
                                 {matchingRequests.map((request) => (
@@ -388,9 +405,26 @@ export default function MyRidesPage() {
                                             </p>
                                           </div>
                                         </div>
-                                        <Badge variant="outline" className="text-blue-600 border-blue-600">
-                                          Potential Passenger
-                                        </Badge>
+                                        <div className="flex gap-2">
+                                          <Button
+                                            size="sm"
+                                            onClick={() => handleAcceptMatchingRequest(request.id, request.requester_id)}
+                                            disabled={actionLoading || (selectedRide?.available_seats || 0) === 0}
+                                            className="bg-blue-500 hover:bg-blue-600 text-white"
+                                          >
+                                            <CheckCircle className="mr-1 h-4 w-4" />
+                                            Invite
+                                          </Button>
+                                          <Button
+                                            size="sm"
+                                            variant="outline"
+                                            onClick={() => handleRejectRequest(request.id)}
+                                            disabled={actionLoading}
+                                          >
+                                            <XCircle className="mr-1 h-4 w-4" />
+                                            Dismiss
+                                          </Button>
+                                        </div>
                                       </div>
                                     </CardContent>
                                   </Card>

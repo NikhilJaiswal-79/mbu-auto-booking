@@ -891,6 +891,67 @@ export const acceptRideRequest = async (requestId: string, rideId: string, reque
   return true;
 };
 
+// Accept a matching ride request (from another ride)
+export const acceptMatchingRideRequest = async (requestId: string, newRideId: string, requesterId: string) => {
+  console.log('✅ Accepting matching ride request:', { requestId, newRideId, requesterId });
+  
+  // 1. Update request to point to new ride and mark as accepted
+  const { error: requestError } = await supabase
+    .from('ride_requests')
+    .update({ 
+      ride_id: newRideId,
+      status: 'accepted' 
+    })
+    .eq('id', requestId);
+
+  if (requestError) {
+    console.error('acceptMatchingRideRequest - request update error:', requestError);
+    throw requestError;
+  }
+  console.log('✅ Request updated to new ride and accepted');
+
+  // 2. Create participation record
+  const { data: participationData, error: participationError } = await supabase
+    .from('ride_participations')
+    .insert({
+      ride_id: newRideId,
+      participant_id: requesterId,
+      role: 'passenger'
+    })
+    .select();
+
+  if (participationError) {
+    console.error('acceptMatchingRideRequest - participation error:', participationError);
+    throw participationError;
+  }
+  console.log('✅ Participation record created:', participationData);
+
+  // 3. Decrease available seats
+  const { data: ride, error: rideError } = await supabase
+    .from('rides')
+    .select('available_seats')
+    .eq('id', newRideId)
+    .single();
+
+  if (rideError) {
+    console.error('acceptMatchingRideRequest - ride fetch error:', rideError);
+    throw rideError;
+  }
+
+  const { error: updateError } = await supabase
+    .from('rides')
+    .update({ available_seats: ride.available_seats - 1 })
+    .eq('id', newRideId);
+
+  if (updateError) {
+    console.error('acceptMatchingRideRequest - ride update error:', updateError);
+    throw updateError;
+  }
+  console.log('✅ Available seats decreased to:', ride.available_seats - 1);
+
+  return true;
+};
+
 // Reject a ride request
 export const rejectRideRequest = async (requestId: string) => {
   const { error } = await supabase
