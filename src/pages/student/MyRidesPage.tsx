@@ -619,7 +619,8 @@ export default function MyRidesPage() {
                       </DialogContent>
                     </Dialog>
 
-                    {ride.status === 'open' && (
+                    {/* Show Complete Ride button when ride has status open or full */}
+                    {(ride.status === 'open' || ride.status === 'full') && (
                       <Button
                         size="sm"
                         onClick={() => handleCompleteRide(ride.id)}
@@ -630,6 +631,7 @@ export default function MyRidesPage() {
                       </Button>
                     )}
 
+                    {/* Show Cancel Ride button only when ride is open (can cancel anytime before completion) */}
                     {(ride.status === 'open' || ride.status === 'full') && (
                       <Button
                         size="sm"
