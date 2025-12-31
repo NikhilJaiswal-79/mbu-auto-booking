@@ -875,7 +875,7 @@ export const acceptRideRequest = async (requestId: string, rideId: string, reque
   // 3. Decrease available seats
   const { data: ride, error: rideError } = await supabase
     .from('rides')
-    .select('available_seats')
+    .select('available_seats, pickup_location, drop_location, departure_date, departure_time, vehicle_number, host_id')
     .eq('id', rideId)
     .single();
 
@@ -894,6 +894,51 @@ export const acceptRideRequest = async (requestId: string, rideId: string, reque
     throw updateError;
   }
   console.log('✅ Available seats decreased to:', ride.available_seats - 1);
+
+  // 4. Get student and host details for email
+  const { data: student, error: studentError } = await supabase
+    .from('profiles')
+    .select('email, full_name, mbu_id')
+    .eq('id', requesterId)
+    .single();
+
+  const { data: host, error: hostError } = await supabase
+    .from('profiles')
+    .select('full_name, mbu_id, email')
+    .eq('id', ride.host_id)
+    .single();
+
+  if (!studentError && student && !hostError && host) {
+    // 5. Send confirmation email
+    try {
+      console.log('📧 Sending confirmation email to:', student.email);
+      const { data: emailData, error: emailError } = await supabase.functions.invoke('send-ride-confirmation', {
+        body: {
+          studentEmail: student.email,
+          studentName: student.full_name || student.mbu_id || 'Student',
+          rideDetails: {
+            pickupLocation: ride.pickup_location,
+            dropLocation: ride.drop_location,
+            departureDate: ride.departure_date,
+            departureTime: ride.departure_time,
+            vehicleNumber: ride.vehicle_number,
+            hostName: host.full_name || host.mbu_id || 'Host',
+          },
+        },
+      });
+
+      if (emailError) {
+        const errorMsg = await emailError?.context?.text();
+        console.error('❌ Failed to send confirmation email:', errorMsg || emailError?.message);
+        // Don't throw error - email failure shouldn't block the acceptance
+      } else {
+        console.log('✅ Confirmation email sent successfully');
+      }
+    } catch (error) {
+      console.error('❌ Error sending confirmation email:', error);
+      // Don't throw error - email failure shouldn't block the acceptance
+    }
+  }
 
   return true;
 };
@@ -936,7 +981,7 @@ export const acceptMatchingRideRequest = async (requestId: string, newRideId: st
   // 3. Decrease available seats
   const { data: ride, error: rideError } = await supabase
     .from('rides')
-    .select('available_seats')
+    .select('available_seats, pickup_location, drop_location, departure_date, departure_time, vehicle_number, host_id')
     .eq('id', newRideId)
     .single();
 
@@ -955,6 +1000,51 @@ export const acceptMatchingRideRequest = async (requestId: string, newRideId: st
     throw updateError;
   }
   console.log('✅ Available seats decreased to:', ride.available_seats - 1);
+
+  // 4. Get student and host details for email
+  const { data: student, error: studentError } = await supabase
+    .from('profiles')
+    .select('email, full_name, mbu_id')
+    .eq('id', requesterId)
+    .single();
+
+  const { data: host, error: hostError } = await supabase
+    .from('profiles')
+    .select('full_name, mbu_id, email')
+    .eq('id', ride.host_id)
+    .single();
+
+  if (!studentError && student && !hostError && host) {
+    // 5. Send confirmation email
+    try {
+      console.log('📧 Sending confirmation email to:', student.email);
+      const { data: emailData, error: emailError } = await supabase.functions.invoke('send-ride-confirmation', {
+        body: {
+          studentEmail: student.email,
+          studentName: student.full_name || student.mbu_id || 'Student',
+          rideDetails: {
+            pickupLocation: ride.pickup_location,
+            dropLocation: ride.drop_location,
+            departureDate: ride.departure_date,
+            departureTime: ride.departure_time,
+            vehicleNumber: ride.vehicle_number,
+            hostName: host.full_name || host.mbu_id || 'Host',
+          },
+        },
+      });
+
+      if (emailError) {
+        const errorMsg = await emailError?.context?.text();
+        console.error('❌ Failed to send confirmation email:', errorMsg || emailError?.message);
+        // Don't throw error - email failure shouldn't block the acceptance
+      } else {
+        console.log('✅ Confirmation email sent successfully');
+      }
+    } catch (error) {
+      console.error('❌ Error sending confirmation email:', error);
+      // Don't throw error - email failure shouldn't block the acceptance
+    }
+  }
 
   return true;
 };
