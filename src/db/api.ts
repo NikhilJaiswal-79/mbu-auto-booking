@@ -1147,6 +1147,22 @@ export const rejectRideRequest = async (requestId: string) => {
   return true;
 };
 
+// Cancel a ride request (by the requester before it's accepted)
+export const cancelRideRequest = async (requestId: string) => {
+  const { error } = await supabase
+    .from('ride_requests')
+    .update({ status: 'cancelled' })
+    .eq('id', requestId)
+    .eq('status', 'pending'); // Only allow cancelling pending requests
+
+  if (error) {
+    console.error('cancelRideRequest error:', error);
+    throw error;
+  }
+
+  return true;
+};
+
 // Get all ride requests matching a specific route (for riders to see potential passengers)
 export const getMatchingRideRequests = async (
   pickupLocation: string,

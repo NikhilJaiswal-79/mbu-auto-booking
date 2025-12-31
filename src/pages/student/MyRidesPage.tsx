@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, acceptMatchingRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests, getMyRideHistory, getMyPassengerRideHistory } from '@/db/api';
+import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, acceptMatchingRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests, getMyRideHistory, getMyPassengerRideHistory, getMyRideRequests, cancelRideRequest } from '@/db/api';
 import type { Ride, RideWithHost, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
 import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search, History } from 'lucide-react';
@@ -25,7 +25,8 @@ export default function MyRidesPage() {
   const [passengerRides, setPassengerRides] = useState<RideWithHost[]>([]);
   const [historyRides, setHistoryRides] = useState<Ride[]>([]);
   const [passengerHistoryRides, setPassengerHistoryRides] = useState<RideWithHost[]>([]);
-  const [activeTab, setActiveTab] = useState<'hosted' | 'passenger' | 'history'>('hosted');
+  const [myPendingRequests, setMyPendingRequests] = useState<any[]>([]);
+  const [activeTab, setActiveTab] = useState<'hosted' | 'passenger' | 'pending' | 'history'>('hosted');
   const [rideRequestCounts, setRideRequestCounts] = useState<Record<string, number>>({});
   const [selectedRide, setSelectedRide] = useState<Ride | null>(null);
   const [requests, setRequests] = useState<RideRequestWithDetails[]>([]);
@@ -50,22 +51,29 @@ export default function MyRidesPage() {
 
     try {
       setLoading(true);
-      const [hosted, passenger, history, passengerHistory] = await Promise.all([
+      const [hosted, passenger, history, passengerHistory, pendingRequests] = await Promise.all([
         getMyHostedRides(user.id),
         getMyPassengerRides(user.id),
         getMyRideHistory(user.id),
-        getMyPassengerRideHistory(user.id)
+        getMyPassengerRideHistory(user.id),
+        getMyRideRequests(user.id)
       ]);
       
       console.log('🚗 Loaded hosted rides:', hosted);
       console.log('🚗 Loaded passenger rides:', passenger);
       console.log('📜 Loaded ride history:', history);
       console.log('📜 Loaded passenger history:', passengerHistory);
+      console.log('⏳ Loaded pending requests:', pendingRequests);
       
       setRides(hosted);
       setPassengerRides(passenger);
       setHistoryRides(history);
       setPassengerHistoryRides(passengerHistory);
+      
+      // Filter only pending requests
+      const pending = pendingRequests.filter((req: any) => req.status === 'pending');
+      setMyPendingRequests(pending);
+      console.log('⏳ Filtered pending requests:', pending);
       
       // Load request counts for all hosted rides in one query
       const rideIds = hosted.map(ride => ride.id);
@@ -271,6 +279,20 @@ export default function MyRidesPage() {
     }
   };
 
+  const handleCancelRequest = async (requestId: string) => {
+    try {
+      setActionLoading(true);
+      await cancelRideRequest(requestId);
+      toast.success('Request cancelled');
+      await loadRides();
+    } catch (error) {
+      console.error('Failed to cancel request:', error);
+      toast.error('Failed to cancel request');
+    } finally {
+      setActionLoading(false);
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'open':
@@ -321,7 +343,7 @@ export default function MyRidesPage() {
         </div>
 
         {/* Tabs */}
-        <div className="flex gap-2 mb-6">
+        <div className="flex gap-2 mb-6 flex-wrap">
           <Button
             variant={activeTab === 'hosted' ? 'default' : 'outline'}
             onClick={() => setActiveTab('hosted')}
@@ -337,6 +359,14 @@ export default function MyRidesPage() {
           >
             <Users className="mr-2 h-4 w-4" />
             Rides I Joined ({passengerRides.length})
+          </Button>
+          <Button
+            variant={activeTab === 'pending' ? 'default' : 'outline'}
+            onClick={() => setActiveTab('pending')}
+            className={activeTab === 'pending' ? 'bg-green-500 hover:bg-green-600' : ''}
+          >
+            <Clock className="mr-2 h-4 w-4" />
+            Pending Requests ({myPendingRequests.length})
           </Button>
           <Button
             variant={activeTab === 'history' ? 'default' : 'outline'}
@@ -684,6 +714,84 @@ export default function MyRidesPage() {
                         >
                           <CheckCircle className="mr-2 h-4 w-4" />
                           Complete Ride
+                        </Button>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            )}
+          </>
+        )}
+
+        {/* Pending Requests Tab */}
+        {activeTab === 'pending' && (
+          <>
+            {myPendingRequests.length === 0 ? (
+              <Card>
+                <CardContent className="py-12 text-center">
+                  <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">No pending requests</h3>
+                  <p className="text-muted-foreground mb-4">Browse available rides and request to join</p>
+                  <Button onClick={() => navigate('/student/rides/browse')} className="bg-green-500 hover:bg-green-600">
+                    Browse Rides
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <div className="grid gap-4">
+                {myPendingRequests.map((request: any) => (
+                  <Card key={request.id}>
+                    <CardHeader>
+                      <div className="flex items-start justify-between">
+                        <div className="flex items-center gap-4">
+                          <div className="w-12 h-12 bg-yellow-500 rounded-full flex items-center justify-center">
+                            {request.ride?.vehicle_type === 'car' ? '🚗' : '🏍️'}
+                          </div>
+                          <div>
+                            <CardTitle className="text-xl">
+                              {getLocationDisplay(request.ride?.pickup_location || request.pickup_location)} → {getLocationDisplay(request.ride?.drop_location || request.drop_location)}
+                            </CardTitle>
+                            <CardDescription>
+                              Requested on {new Date(request.created_at).toLocaleDateString()}
+                            </CardDescription>
+                          </div>
+                        </div>
+                        <Badge className="bg-yellow-500">
+                          PENDING
+                        </Badge>
+                      </div>
+                    </CardHeader>
+                    <CardContent>
+                      {request.ride && (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                          <div className="flex items-center gap-2">
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm">{request.ride.departure_date}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Clock className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm">{request.ride.departure_time}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Users className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm">{request.ride.available_seats} seats left</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Car className="h-4 w-4 text-muted-foreground" />
+                            <span className="text-sm">{request.ride.vehicle_number}</span>
+                          </div>
+                        </div>
+                      )}
+                      <div className="flex gap-2">
+                        <Button
+                          size="sm"
+                          variant="destructive"
+                          onClick={() => handleCancelRequest(request.id)}
+                          disabled={actionLoading}
+                        >
+                          <XCircle className="mr-2 h-4 w-4" />
+                          Cancel Request
                         </Button>
                       </div>
                     </CardContent>
