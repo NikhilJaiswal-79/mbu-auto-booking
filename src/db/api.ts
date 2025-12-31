@@ -647,6 +647,41 @@ export const getMyHostedRides = async (hostId: string) => {
   return Array.isArray(rides) ? rides : [];
 };
 
+// Get pending request counts for multiple rides
+export const getRideRequestCounts = async (rideIds: string[]): Promise<Record<string, number>> => {
+  if (rideIds.length === 0) {
+    return {};
+  }
+
+  console.log('📊 Getting request counts for rides:', rideIds);
+
+  const { data, error } = await supabase
+    .from('ride_requests')
+    .select('ride_id')
+    .in('ride_id', rideIds)
+    .eq('status', 'pending');
+
+  if (error) {
+    console.error('getRideRequestCounts error:', error);
+    return {};
+  }
+
+  console.log('📊 Raw pending requests:', data);
+
+  // Count requests per ride
+  const counts: Record<string, number> = {};
+  rideIds.forEach(id => counts[id] = 0); // Initialize all to 0
+  
+  if (data) {
+    data.forEach(request => {
+      counts[request.ride_id] = (counts[request.ride_id] || 0) + 1;
+    });
+  }
+
+  console.log('📊 Calculated counts:', counts);
+  return counts;
+};
+
 // Get rides where I'm a passenger (accepted rides)
 export const getMyPassengerRides = async (userId: string) => {
   // Get all participations where user is a passenger

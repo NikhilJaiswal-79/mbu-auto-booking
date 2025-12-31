@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
+import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests } from '@/db/api';
 import type { Ride, RideWithHost, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
 import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search } from 'lucide-react';
@@ -57,17 +57,11 @@ export default function MyRidesPage() {
       setRides(hosted);
       setPassengerRides(passenger);
       
-      // Load request counts for each hosted ride
-      console.log('📊 Loading request counts for', hosted.length, 'rides...');
-      const counts: Record<string, number> = {};
-      await Promise.all(
-        hosted.map(async (ride) => {
-          const requests = await getRideRequests(ride.id);
-          counts[ride.id] = requests.length;
-          console.log(`📊 Ride ${ride.id}: ${requests.length} pending requests`);
-        })
-      );
-      console.log('📊 Final counts:', counts);
+      // Load request counts for all hosted rides in one query
+      const rideIds = hosted.map(ride => ride.id);
+      console.log('📊 Loading request counts for ride IDs:', rideIds);
+      const counts = await getRideRequestCounts(rideIds);
+      console.log('📊 Received counts:', counts);
       setRideRequestCounts(counts);
     } catch (error) {
       console.error('Failed to load rides:', error);
