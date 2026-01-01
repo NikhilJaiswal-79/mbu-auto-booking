@@ -60,13 +60,23 @@ export default function StudentDashboard() {
       // Debug: Log the first booking to see structure
       if (bookingsData.length > 0) {
         console.log('=== BOOKING DATA DEBUG ===');
-        console.log('First booking:', bookingsData[0]);
+        console.log('Total bookings:', bookingsData.length);
+        console.log('First booking:', JSON.stringify(bookingsData[0], null, 2));
         console.log('Booking status:', bookingsData[0].status);
         console.log('Driver object:', bookingsData[0].driver);
+        console.log('Driver exists?:', !!bookingsData[0].driver);
         console.log('Driver type:', typeof bookingsData[0].driver);
         console.log('Is driver array?:', Array.isArray(bookingsData[0].driver));
         if (bookingsData[0].driver) {
           console.log('Driver phone:', bookingsData[0].driver.phone);
+          console.log('Driver full_name:', bookingsData[0].driver.full_name);
+        }
+        
+        // Check confirmed bookings
+        const confirmedBookings = bookingsData.filter(b => b.status === 'confirmed' || b.status === 'in_progress');
+        console.log('Confirmed/In-progress bookings:', confirmedBookings.length);
+        if (confirmedBookings.length > 0) {
+          console.log('First confirmed booking:', JSON.stringify(confirmedBookings[0], null, 2));
         }
         console.log('=========================');
       }
@@ -382,7 +392,10 @@ export default function StudentDashboard() {
                           <Button
                             variant="default"
                             size="sm"
-                            onClick={() => setChatBookingId(booking.id)}
+                            onClick={() => {
+                              console.log(`Opening chat for booking ${booking.id}`);
+                              setChatBookingId(booking.id);
+                            }}
                             className="gap-2"
                           >
                             <MessageCircle className="h-4 w-4" />
@@ -390,7 +403,11 @@ export default function StudentDashboard() {
                           </Button>
                         </div>
                       </div>
-                    ) : null}
+                    ) : (
+                      <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 text-xs">
+                        Debug: driver={booking.driver ? 'exists' : 'null'}, status={booking.status}, driver_id={booking.driver_id || 'null'}
+                      </div>
+                    )}
 
                     {/* Driver Info (Pending - No Contact) */}
                     {booking.driver && booking.status === 'pending' && (

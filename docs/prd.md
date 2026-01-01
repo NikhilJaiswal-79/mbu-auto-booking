@@ -3,8 +3,7 @@
 ## 1. Application Overview
 
 ### 1.1 Application Name
-
-MBU Auto Booking Platform
+\nMBU Auto Booking Platform
 
 ### 1.2 Application Description
 
@@ -18,8 +17,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 ## 2. Core Features
 
 ### 2.1 User Authentication
-
-- Google Authentication for Students and Auto Drivers
+\n- Google Authentication for Students and Auto Drivers
 - Role-based access control (Student/Driver)
 - MBU verification required for all users
 - **Gender Selection at Login: During first-time login, students must select their gender (Male / Female / Other) before proceeding to the platform**
@@ -27,8 +25,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 ### 2.2 Student Profile Management
 
 #### 2.2.1 Mandatory Registration Fields (One-time)
-
-- Full name\n- MBU ID (verified)
+\n- Full name\n- MBU ID (verified)
 - Phone number (verified)
 - Gender (Male / Female / Other) - **collected during login process**
 - Parent/guardian emergency contact
@@ -39,8 +36,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 \n#### 2.2.3 Vehicle Details (For Ride Hosts)
 
 - Vehicle type: Bike or Car
-- Vehicle number
-- Available seats capacity
+- Vehicle number\n- Available seats capacity
 \n### 2.3 Driver Profile Management
 
 - Name and phone number
@@ -61,8 +57,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 
 #### 2.4.3 Driver Request Interface
 
-- Display incoming ride requests with:
-  - Pickup location\n  - Drop location
+- Display incoming ride requests with:\n  - Pickup location
+  - Drop location
   - Distance and estimated fare
   - Payment mode
   - Ride time (for advance bookings)
@@ -71,17 +67,17 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 #### 2.4.4 Acceptance Logic
 
 - System performs atomic check-and-lock operation on booking status
-- Verify booking status is PENDING and not already assigned
-- If booking is available:\n  - Immediately lock the booking
+- Verify booking status is PENDING and not already assigned\n- If booking is available:\n  - Immediately lock the booking
   - Assign driver to booking
   - Update booking status to CONFIRMED
   - Make booking unavailable to other drivers
   - Notify student with driver details
   - Notify driver with student details
   - **Send confirmation email to student with ride details (driver name, vehicle number, pickup time, pickup location, drop location)**
-  - **Display driver phone number to student**
-  - **Display student phone number to driver**
-  - **Enable in-app chat and call functionality between student and driver**
+  - **Display driver phone number prominently to student in ride details section with call icon**
+  - **Display student phone number prominently to driver in ride details section with call icon**
+  - **Enable in-app chat button (teal background with chat bubble icon) in both student and driver interfaces**
+  - **Enable in-app call button (teal background with phone icon) next to phone number display**
   - Enable communication functionality\n  - **Activate 'Play Quiz' option in student interface**
   - **Enable 'Complete Ride' button for student**
 - If booking is already accepted:
@@ -95,7 +91,9 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **After driver accepts, both student and driver can complete the ride**
 - **Student sees 'Complete Ride' button after driver acceptance**
 - **Driver sees 'Complete Ride' button after accepting the booking**
-- **Either student or driver can click 'Complete Ride' to end the ride**\n- **When either party clicks 'Complete Ride', system updates ride status to COMPLETED**\n- **Student can access in-vehicle quiz application during ride**
+- **Either student or driver can click 'Complete Ride' to end the ride**
+- **When either party clicks 'Complete Ride', system updates ride status to COMPLETED**
+- **Student can access in-vehicle quiz application during ride**
 - **Student and driver can communicate via in-app chat and call during ride**
 - Ride details automatically added to auto booking ride history
 - Real-time sync between student and driver interfaces
@@ -123,8 +121,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 \n#### 2.5.2 Offering a Ride (Ride Host Flow)
 
 ##### Vehicle Details Upload
-
-**Before offering a ride, student must provide vehicle details in student dashboard:**
+\n**Before offering a ride, student must provide vehicle details in student dashboard:**
 - Vehicle type: Bike or Car
 - Vehicle number
 - Available seats (numeric input)
@@ -163,8 +160,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - **Enable 'Complete Ride' button for requester (visible only after acceptance)**
   - Exchange contact information between host and participant
   - If seats = 0, hide ride from search results
-
-#### 2.5.3 Requesting a Ride (Ride Participant Flow)
+\n#### 2.5.3 Requesting a Ride (Ride Participant Flow)
 
 ##### Address Selection for Ride Requestor
 
@@ -173,8 +169,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Both start_address and end_address are mandatory fields**
 - Saved addresses include: Home, Hostel, Relative, and MBU
 - System validates that both addresses are selected before enabling search
-
-##### Search for Available Rides
+\n##### Search for Available Rides
 
 - After selecting start_address and end_address, click dedicated **'Search' button** to trigger search
 - **'Refresh' button remains available to reload search results**
@@ -222,7 +217,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **After host accepts request, requestor sees 'Complete Ride' button in their interface**
 - **Requestor clicks 'Complete Ride' button upon reaching destination**
 - **System updates ride participation status to COMPLETED for that requestor**
-- **Ride details automatically moved to requestor's ride-sharing history**\n- **Requestor's completed ride displays:**
+- **Ride details automatically moved to requestor's ride-sharing history**
+- **Requestor's completed ride displays:**
   - Ride date and time
   - Route details (start_address → end_address)
   - Host details (name, vehicle type, vehicle number)
@@ -279,7 +275,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Payment selection logic:
   - If Subscription is active → use subscription\n  - Else if Credits are available → use credits
   - Else → fallback to cash/online
-\n### 2.7 Leave and Holiday Management
+
+### 2.7 Leave and Holiday Management
 
 #### 2.7.1 Student Leave Feature
 
@@ -312,8 +309,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 
 - At 8:00 PM, drivers receive list of next-day ride requests
 - Each request displays:
-  - Pickup location\n  - Drop location
-  - Ride time\n  - Distance and estimated fare
+  - Pickup location
+  - Drop location\n  - Ride time\n  - Distance and estimated fare
   - Payment mode
 \n#### 2.8.2 Driver Acceptance Rules
 
@@ -323,10 +320,13 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Booking removed from other drivers' lists
   - Student receives confirmation notification
   - **Student receives confirmation email with ride details**
-  - **Driver phone number displayed to student**
-  - **Student phone number displayed to driver**\n  - **In-app chat and call functionality enabled**
+  - **Driver phone number displayed prominently to student with call icon**
+  - **Student phone number displayed prominently to driver with call icon**
+  - **In-app chat button (teal background with chat bubble icon) enabled in both interfaces**
+  - **In-app call button (teal background with phone icon) enabled next to phone number**
   - **'Complete Ride' button becomes available for both student and driver**
-\n### 2.9 Driver Side – Matching Ride Request Display
+
+### 2.9 Driver Side – Matching Ride Request Display
 
 #### 2.9.1 Primary Function
 
@@ -460,7 +460,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **System continuously serves new questions to the student for as long as they continue playing**
 - **Quiz session ends only when:**
   - Student explicitly chooses to stop by clicking 'End Quiz' button
-  - Student clicks 'Complete Ride' button (ride completion)\n  - Ride status changes to COMPLETED (automatic termination)
+  - Student clicks 'Complete Ride' button (ride completion)
+  - Ride status changes to COMPLETED (automatic termination)
 - **Questions are dynamically generated and served one at a time without interruption until termination**
 
 #### 2.14.3 Initial User Preference Selection
@@ -504,7 +505,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Request for MCQ format with 4 options (A, B, C, D)\n  - Request for correct answer identification
   - Request for detailed explanation of correct answer
 - **Gemini API returns structured response containing:**
-  - Question text\n  - Four answer options (A, B, C, D)\n  - Correct answer identifier
+  - Question text\n  - Four answer options (A, B, C, D)
+  - Correct answer identifier
   - Explanation for correct answer
 - **System parses API response and displays question to student**
 - **After student submits answer, system immediately triggers next API call for new question**
@@ -585,8 +587,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Correct answer\n  - Explanation (generated by Gemini API)
 - **Questions displayed in chronological order (order answered during quiz)**
 - **Visual indicators (checkmark for correct, cross for incorrect) next to each question**
-
-##### Results Screen Actions
+\n##### Results Screen Actions
 - **'Close Results' button to return to main student dashboard**
 - **'Start New Quiz' button to begin another quiz session with new preferences**
 - **Results are saved to student's quiz history (separate from ride history)**
@@ -713,19 +714,24 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 \n#### 2.16.2 Phone Number Display
 
 - **When driver confirms booking:**
-  - Driver's phone number displayed to student in ride details section
-  - Student's phone number displayed to driver in ride details section
-- **Phone numbers displayed with call icon for direct dialing**
+  - **Driver's phone number displayed prominently to student in ride details section with large, bold font**
+  - **Student's phone number displayed prominently to driver in ride details section with large, bold font**
+- **Phone numbers displayed with clickable call icon (teal background with phone icon) for direct dialing**
 - **Phone numbers remain visible throughout ride until completion**
-\n#### 2.16.3 In-App Chat Feature
+- **Phone number display format: +91 XXXXX XXXXX with call icon button next to it**
+- **Call icon button styled with teal background (#00BCD4), white phone icon, rounded corners, and tap feedback animation**
 
-##### Chat Interface\n- **Dedicated chat interface accessible from ride details screen**
+#### 2.16.3 In-App Chat Feature
+
+##### Chat Interface
+- **Dedicated chat interface accessible from ride details screen**
 - **Chat button prominently displayed in student and driver interfaces after booking confirmation**
+- **Chat button styled with teal background (#00BCD4), white chat bubble icon, and label: 'Chat with Driver' / 'Chat with Student'**\n- **Chat button positioned below phone number display in ride details section**
 - **Chat interface opens in modal or separate screen**
 - **Chat interface displays:**
   - Conversation history (all messages exchanged during current ride)
-  - Message input field at bottom\n  - Send button
-  - Timestamp for each message
+  - Message input field at bottom
+  - Send button\n  - Timestamp for each message
   - Sender identification (Student/Driver)
 
 ##### Chat Functionality
@@ -750,7 +756,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 
 ##### Call Interface
 - **Call button displayed next to phone number in ride details section**
-- **Call button with phone icon and label: Call Driver / Call Student**
+- **Call button styled with teal background (#00BCD4), white phone icon, and label: Call Driver / Call Student**
 - **Clicking call button initiates in-app voice call**
 \n##### Call Functionality
 - **Use WebRTC or third-party calling API (e.g., Twilio, Agora) for in-app voice calls**
@@ -780,8 +786,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Each message record contains:**
   - Message ID (primary key)
   - Ride ID (foreign key to AUTO_BOOKINGS)
-  - Sender ID (foreign key to USERS)
-  - Receiver ID (foreign key to USERS)
+  - Sender ID (foreign key to USERS)\n  - Receiver ID (foreign key to USERS)
   - Message text
   - Timestamp
   - Is read (boolean)
@@ -794,7 +799,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Call start timestamp
   - Call end timestamp\n  - Call duration (in seconds)
   - Call status (Completed, Missed, Failed)
-\n##### Communication History
+
+##### Communication History
 - **Students and drivers can view communication history in ride details**
 - **History displays:**\n  - All chat messages exchanged during ride
   - All call records with duration and timestamp
@@ -917,6 +923,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Real-time completion updates: when either student or driver completes ride, update status for both parties**
 - **Real-time chat message delivery and display**
 - **Real-time call status updates (connecting, ringing, connected, ended)**
+- **Real-time phone number display updates: when driver confirms booking, phone numbers immediately appear in both student and driver interfaces**
 \n### 3.6 Scheduled Background Jobs
 
 - Implement nightly scheduled job at 8:00 PM for automatic booking generation
@@ -1079,7 +1086,8 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
   - Use WebRTC API or third-party SDK to establish voice call\n  - Display call interface with mute, speaker, and end call controls
   - Handle call status updates in real-time
   - Provide clear visual feedback for call connection status
-\n### 3.11 WebSocket or Polling for Real-Time Chat
+
+### 3.11 WebSocket or Polling for Real-Time Chat
 
 - **Implement WebSocket connection for real-time chat message delivery**
 - **Alternative: Use polling mechanism (HTTP requests every 2-5 seconds) if WebSocket is not feasible**
@@ -1118,8 +1126,10 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - Send reminder notifications to assigned drivers
 - Prevent multiple drivers from accepting the same booking through atomic locking mechanism
 - **Send confirmation email to student when driver confirms booking**
-- **Display driver phone number to student and student phone number to driver**
-- **Enable in-app chat and call functionality**
+- **Display driver phone number prominently to student with call icon**
+- **Display student phone number prominently to driver with call icon**
+- **Enable in-app chat button (teal background with chat bubble icon)**
+- **Enable in-app call button (teal background with phone icon)**
 - **Enable 'Complete Ride' button for both student and driver after acceptance**
 \n### 4.4 Automated Booking Rules
 
@@ -1347,10 +1357,11 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Communication features are disabled before driver confirmation and after ride completion**
 \n#### 4.13.2 Phone Number Display Rules
 
-- **Driver's phone number displayed to student after booking confirmation**
-- **Student's phone number displayed to driver after booking confirmation**
+- **Driver's phone number displayed prominently to student after booking confirmation with large, bold font**
+- **Student's phone number displayed prominently to driver after booking confirmation with large, bold font**\n- **Phone numbers displayed with clickable call icon (teal background with phone icon) for direct dialing**
 - **Phone numbers remain visible throughout ride until completion**
 - **Phone numbers are hidden after ride completion**
+- **Phone number display format: +91 XXXXX XXXXX with call icon button next to it**
 \n#### 4.13.3 Chat Message Rules
 
 - **Chat messages delivered in real-time using WebSocket or polling**
@@ -1377,4 +1388,7 @@ The platform ensures secure, verified bookings with MBU as a mandatory pickup or
 - **Admin dashboard to monitor and review reported communication issues**
 
 ## 5. Design Style\n
-- Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents; Green (#4CAF50) for ride-sharing features to differentiate from auto bookings; **Purple (#9C27B0) for quiz feature to distinguish from other services**; **Red (#F44336) for cancellation button**; **Teal (#00BCD4) for in-app chat and call features**\n- Layout: Card-based design with clear separation between auto bookings, ride-sharing, quiz, and communication sections; tabbed interface for switching between 'Book Auto', 'Share Ride', 'Quiz', and 'Messages' modes; **prominent 'Play Quiz' button in student dashboard (visible only when ride is confirmed)**; **prominent 'Start a Ride' button in student dashboard with vehicle details form**; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, payment preferences, and vehicle details; separate history tabs for auto bookings, ride-sharing, quiz sessions, and communication history; **gender selection modal during first-time login**; **'Find a Ride' section with dual drop-down menus for start_address and end_address selection, followed by dedicated 'Search' button and 'Refresh' button**; **dedicated 'Matching Requests' section in driver interface displaying filtered list of students with exact address matches**; **quiz preference selection screen with three stacked dropdown menus and centered 'Play Quiz' button**; **quiz question display screen with large question text, four answer option buttons, and 'Submit Answer' button**; **quiz results screen with prominent score display, expandable answer review cards, and action buttons**; **Confirmed Passengers section in host interface displaying accepted requestors with completion status indicators**; **'Complete Ride' button in requestor interface (visible after host acceptance)**; **'Cancel Booking' button in student interface (visible only when booking status is PENDING)**; **'Complete Ride' button visible for both student and driver after booking acceptance**; **dedicated chat interface with message bubbles and input field**; **call interface with caller name, duration timer, and control buttons**; **phone number display with call icon in ride details section**\n- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators (car icon for ride-sharing, auto icon for auto bookings, brain icon for quiz feature, chat bubble icon for messages, phone icon for calls), gender badges with distinct colors (blue for male, pink for female, purple for other), seat availability indicators with progress bars, **vehicle details input fields with validation icons**, **address drop-down menus with saved address icons**, **search button with magnifying glass icon**, **matching indicator badges showing exact address matches**, **timestamp display in gray color with clock icon**, **student name in bold with profile icon**, **route details with arrow icon (pickup → drop)**; **quiz preference dropdowns with rounded corners and subtle shadows**; **'Play Quiz' button with gradient background (purple to blue) when active, gray when disabled**; **question counter badge in top left corner**; **answer option buttons with hover effect and selection highlight**; **'Submit Answer' button in primary blue, 'End Quiz' button in secondary gray**; **score display with circular progress chart in purple**; **answer review cards with student's answer and correct answer side-by-side, explanation text below**; **explanation text in smaller font with lightbulb icon**; **Confirmed Passengers cards with participant name, acceptance timestamp, and completion status badge (green checkmark for completed, gray clock for in progress)**; **'Complete Ride' button in requestor interface with green background and checkmark icon**; **notification badge with confirmation message and host contact info**; **'Cancel Booking' button with red background and X icon**; **'Complete Ride' button with green background and checkmark icon for both student and driver**; **disabled 'Cancel Booking' button in gray when booking is confirmed**; **chat message bubbles with rounded corners (student messages in blue, driver messages in gray)**; **message timestamp in small gray font below each bubble**; **unread message counter badge in red on chat button**; **call button with phone icon and teal background**; **call interface with large circular profile icon, call duration timer, and control buttons (mute, speaker, end call)**; **phone number display with clickable call icon**\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed/Full/Cancelled), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, **vehicle details form with validation and save button**, ride request cards with accept/reject buttons, seat counter with visual feedback, gender filter toggle in ride search, retry and manual entry buttons for failed AI extractions, **'Start a Ride' call-to-action button with icon in dashboard**, **real-time notification badges for matching ride requests**, **'Search' button with loading animation during query execution**, **'Request Ride' button with confirmation modal**, **approval/rejection action buttons in host's request management interface**, **'Accept Request' and 'View Details' buttons in driver's matching request cards**, **real-time update indicator (e.g., pulsing dot) showing live data sync**, **empty state illustration with message when no matching requests exist**; **'Play Quiz' button with pulsing animation when ride is confirmed**; **dropdown menus with smooth expand/collapse animation**; **answer option buttons with tap feedback (scale animation)**; **'Submit Answer' button with loading spinner during Gemini API call**; **'End Quiz' confirmation dialog with 'Yes' and 'Cancel' buttons**; **results screen with fade-in animation**; **expandable answer review cards with smooth accordion animation**; **'Review All Questions' button with scroll-to-top functionality**; **'Start New Quiz' button with reset animation**; **quiz history cards with tap-to-expand functionality**; **email icon with notification badge indicating confirmation email sent**; **confirmation notification toast with slide-in animation when host accepts request**; **'Complete Ride' button with tap feedback and success animation**; **Confirmed Passengers section with real-time status updates and smooth transitions**; **completion status badge with color-coded indicators (green for completed, gray for in progress)**; **'Cancel Booking' button with confirmation dialog: Are you sure you want to cancel this booking?**; **cancellation confirmation toast with slide-in animation**; **'Complete Ride' button with tap feedback for both student and driver**; **real-time completion status update animation when either party completes ride**; **chat button with unread message counter badge**; **chat interface with smooth slide-in animation**; **message input field with send button (paper plane icon)**; **message bubbles with fade-in animation**; **call button with phone icon and tap feedback**; **call interface with full-screen overlay and smooth transition**; **mute and speaker buttons with toggle animation**; **end call button with tap feedback and call termination animation**; **phone number display with clickable call icon**
+- Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents; Green (#4CAF50) for ride-sharing features to differentiate from auto bookings; **Purple (#9C27B0) for quiz feature to distinguish from other services**; **Red (#F44336) for cancellation button**; **Teal (#00BCD4) for in-app chat and call features**\n- Layout: Card-based design with clear separation between auto bookings, ride-sharing, quiz, and communication sections; tabbed interface for switching between 'Book Auto', 'Share Ride', 'Quiz', and 'Messages' modes; **prominent 'Play Quiz' button in student dashboard (visible only when ride is confirmed)**; **prominent 'Start a Ride' button in student dashboard with vehicle details form**; split-screen view for driver-student real-time sync; dedicated settings section for timetable upload, leave management, holiday extraction, payment preferences, and vehicle details; separate history tabs for auto bookings, ride-sharing, quiz sessions, and communication history; **gender selection modal during first-time login**; **'Find a Ride' section with dual drop-down menus for start_address and end_address selection, followed by dedicated 'Search' button and 'Refresh' button**; **dedicated 'Matching Requests' section in driver interface displaying filtered list of students with exact address matches**; **quiz preference selection screen with three stacked dropdown menus and centered 'Play Quiz' button**; **quiz question display screen with large question text, four answer option buttons, and 'Submit Answer' button**; **quiz results screen with prominent score display, expandable answer review cards, and action buttons**; **Confirmed Passengers section in host interface displaying accepted requestors with completion status indicators**; **'Complete Ride' button in requestor interface (visible after host acceptance)**; **'Cancel Booking' button in student interface (visible only when booking status is PENDING)**; **'Complete Ride' button visible for both student and driver after booking acceptance**; **dedicated chat interface with message bubbles and input field**; **call interface with caller name, duration timer, and control buttons**; **phone number display section prominently positioned in ride details with large, bold font and clickable call icon (teal background with phone icon)**; **chat button (teal background with chat bubble icon and label: Chat with Driver / Chat with Student) positioned below phone number display**\n- Visual Details: Rounded corners (8px radius) for cards and buttons, subtle shadows for depth, bold sans-serif fonts for headings, clear iconography for ride status indicators (car icon for ride-sharing, auto icon for auto bookings, brain icon for quiz feature, chat bubble icon for messages, phone icon for calls), gender badges with distinct colors (blue for male, pink for female, purple for other), seat availability indicators with progress bars, **vehicle details input fields with validation icons**, **address drop-down menus with saved address icons**, **search button with magnifying glass icon**, **matching indicator badges showing exact address matches**, **timestamp display in gray color with clock icon**, **student name in bold with profile icon**, **route details with arrow icon (pickup → drop)**; **quiz preference dropdowns with rounded corners and subtle shadows**; **'Play Quiz' button with gradient background (purple to blue) when active, gray when disabled**; **question counter badge in top left corner**; **answer option buttons with hover effect and selection highlight**; **'Submit Answer' button in primary blue, 'End Quiz' button in secondary gray**; **score display with circular progress chart in purple**; **answer review cards with student's answer and correct answer side-by-side, explanation text below**; **explanation text in smaller font with lightbulb icon**; **Confirmed Passengers cards with participant name, acceptance timestamp, and completion status badge (green checkmark for completed, gray clock for in progress)**; **'Complete Ride' button in requestor interface with green background and checkmark icon**; **notification badge with confirmation message and host contact info**; **'Cancel Booking' button with red background and X icon**; **'Complete Ride' button with green background and checkmark icon for both student and driver**; **disabled 'Cancel Booking' button in gray when booking is confirmed**; **chat message bubbles with rounded corners (student messages in blue, driver messages in gray)**; **message timestamp in small gray font below each bubble**; **unread message counter badge in red on chat button**; **call button with phone icon and teal background**; **call interface with large circular profile icon, call duration timer, and control buttons (mute, speaker, end call)**; **phone number display with large, bold font (minimum 18px), format: +91 XXXXX XXXXX, positioned prominently in ride details section with clear label: Driver Phone Number / Student Phone Number**; **clickable call icon button (teal background #00BCD4, white phone icon, rounded corners, minimum 44x44 pixels) positioned directly next to phone number**; **chat button (teal background #00BCD4, white chat bubble icon, label: Chat with Driver / Chat with Student, rounded corners, minimum 44x44 pixels) positioned below phone number display with 16px margin**\n- Interactive Elements: Real-time status badges (Pending/Confirmed/In Progress/Completed/Full/Cancelled), animated transitions for booking confirmations, prominent 'Complete Ride' button with confirmation dialog, theme toggle switch in settings menu, calendar interface for leave and holiday management, 'Extract Holidays' action button after academic calendar upload, **vehicle details form with validation and save button**, ride request cards with accept/reject buttons, seat counter with visual feedback, gender filter toggle in ride search, retry and manual entry buttons for failed AI extractions, **'Start a Ride' call-to-action button with icon in dashboard**, **real-time notification badges for matching ride requests**, **'Search' button with loading animation during query execution**, **'Request Ride' button with confirmation modal**, **approval/rejection action buttons in host's request management interface**, **'Accept Request' and 'View Details' buttons in driver's matching request cards**, **real-time update indicator (e.g., pulsing dot) showing live data sync**, **empty state illustration with message when no matching requests exist**; **'Play Quiz' button with pulsing animation when ride is confirmed**; **dropdown menus with smooth expand/collapse animation**; **answer option buttons with tap feedback (scale animation)**; **'Submit Answer' button with loading spinner during Gemini API call**; **'End Quiz' confirmation dialog with 'Yes' and 'Cancel' buttons**; **results screen with fade-in animation**; **expandable answer review cards with smooth accordion animation**; **'Review All Questions' button with scroll-to-top functionality**; **'Start New Quiz' button with reset animation**; **quiz history cards with tap-to-expand functionality**; **email icon with notification badge indicating confirmation email sent**; **confirmation notification toast with slide-in animation when host accepts request**; **'Complete Ride' button with tap feedback and success animation**; **Confirmed Passengers section with real-time status updates and smooth transitions**; **completion status badge with color-coded indicators (green for completed, gray for in progress)**; **'Cancel Booking' button with confirmation dialog: Are you sure you want to cancel this booking?**; **cancellation confirmation toast with slide-in animation**; **'Complete Ride' button with tap feedback for both student and driver**; **real-time completion status update animation when either party completes ride**; **chat button with unread message counter badge**; **chat interface with smooth slide-in animation**; **message input field with send button (paper plane icon)**; **message bubbles with fade-in animation**; **call button with phone icon and tap feedback**; **call interface with full-screen overlay and smooth transition**; **mute and speaker buttons with toggle animation**; **end call button with tap feedback and call termination animation**; **phone number display with tap-to-call functionality (clicking phone number or call icon initiates in-app call)**; **hover effect on call icon button (slight scale increase and shadow)**; **chat button with hover effect (slight scale increase and shadow)**; **real-time phone number display update animation when driver confirms booking**\n
+## 6. Reference Files
+
+1. Uploaded images: image.png, image-2.png

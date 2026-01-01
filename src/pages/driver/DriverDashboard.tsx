@@ -57,6 +57,20 @@ export default function DriverDashboard() {
         });
       }
 
+      // Debug: Log driver bookings
+      if (myRides.length > 0) {
+        console.log('=== DRIVER BOOKING DATA DEBUG ===');
+        console.log('Total driver bookings:', myRides.length);
+        console.log('First booking:', JSON.stringify(myRides[0], null, 2));
+        
+        const confirmedBookings = myRides.filter(b => b.status === 'confirmed' || b.status === 'in_progress');
+        console.log('Confirmed/In-progress bookings:', confirmedBookings.length);
+        if (confirmedBookings.length > 0) {
+          console.log('First confirmed booking:', JSON.stringify(confirmedBookings[0], null, 2));
+        }
+        console.log('=================================');
+      }
+
       setPendingBookings(pending);
       setMyBookings(myRides.slice(0, 5));
       setLastRefresh(new Date());
@@ -318,7 +332,10 @@ export default function DriverDashboard() {
                           <Button
                             variant="default"
                             size="sm"
-                            onClick={() => setChatBookingId(booking.id)}
+                            onClick={() => {
+                              console.log(`Opening chat for booking ${booking.id}`);
+                              setChatBookingId(booking.id);
+                            }}
                             className="gap-2"
                           >
                             <MessageCircle className="h-4 w-4" />
@@ -326,7 +343,11 @@ export default function DriverDashboard() {
                           </Button>
                         </div>
                       </div>
-                    ) : null}
+                    ) : (
+                      <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 text-xs">
+                        Debug: student={booking.student ? 'exists' : 'null'}, status={booking.status}, student_id={booking.student_id || 'null'}
+                      </div>
+                    )}
 
                     {/* Student Info (Other statuses) */}
                     {booking.student && booking.status !== 'confirmed' && booking.status !== 'in_progress' && (
