@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { getMyHostedRides, getMyPassengerRides, getRideRequests, getRideParticipants, getRideRequestCounts, acceptRideRequest, acceptMatchingRideRequest, rejectRideRequest, completeRide, cancelRide, getMatchingRideRequests, getMyRideHistory, getMyPassengerRideHistory, getMyRideRequests, cancelRideRequest } from '@/db/api';
 import type { Ride, RideWithHost, RideRequestWithDetails, RideParticipationWithDetails } from '@/types';
 import { toast } from 'sonner';
-import { Car, ArrowLeft, Users, MapPin, Clock, User, CheckCircle, XCircle, Search, History } from 'lucide-react';
+import { Car, ArrowLeft, Users, MapPin, User, CheckCircle, XCircle, Search, History } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -35,21 +35,12 @@ export default function MyRidesPage() {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
   const [dialogLoading, setDialogLoading] = useState(false);
+  const [newAcceptancesCount, setNewAcceptancesCount] = useState(0);
 
   const getLocationDisplay = (location: string) => {
     if (location === 'home') return '🏠 Home';
     if (location === 'mbu') return '🎓 MBU';
     return location;
-  };
-
-  const formatTime = (time: string) => {
-    if (!time) return '';
-    // If time is in HH:MM:SS format, extract HH:MM
-    if (time.includes(':')) {
-      const parts = time.split(':');
-      return `${parts[0]}:${parts[1]}`;
-    }
-    return time;
   };
 
   useEffect(() => {
@@ -133,6 +124,9 @@ export default function MyRidesPage() {
       }
 
       if (recentlyAccepted && recentlyAccepted.length > 0) {
+        // Update the count of new acceptances
+        setNewAcceptancesCount(recentlyAccepted.length);
+        
         // Show notification for each recently confirmed ride
         recentlyAccepted.forEach((request: any) => {
           const ride = request.rides;
@@ -141,7 +135,7 @@ export default function MyRidesPage() {
           toast.success(
             `🎉 Your ride request has been confirmed by ${hostName}!`,
             {
-              description: `${getLocationDisplay(ride.pickup_location)} → ${getLocationDisplay(ride.drop_location)} on ${new Date(ride.departure_date).toLocaleDateString()} at ${formatTime(ride.departure_time)}`,
+              description: `${getLocationDisplay(ride.pickup_location)} → ${getLocationDisplay(ride.drop_location)} on ${new Date(ride.departure_date).toLocaleDateString()}`,
               duration: 8000,
             }
           );
@@ -364,18 +358,24 @@ export default function MyRidesPage() {
           </Button>
           <Button
             variant={activeTab === 'passenger' ? 'default' : 'outline'}
-            onClick={() => setActiveTab('passenger')}
+            onClick={() => {
+              setActiveTab('passenger');
+              setNewAcceptancesCount(0); // Clear badge when viewing
+            }}
             className={activeTab === 'passenger' ? 'bg-green-500 hover:bg-green-600' : ''}
           >
             <Users className="mr-2 h-4 w-4" />
             Rides I Joined ({passengerRides.length})
+            {newAcceptancesCount > 0 && (
+              <Badge className="ml-2 bg-red-500 text-white">{newAcceptancesCount} New!</Badge>
+            )}
           </Button>
           <Button
             variant={activeTab === 'pending' ? 'default' : 'outline'}
             onClick={() => setActiveTab('pending')}
             className={activeTab === 'pending' ? 'bg-green-500 hover:bg-green-600' : ''}
           >
-            <Clock className="mr-2 h-4 w-4" />
+            <Search className="mr-2 h-4 w-4" />
             Pending Requests ({myPendingRequests.length})
           </Button>
           <Button
@@ -549,7 +549,6 @@ export default function MyRidesPage() {
                                           <div>
                                             <p className="font-semibold">{request.requester?.full_name || request.requester?.mbu_id || request.requester?.email || 'Unknown User'}</p>
                                             <p className="text-sm text-muted-foreground">
-                                              <Clock className="inline h-3 w-3 mr-1" />
                                               Requested {new Date(request.created_at).toLocaleString('en-US', {
                                                 month: 'short',
                                                 day: 'numeric',
@@ -700,14 +699,10 @@ export default function MyRidesPage() {
                       </div>
                     </CardHeader>
                     <CardContent>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                      <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
                         <div className="flex items-center gap-2">
                           <MapPin className="h-4 w-4 text-muted-foreground" />
                           <span className="text-sm">{ride.departure_date}</span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <Clock className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm">{formatTime(ride.departure_time)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Users className="h-4 w-4 text-muted-foreground" />
@@ -717,16 +712,6 @@ export default function MyRidesPage() {
                           <Car className="h-4 w-4 text-muted-foreground" />
                           <span className="text-sm">{ride.vehicle_number}</span>
                         </div>
-                      </div>
-                      <div className="flex gap-2">
-                        <Button
-                          onClick={() => completeRideHandler(ride.id)}
-                          className="flex-1 bg-green-500 hover:bg-green-600"
-                          disabled={actionLoading}
-                        >
-                          <CheckCircle className="mr-2 h-4 w-4" />
-                          Complete Ride
-                        </Button>
                       </div>
                     </CardContent>
                   </Card>
@@ -742,7 +727,7 @@ export default function MyRidesPage() {
             {myPendingRequests.length === 0 ? (
               <Card>
                 <CardContent className="py-12 text-center">
-                  <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <Search className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
                   <h3 className="text-lg font-semibold mb-2">No pending requests</h3>
                   <p className="text-muted-foreground mb-4">Browse available rides and request to join</p>
                   <Button onClick={() => navigate('/student/rides/browse')} className="bg-green-500 hover:bg-green-600">
@@ -776,14 +761,10 @@ export default function MyRidesPage() {
                     </CardHeader>
                     <CardContent>
                       {request.ride && (
-                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                        <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
                           <div className="flex items-center gap-2">
                             <MapPin className="h-4 w-4 text-muted-foreground" />
                             <span className="text-sm">{request.ride.departure_date}</span>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <Clock className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm">{formatTime(request.ride.departure_time)}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Users className="h-4 w-4 text-muted-foreground" />
@@ -853,14 +834,10 @@ export default function MyRidesPage() {
                             </div>
                           </CardHeader>
                           <CardContent>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                               <div className="flex items-center gap-2">
                                 <MapPin className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-sm">{ride.departure_date}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Clock className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-sm">{formatTime(ride.departure_time)}</span>
                               </div>
                               <div className="flex items-center gap-2">
                                 <Users className="h-4 w-4 text-muted-foreground" />
@@ -906,14 +883,10 @@ export default function MyRidesPage() {
                             </div>
                           </CardHeader>
                           <CardContent>
-                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                               <div className="flex items-center gap-2">
                                 <MapPin className="h-4 w-4 text-muted-foreground" />
                                 <span className="text-sm">{ride.departure_date}</span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Clock className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-sm">{formatTime(ride.departure_time)}</span>
                               </div>
                               <div className="flex items-center gap-2">
                                 <Users className="h-4 w-4 text-muted-foreground" />

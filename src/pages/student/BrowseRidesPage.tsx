@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { getAvailableRides, createRideRequest } from '@/db/api';
 import type { RideWithHost } from '@/types';
 import { toast } from 'sonner';
-import { Car, ArrowLeft, Users, MapPin, Calendar, Clock, User, RefreshCw } from 'lucide-react';
+import { Car, ArrowLeft, Users, MapPin, Calendar, User, RefreshCw } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -30,16 +30,6 @@ export default function BrowseRidesPage() {
     if (location === 'home') return '🏠 Home';
     if (location === 'mbu') return '🎓 MBU';
     return location;
-  };
-
-  const formatTime = (time: string) => {
-    if (!time) return '';
-    // If time is in HH:MM:SS format, extract HH:MM
-    if (time.includes(':')) {
-      const parts = time.split(':');
-      return `${parts[0]}:${parts[1]}`;
-    }
-    return time;
   };
 
   useEffect(() => {
@@ -183,14 +173,10 @@ export default function BrowseRidesPage() {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                  <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mb-4">
                     <div className="flex items-center gap-2">
                       <Calendar className="h-4 w-4 text-muted-foreground" />
                       <span className="text-sm">{new Date(ride.departure_date).toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{formatTime(ride.departure_time)}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-muted-foreground" />
@@ -235,10 +221,6 @@ export default function BrowseRidesPage() {
                             <div className="flex items-center gap-2">
                               <Calendar className="h-4 w-4 text-muted-foreground" />
                               <span>{selectedRide && new Date(selectedRide.departure_date).toLocaleDateString()}</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-muted-foreground" />
-                              <span>{selectedRide && formatTime(selectedRide.departure_time)}</span>
                             </div>
                           </div>
                         </div>
