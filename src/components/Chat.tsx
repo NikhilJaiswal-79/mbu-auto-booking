@@ -40,12 +40,12 @@ export default function Chat({
 
   React.useEffect(() => {
     loadMessages();
-    const unsubscribe = subscribeToMessages(bookingId, (message) => {
-      setMessages((prev) => [...prev, message]);
-    });
+    
+    // Poll for new messages every 3 seconds
+    const interval = setInterval(loadMessages, 3000);
 
     return () => {
-      unsubscribe();
+      clearInterval(interval);
     };
   }, [bookingId]);
 
