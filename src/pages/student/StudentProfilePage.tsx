@@ -4,7 +4,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -17,9 +16,6 @@ const studentProfileSchema = z.object({
   mbu_id: z.string().min(5, 'MBU ID is required'),
   phone: z.string().min(10, 'Valid phone number required'),
   emergency_contact: z.string().min(10, 'Emergency contact required'),
-  gender: z.enum(['male', 'female', 'other'], {
-    required_error: 'Please select your gender',
-  }),
 });
 
 export default function StudentProfilePage() {
@@ -33,7 +29,6 @@ export default function StudentProfilePage() {
       mbu_id: profile?.mbu_id || '',
       phone: profile?.phone || '',
       emergency_contact: profile?.emergency_contact || '',
-      gender: (profile?.gender as 'male' | 'female' | 'other') || undefined,
     },
   });
 
@@ -44,7 +39,6 @@ export default function StudentProfilePage() {
         mbu_id: profile.mbu_id || '',
         phone: profile.phone || '',
         emergency_contact: profile.emergency_contact || '',
-        gender: (profile.gender as 'male' | 'female' | 'other') || undefined,
       });
     }
   }, [profile]);
@@ -131,28 +125,6 @@ export default function StudentProfilePage() {
                       <FormControl>
                         <Input placeholder="Parent/Guardian phone number" {...field} />
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="gender"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Gender</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select your gender" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

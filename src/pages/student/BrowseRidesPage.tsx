@@ -27,6 +27,7 @@ export default function BrowseRidesPage() {
   const [requestLoading, setRequestLoading] = useState(false);
   const [selectedRide, setSelectedRide] = useState<RideWithHost | null>(null);
   const [lastCheckedTime, setLastCheckedTime] = useState<Date>(new Date());
+  const [acceptedRideIds, setAcceptedRideIds] = useState<Set<string>>(new Set());
 
   const getLocationDisplay = (location: string) => {
     if (location === 'home') return '🏠 Home';
@@ -91,8 +92,9 @@ export default function BrowseRidesPage() {
           );
         });
         
-        // Update last checked time
+        // Update last checked time and reload accepted IDs
         setLastCheckedTime(new Date());
+        await loadAcceptedRideIds();
       }
     } catch (error) {
       console.error('Error checking for confirmations:', error);
@@ -116,6 +118,9 @@ export default function BrowseRidesPage() {
       console.log('📊 Loaded all rides:', allRides);
       setRides(allRides);
       
+      // Load accepted ride IDs for this user
+      await loadAcceptedRideIds();
+      
       if (allRides.length === 0) {
         toast.info('No rides available at the moment');
       }
@@ -124,6 +129,29 @@ export default function BrowseRidesPage() {
       toast.error('Failed to load rides');
     } finally {
       setLoading(false);
+    }
+  };
+
+  const loadAcceptedRideIds = async () => {
+    if (!user) return;
+    
+    try {
+      const { data, error } = await supabase
+        .from('ride_requests')
+        .select('ride_id')
+        .eq('requester_id', user.id)
+        .eq('status', 'accepted');
+      
+      if (error) {
+        console.error('Error loading accepted ride IDs:', error);
+        return;
+      }
+      
+      const acceptedIds = new Set(data?.map(req => req.ride_id) || []);
+      setAcceptedRideIds(acceptedIds);
+      console.log('✅ Loaded accepted ride IDs:', acceptedIds);
+    } catch (error) {
+      console.error('Error loading accepted ride IDs:', error);
     }
   };
 
@@ -251,21 +279,26 @@ export default function BrowseRidesPage() {
                     </div>
                   </div>
 
-                  <Dialog>
-                    <DialogTrigger asChild>
-                      <Button
-                        onClick={() => setSelectedRide(ride)}
-                        disabled={ride.status === 'full'}
-                        className="bg-green-500 hover:bg-green-600"
-                      >
-                        Request to Join
-                      </Button>
-                    </DialogTrigger>
-                    <DialogContent>
-                      <DialogHeader>
-                        <DialogTitle>Request to Join Ride</DialogTitle>
-                        <DialogDescription>
-                          Confirm you want to request to join this ride
+                  {acceptedRideIds.has(ride.id) ? (
+                    <Badge className="bg-green-500 hover:bg-green-600 text-white px-4 py-2">
+                      ✓ Confirmed
+                    </Badge>
+                  ) : (
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <Button
+                          onClick={() => setSelectedRide(ride)}
+                          disabled={ride.status === 'full'}
+                          className="bg-green-500 hover:bg-green-600"
+                        >
+                          Request to Join
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Request to Join Ride</DialogTitle>
+                          <DialogDescription>
+                            Confirm you want to request to join this ride
                         </DialogDescription>
                       </DialogHeader>
 
@@ -300,6 +333,7 @@ export default function BrowseRidesPage() {
                       </DialogFooter>
                     </DialogContent>
                   </Dialog>
+                  )}
                 </CardContent>
               </Card>
             ))}
