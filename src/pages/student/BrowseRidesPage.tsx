@@ -8,6 +8,7 @@ import { getAvailableRides, createRideRequest } from '@/db/api';
 import type { RideWithHost } from '@/types';
 import { toast } from 'sonner';
 import { Car, ArrowLeft, Users, MapPin, Calendar, User, RefreshCw } from 'lucide-react';
+import { supabase } from '@/db/supabase';
 import {
   Dialog,
   DialogContent,
@@ -25,6 +26,7 @@ export default function BrowseRidesPage() {
   const [loading, setLoading] = useState(false);
   const [requestLoading, setRequestLoading] = useState(false);
   const [selectedRide, setSelectedRide] = useState<RideWithHost | null>(null);
+  const [lastCheckedTime, setLastCheckedTime] = useState<Date>(new Date());
 
   const getLocationDisplay = (location: string) => {
     if (location === 'home') return '🏠 Home';
@@ -34,7 +36,68 @@ export default function BrowseRidesPage() {
 
   useEffect(() => {
     loadAllRides();
+    checkForNewConfirmations();
+    
+    // Check for confirmations every 5 seconds
+    const interval = setInterval(checkForNewConfirmations, 5000);
+    return () => clearInterval(interval);
   }, [user]);
+
+  const checkForNewConfirmations = async () => {
+    if (!user) return;
+    
+    try {
+      const { data: recentlyAccepted, error } = await supabase
+        .from('ride_requests')
+        .select(`
+          id,
+          status,
+          updated_at,
+          pickup_location,
+          drop_location,
+          rides (
+            id,
+            pickup_location,
+            drop_location,
+            departure_date,
+            profiles:host_id (
+              full_name,
+              mbu_id
+            )
+          )
+        `)
+        .eq('requester_id', user.id)
+        .eq('status', 'accepted')
+        .gte('updated_at', lastCheckedTime.toISOString())
+        .order('updated_at', { ascending: false });
+
+      if (error) {
+        console.error('Error checking confirmations:', error);
+        return;
+      }
+
+      if (recentlyAccepted && recentlyAccepted.length > 0) {
+        // Show notification for each recently confirmed ride
+        recentlyAccepted.forEach((request: any) => {
+          const ride = request.rides;
+          const hostName = ride.profiles?.full_name || ride.profiles?.mbu_id || 'Host';
+          
+          toast.success(
+            `🎉 Your ride request has been confirmed by ${hostName}!`,
+            {
+              description: `${getLocationDisplay(ride.pickup_location)} → ${getLocationDisplay(ride.drop_location)} on ${new Date(ride.departure_date).toLocaleDateString()}`,
+              duration: 8000,
+            }
+          );
+        });
+        
+        // Update last checked time
+        setLastCheckedTime(new Date());
+      }
+    } catch (error) {
+      console.error('Error checking for confirmations:', error);
+    }
+  };
 
   const loadAllRides = async () => {
     if (!user) return;

@@ -256,12 +256,23 @@ export default function MyRidesPage() {
   const handleCompleteRide = async (rideId: string) => {
     try {
       setActionLoading(true);
+      console.log('🔄 Attempting to complete ride:', rideId);
+      console.log('🔄 Current user:', user?.id);
+      
       await completeRide(rideId);
+      
+      console.log('✅ Ride completed successfully');
       toast.success('Ride completed!');
       await loadRides();
-    } catch (error) {
-      console.error('Failed to complete ride:', error);
-      toast.error('Failed to complete ride');
+    } catch (error: any) {
+      console.error('❌ Failed to complete ride:', error);
+      console.error('❌ Error details:', {
+        message: error?.message,
+        code: error?.code,
+        details: error?.details,
+        hint: error?.hint
+      });
+      toast.error(`Failed to complete ride: ${error?.message || 'Unknown error'}`);
     } finally {
       setActionLoading(false);
     }
@@ -272,12 +283,23 @@ export default function MyRidesPage() {
   const handleCancelRide = async (rideId: string) => {
     try {
       setActionLoading(true);
+      console.log('🔄 Attempting to cancel ride:', rideId);
+      console.log('🔄 Current user:', user?.id);
+      
       await cancelRide(rideId);
+      
+      console.log('✅ Ride cancelled successfully');
       toast.success('Ride cancelled');
       await loadRides();
-    } catch (error) {
-      console.error('Failed to cancel ride:', error);
-      toast.error('Failed to cancel ride');
+    } catch (error: any) {
+      console.error('❌ Failed to cancel ride:', error);
+      console.error('❌ Error details:', {
+        message: error?.message,
+        code: error?.code,
+        details: error?.details,
+        hint: error?.hint
+      });
+      toast.error(`Failed to cancel ride: ${error?.message || 'Unknown error'}`);
     } finally {
       setActionLoading(false);
     }

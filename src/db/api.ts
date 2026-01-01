@@ -1336,30 +1336,38 @@ export const getRideParticipants = async (rideId: string) => {
 
 // Cancel a ride
 export const cancelRide = async (rideId: string) => {
-  const { error } = await supabase
+  console.log('🔧 API: cancelRide called with rideId:', rideId);
+  
+  const { data, error } = await supabase
     .from('rides')
     .update({ status: 'cancelled' })
-    .eq('id', rideId);
+    .eq('id', rideId)
+    .select();
 
   if (error) {
-    console.error('cancelRide error:', error);
+    console.error('🔧 API: cancelRide error:', error);
     throw error;
   }
 
+  console.log('🔧 API: cancelRide success, updated data:', data);
   return true;
 };
 
 // Complete a ride
 export const completeRide = async (rideId: string) => {
-  const { error } = await supabase
+  console.log('🔧 API: completeRide called with rideId:', rideId);
+  
+  const { data, error } = await supabase
     .from('rides')
     .update({ status: 'completed' })
-    .eq('id', rideId);
+    .eq('id', rideId)
+    .select();
 
   if (error) {
-    console.error('completeRide error:', error);
+    console.error('🔧 API: completeRide error:', error);
     throw error;
   }
 
+  console.log('🔧 API: completeRide success, updated data:', data);
   return true;
 };
