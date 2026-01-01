@@ -42,6 +42,16 @@ export default function MyRidesPage() {
     return location;
   };
 
+  const formatTime = (time: string) => {
+    if (!time) return '';
+    // If time is in HH:MM:SS format, extract HH:MM
+    if (time.includes(':')) {
+      const parts = time.split(':');
+      return `${parts[0]}:${parts[1]}`;
+    }
+    return time;
+  };
+
   useEffect(() => {
     loadRides();
   }, [user]);
@@ -131,7 +141,7 @@ export default function MyRidesPage() {
           toast.success(
             `🎉 Your ride request has been confirmed by ${hostName}!`,
             {
-              description: `${getLocationDisplay(ride.pickup_location)} → ${getLocationDisplay(ride.drop_location)} on ${ride.departure_date} at ${ride.departure_time}`,
+              description: `${getLocationDisplay(ride.pickup_location)} → ${getLocationDisplay(ride.drop_location)} on ${new Date(ride.departure_date).toLocaleDateString()} at ${formatTime(ride.departure_time)}`,
               duration: 8000,
             }
           );
@@ -395,7 +405,7 @@ export default function MyRidesPage() {
         ) : (
           <div className="grid gap-4">
             {rides.map((ride) => (
-              <Card key={ride.id}>
+              <Card key={`hosted-${ride.id}`}>
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center gap-4">
@@ -440,7 +450,7 @@ export default function MyRidesPage() {
                           }}
                         >
                           <Users className="mr-2 h-4 w-4" />
-                          View Acceptances ({rideRequestCounts[ride.id] || 0} pending)
+                          View Acceptances{rideRequestCounts[ride.id] > 0 ? ` (${rideRequestCounts[ride.id]} pending)` : ''}
                         </Button>
                       </DialogTrigger>
                       <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
@@ -668,7 +678,7 @@ export default function MyRidesPage() {
             ) : (
               <div className="grid gap-4">
                 {passengerRides.map((ride) => (
-                  <Card key={ride.id}>
+                  <Card key={`passenger-${ride.id}`}>
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-4">
@@ -697,7 +707,7 @@ export default function MyRidesPage() {
                         </div>
                         <div className="flex items-center gap-2">
                           <Clock className="h-4 w-4 text-muted-foreground" />
-                          <span className="text-sm">{ride.departure_time}</span>
+                          <span className="text-sm">{formatTime(ride.departure_time)}</span>
                         </div>
                         <div className="flex items-center gap-2">
                           <Users className="h-4 w-4 text-muted-foreground" />
@@ -743,7 +753,7 @@ export default function MyRidesPage() {
             ) : (
               <div className="grid gap-4">
                 {myPendingRequests.map((request: any) => (
-                  <Card key={request.id}>
+                  <Card key={`pending-request-${request.id}`}>
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex items-center gap-4">
@@ -773,7 +783,7 @@ export default function MyRidesPage() {
                           </div>
                           <div className="flex items-center gap-2">
                             <Clock className="h-4 w-4 text-muted-foreground" />
-                            <span className="text-sm">{request.ride.departure_time}</span>
+                            <span className="text-sm">{formatTime(request.ride.departure_time)}</span>
                           </div>
                           <div className="flex items-center gap-2">
                             <Users className="h-4 w-4 text-muted-foreground" />
@@ -823,7 +833,7 @@ export default function MyRidesPage() {
                     <h2 className="text-xl font-semibold mb-4">My Offered Rides</h2>
                     <div className="grid gap-4">
                       {historyRides.map((ride) => (
-                        <Card key={ride.id} className="opacity-75">
+                        <Card key={`history-hosted-${ride.id}`} className="opacity-75">
                           <CardHeader>
                             <div className="flex items-start justify-between">
                               <div className="flex items-center gap-4">
@@ -850,7 +860,7 @@ export default function MyRidesPage() {
                               </div>
                               <div className="flex items-center gap-2">
                                 <Clock className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-sm">{ride.departure_time}</span>
+                                <span className="text-sm">{formatTime(ride.departure_time)}</span>
                               </div>
                               <div className="flex items-center gap-2">
                                 <Users className="h-4 w-4 text-muted-foreground" />
@@ -874,7 +884,7 @@ export default function MyRidesPage() {
                     <h2 className="text-xl font-semibold mb-4">Rides I Joined</h2>
                     <div className="grid gap-4">
                       {passengerHistoryRides.map((ride) => (
-                        <Card key={ride.id} className="opacity-75">
+                        <Card key={`history-passenger-${ride.id}`} className="opacity-75">
                           <CardHeader>
                             <div className="flex items-start justify-between">
                               <div className="flex items-center gap-4">
@@ -903,7 +913,7 @@ export default function MyRidesPage() {
                               </div>
                               <div className="flex items-center gap-2">
                                 <Clock className="h-4 w-4 text-muted-foreground" />
-                                <span className="text-sm">{ride.departure_time}</span>
+                                <span className="text-sm">{formatTime(ride.departure_time)}</span>
                               </div>
                               <div className="flex items-center gap-2">
                                 <Users className="h-4 w-4 text-muted-foreground" />

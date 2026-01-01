@@ -32,6 +32,16 @@ export default function BrowseRidesPage() {
     return location;
   };
 
+  const formatTime = (time: string) => {
+    if (!time) return '';
+    // If time is in HH:MM:SS format, extract HH:MM
+    if (time.includes(':')) {
+      const parts = time.split(':');
+      return `${parts[0]}:${parts[1]}`;
+    }
+    return time;
+  };
+
   useEffect(() => {
     loadAllRides();
   }, [user]);
@@ -180,7 +190,7 @@ export default function BrowseRidesPage() {
                     </div>
                     <div className="flex items-center gap-2">
                       <Clock className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{ride.departure_time}</span>
+                      <span className="text-sm">{formatTime(ride.departure_time)}</span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Users className="h-4 w-4 text-muted-foreground" />
@@ -228,7 +238,7 @@ export default function BrowseRidesPage() {
                             </div>
                             <div className="flex items-center gap-2">
                               <Clock className="h-4 w-4 text-muted-foreground" />
-                              <span>{selectedRide?.departure_time}</span>
+                              <span>{selectedRide && formatTime(selectedRide.departure_time)}</span>
                             </div>
                           </div>
                         </div>
