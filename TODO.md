@@ -121,6 +121,10 @@
   - [x] Fix Missing Authorization Header error - switched to supabase.functions.invoke() with anon key
   - [x] Redeploy process-holidays (v17) and process-timetable (v17) with both config files
   - [x] User configured GEMINI_API_KEY in Supabase Secrets ✅
+  - [x] Implement quiz question caching system for offline support
+  - [x] Add rate limit fallback to cached questions
+  - [x] Pre-load 20 default questions in database
+  - [x] Deploy updated edge function with caching (v32)
   - [ ] User should test timetable/holiday upload to verify everything works
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -181,6 +185,7 @@
 - **EDGE FUNCTIONS REDEPLOYED V17:** Redeployed process-holidays (v17) and process-timetable (v17) with both config.json and .edge-runtime.json
 - **INVOKE METHOD USED:** Now using supabase.functions.invoke() with Authorization: Bearer ${anonKey} (same as quiz)
 - **GEMINI API KEY CONFIGURED:** User has added GEMINI_API_KEY to Supabase Secrets - ready for testing! ✅
+- **QUIZ CACHING IMPLEMENTED:** Quiz now uses cached questions by default - works offline, no rate limit issues! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 
@@ -207,6 +212,8 @@
 - `TESTING_CHECKLIST.md` - Complete testing checklist for all AI features
 - `QUICK_START_TESTING.md` - Quick 3-step testing guide for AI features
 - `SYSTEM_READY.md` - Comprehensive system status and testing guide
+- `START_HERE.md` - User-friendly quick start guide for testing
+- `QUIZ_CACHING_SYSTEM.md` - Documentation for quiz question caching and offline support
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error

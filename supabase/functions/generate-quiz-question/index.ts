@@ -1,3 +1,5 @@
+import { createClient } from "jsr:@supabase/supabase-js@2";
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -13,8 +15,61 @@ Deno.serve(async (req) => {
     console.log("=== Generate Quiz Question Function Called ===");
     console.log("Timestamp:", new Date().toISOString());
     
-    const { language, context, difficulty, previousQuestions } = await req.json();
-    console.log("Request params:", { language, context, difficulty, previousQuestionsCount: previousQuestions?.length || 0 });
+    const { language, context, difficulty, previousQuestions, useCache = true } = await req.json();
+    console.log("Request params:", { language, context, difficulty, previousQuestionsCount: previousQuestions?.length || 0, useCache });
+
+    // Initialize Supabase client
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    // Try to get a cached question first (if useCache is true)
+    if (useCache) {
+      console.log("🔍 Checking cache for available questions...");
+      
+      // Get a random question from cache that hasn't been used much
+      const { data: cachedQuestions, error: cacheError } = await supabase
+        .from('quiz_questions')
+        .select('*')
+        .order('used_count', { ascending: true })
+        .limit(10);
+
+      if (!cacheError && cachedQuestions && cachedQuestions.length > 0) {
+        // Pick a random question from the least used ones
+        const randomIndex = Math.floor(Math.random() * cachedQuestions.length);
+        const selectedQuestion = cachedQuestions[randomIndex];
+        
+        console.log(`✅ Using cached question (ID: ${selectedQuestion.id}, used ${selectedQuestion.used_count} times)`);
+        
+        // Increment usage count
+        await supabase
+          .from('quiz_questions')
+          .update({ used_count: selectedQuestion.used_count + 1 })
+          .eq('id', selectedQuestion.id);
+
+        // Format the response to match expected structure
+        const questionData = {
+          question: selectedQuestion.question,
+          options: selectedQuestion.options,
+          correctAnswer: selectedQuestion.options.indexOf(selectedQuestion.correct_answer),
+          explanation: selectedQuestion.explanation
+        };
+
+        return new Response(
+          JSON.stringify({
+            success: true,
+            question: questionData,
+            fromCache: true
+          }),
+          { 
+            status: 200, 
+            headers: { ...corsHeaders, "Content-Type": "application/json" } 
+          }
+        );
+      } else {
+        console.log("⚠️ No cached questions available, will try Gemini API");
+      }
+    }
 
     if (!language || !context || !difficulty) {
       console.error("Missing required parameters");
@@ -124,11 +179,63 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     if (!geminiResponse.ok) {
       const errorText = await geminiResponse.text();
       console.error("❌ Gemini API error response:", errorText);
+      
+      // Check if it's a rate limit error
+      const isRateLimitError = errorText.includes("Too Many Requests") || 
+                               errorText.includes("Rate limit") || 
+                               errorText.includes("quota") ||
+                               geminiResponse.status === 429;
+      
+      if (isRateLimitError) {
+        console.log("⚠️ Rate limit hit, falling back to cached questions...");
+        
+        // Try to get a cached question as fallback
+        const { data: fallbackQuestions, error: fallbackError } = await supabase
+          .from('quiz_questions')
+          .select('*')
+          .order('used_count', { ascending: true })
+          .limit(5);
+
+        if (!fallbackError && fallbackQuestions && fallbackQuestions.length > 0) {
+          const randomQuestion = fallbackQuestions[Math.floor(Math.random() * fallbackQuestions.length)];
+          
+          console.log(`✅ Using fallback cached question (ID: ${randomQuestion.id})`);
+          
+          // Increment usage count
+          await supabase
+            .from('quiz_questions')
+            .update({ used_count: randomQuestion.used_count + 1 })
+            .eq('id', randomQuestion.id);
+
+          const questionData = {
+            question: randomQuestion.question,
+            options: randomQuestion.options,
+            correctAnswer: randomQuestion.options.indexOf(randomQuestion.correct_answer),
+            explanation: randomQuestion.explanation
+          };
+
+          return new Response(
+            JSON.stringify({
+              success: true,
+              question: questionData,
+              fromCache: true,
+              rateLimitHit: true,
+              message: "Rate limit exceeded. Using cached question. Please try again later or upgrade your API plan."
+            }),
+            { 
+              status: 200, 
+              headers: { ...corsHeaders, "Content-Type": "application/json" } 
+            }
+          );
+        }
+      }
+      
       return new Response(
         JSON.stringify({ 
           error: "Failed to generate question from Gemini API",
           details: errorText,
-          status: geminiResponse.status
+          status: geminiResponse.status,
+          isRateLimitError
         }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
@@ -246,10 +353,36 @@ Now generate a question for: ${language}, ${context}, ${difficulty}`;
     console.log("✅ Question validated successfully");
     console.log("Question:", questionData.question);
 
+    // Save the generated question to cache for future use
+    try {
+      console.log("💾 Saving question to cache...");
+      const { error: insertError } = await supabase
+        .from('quiz_questions')
+        .insert({
+          question: questionData.question,
+          options: questionData.options,
+          correct_answer: questionData.options[questionData.correctAnswer],
+          explanation: questionData.explanation,
+          difficulty: difficulty || 'medium',
+          category: context || 'general',
+          used_count: 1
+        });
+
+      if (insertError) {
+        console.error("⚠️ Failed to cache question:", insertError.message);
+      } else {
+        console.log("✅ Question cached successfully");
+      }
+    } catch (cacheError) {
+      console.error("⚠️ Error caching question:", cacheError);
+      // Don't fail the request if caching fails
+    }
+
     return new Response(
       JSON.stringify({
         success: true,
-        question: questionData
+        question: questionData,
+        fromCache: false
       }),
       { 
         status: 200, 

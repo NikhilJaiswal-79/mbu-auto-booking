@@ -522,7 +522,23 @@ export default function QuizPage() {
         return fallbackQuestion;
       }
 
-      console.log('✅ Successfully generated question from API');
+      // Check if question came from cache
+      if (data.fromCache) {
+        console.log('✅ Using cached question');
+        
+        if (data.rateLimitHit) {
+          toast.info('Using Cached Question', {
+            description: 'API rate limit reached. Using offline question bank.',
+            duration: 4000
+          });
+        } else {
+          // Don't show toast for normal cache usage - it's expected behavior
+          console.log('📦 Question loaded from cache (normal operation)');
+        }
+      } else {
+        console.log('✅ Successfully generated fresh question from API');
+      }
+
       setLoadingQuestion(false);
       return data.question as Question;
     } catch (error) {
