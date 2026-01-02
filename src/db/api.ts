@@ -463,11 +463,32 @@ export const addHolidays = async (holidays: Array<{ date: string; name: string }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('User not authenticated');
 
+  // Validate input
+  if (!Array.isArray(holidays) || holidays.length === 0) {
+    throw new Error('No holidays to add');
+  }
+
+  // Validate each holiday has required fields
+  for (const holiday of holidays) {
+    if (!holiday.date || !holiday.name) {
+      console.error('Invalid holiday:', holiday);
+      throw new Error(`Invalid holiday data: missing date or name`);
+    }
+  }
+
+  console.log('Adding holidays for user:', user.id);
+  console.log('Holidays to add:', holidays);
+
   // First, delete existing holidays for this student to avoid conflicts
-  await supabase
+  const { error: deleteError } = await supabase
     .from('holidays')
     .delete()
     .eq('student_id', user.id);
+
+  if (deleteError) {
+    console.error('Error deleting old holidays:', deleteError);
+    throw new Error(`Failed to clear old holidays: ${deleteError.message}`);
+  }
 
   // Then insert new holidays
   const { data, error } = await supabase
@@ -481,7 +502,21 @@ export const addHolidays = async (holidays: Array<{ date: string; name: string }
     )
     .select();
 
-  if (error) throw error;
+  if (error) {
+    console.error('Error inserting holidays:', error);
+    console.error('Error details:', JSON.stringify(error, null, 2));
+    
+    // Provide user-friendly error messages
+    if (error.message.includes('not-null constraint')) {
+      throw new Error('Invalid holiday data: missing required fields');
+    } else if (error.message.includes('unique constraint')) {
+      throw new Error('Duplicate holiday dates found');
+    } else {
+      throw new Error(`Database error: ${error.message}`);
+    }
+  }
+
+  console.log('Holidays added successfully:', data?.length);
   return data;
 };
 

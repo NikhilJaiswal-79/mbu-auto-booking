@@ -260,9 +260,59 @@ export default function TimetableManagement() {
         }
 
         if (data?.success && data?.holidays) {
-          await addHolidays(data.holidays);
-          await loadData();
-          toast.success(`✅ ${data.holidays.length} holidays extracted and saved!`);
+          console.log('Raw holidays from API:', data.holidays);
+          
+          // Transform holidays: expand date ranges into individual dates
+          const expandedHolidays: Array<{ date: string; name: string }> = [];
+          
+          for (const holiday of data.holidays) {
+            // Handle both formats: {startDate, endDate} and {date}
+            const startDate = holiday.startDate || holiday.date;
+            const endDate = holiday.endDate || holiday.date;
+            const name = holiday.name;
+            
+            if (!startDate || !name) {
+              console.warn('Skipping invalid holiday:', holiday);
+              continue;
+            }
+            
+            // Expand date range into individual dates
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+            
+            // Validate dates
+            if (isNaN(start.getTime()) || isNaN(end.getTime())) {
+              console.warn('Invalid date format:', holiday);
+              continue;
+            }
+            
+            // Generate all dates in the range
+            const currentDate = new Date(start);
+            while (currentDate <= end) {
+              expandedHolidays.push({
+                date: currentDate.toISOString().split('T')[0], // YYYY-MM-DD format
+                name: name
+              });
+              currentDate.setDate(currentDate.getDate() + 1);
+            }
+          }
+          
+          console.log('Expanded holidays:', expandedHolidays);
+          
+          if (expandedHolidays.length === 0) {
+            toast.error('No valid holidays found in the calendar');
+            setLoading(false);
+            return;
+          }
+          
+          try {
+            await addHolidays(expandedHolidays);
+            await loadData();
+            toast.success(`✅ ${expandedHolidays.length} holiday dates extracted and saved!`);
+          } catch (dbError: any) {
+            console.error('Database error:', dbError);
+            toast.error(`Database error: ${dbError.message || 'Failed to save holidays'}`);
+          }
           setLoading(false);
         } else {
           console.error('Unexpected response:', data);

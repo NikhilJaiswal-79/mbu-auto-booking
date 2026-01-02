@@ -140,7 +140,11 @@
   - [x] Update frontend API to include student_id
   - [x] Drop old global unique constraint on holiday_date
   - [x] Fix addHolidays to use delete+insert instead of upsert
-  - [ ] User should test holiday upload with new RLS policies
+  - [x] Fix null holiday_date error (400 Bad Request)
+  - [x] Add date range expansion (startDate/endDate → individual dates)
+  - [x] Add comprehensive error tracking and validation
+  - [x] Create complete documentation for all 3 fixes
+  - [ ] User should test holiday upload with all fixes
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -205,6 +209,8 @@
 - **ALL GEMINI APIs UPGRADED:** All 6 edge functions now use gemini-2.5-flash (latest stable model)! ✅
 - **HOLIDAYS RLS FIXED:** Added student_id column and proper RLS policies for per-student holidays! ✅
 - **HOLIDAYS CONSTRAINT FIXED:** Dropped old global unique constraint on holiday_date that was causing conflicts! ✅
+- **HOLIDAYS NULL DATE FIXED:** Added date range expansion to convert startDate/endDate into individual dates! ✅
+- **ERROR TRACKING IMPROVED:** Added comprehensive logging and user-friendly error messages for all holiday operations! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 

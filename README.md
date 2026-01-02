@@ -2,6 +2,27 @@
 
 ## 🎉 Latest Updates
 
+### ✅ Holidays Null Date Error Fixed! (January 3, 2026)
+
+**Issue Fixed:**
+- ✅ **400 Bad Request Error** - Fixed "null value in column 'holiday_date' violates not-null constraint"
+- ✅ **Data Format Mismatch** - Edge function returned {startDate, endDate}, frontend expected {date}
+- ✅ **Date Range Expansion** - Now converts date ranges into individual dates
+
+**What Changed:**
+- 🔄 **Date Range Expansion** - Transforms {startDate, endDate} into individual {date} entries
+- 📊 **Better Logging** - Added comprehensive console logging for debugging
+- ✅ **Enhanced Validation** - Validates all dates before database insertion
+- 💬 **User-Friendly Errors** - Clear error messages for all failure scenarios
+
+**Example:**
+- Input: `{name: "Winter Break", startDate: "2024-12-20", endDate: "2024-12-25"}`
+- Output: 6 individual dates (Dec 20-25) inserted into database
+
+**See:** `HOLIDAYS_NULL_DATE_FIXED.md` for complete details
+
+---
+
 ### ✅ Holidays Constraint Conflict Fixed! (January 2, 2026)
 
 **Issue Fixed:**
@@ -112,6 +133,8 @@
 
 | Document | Purpose |
 |----------|---------|
+| **`ALL_HOLIDAY_ISSUES_RESOLVED.md`** | 🎉 Complete overview of all 3 holiday fixes |
+| **`HOLIDAYS_NULL_DATE_FIXED.md`** | 🔧 Fix for holidays null date error (data format mismatch) |
 | **`HOLIDAYS_CONSTRAINT_FIXED.md`** | 🔧 Fix for holidays 400 Bad Request (constraint conflict) |
 | **`HOLIDAYS_RLS_FIXED.md`** | 🔐 Fix for holidays 403 Forbidden error (RLS policies) |
 | **`GEMINI_2.5_FLASH_UPGRADE.md`** | 🚀 Complete upgrade to gemini-2.5-flash for all AI features |
