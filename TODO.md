@@ -106,6 +106,11 @@
   - [x] Create database schema updates
   - [x] Set up Gemini AI integration
   - [x] Create backend API functions
+  - [x] Implement timetable upload and extraction
+  - [x] Add test API connection button
+  - [x] Improve error handling and logging
+  - [x] Deploy edge functions (process-timetable, test-gemini-connection)
+  - [ ] User needs to configure GEMINI_API_KEY in Supabase Secrets (see GEMINI_API_SETUP.md)
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -148,8 +153,11 @@
 - **PROFILE REDIRECT FIXED:** Added useEffect in RoleSelectionPage to redirect users with existing profiles to their dashboard, preventing 409 conflict errors
 - **PROFILE UPDATE/CREATE LOGIC:** Updated RoleSelectionPage to intelligently use UPDATE for existing profiles and CREATE for new profiles
 - **ENHANCED LOGGING:** Added comprehensive logging to AuthContext getProfile and refreshProfile functions for better debugging
+- **TIMETABLE EXTRACTION IMPROVED:** Added detailed error handling and logging to TimetableManagement page for better debugging
+- **TEST API CONNECTION:** Added "Test API Connection" button to verify Gemini API key configuration before uploading timetables
+- **EDGE FUNCTIONS DEPLOYED:** Deployed process-timetable and test-gemini-connection edge functions
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
-- **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
+- **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction (see GEMINI_API_SETUP.md)
 
 ## Documentation Created
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
@@ -160,6 +168,7 @@
 - `PROFILE_CREATION_COMPLETE_FIX.md` - Complete summary of all four profile creation fixes
 - `PROFILE_REDIRECT_FIX.md` - Fix for 409 Conflict error and automatic dashboard redirect for existing profiles
 - `LOGIN_ISSUE_FIXED.md` - User-friendly summary of the login fix
+- `TIMETABLE_EXTRACTION_IMPROVEMENTS.md` - Complete guide for timetable extraction improvements and setup
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error

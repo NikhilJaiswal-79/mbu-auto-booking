@@ -97,19 +97,31 @@ export default function TimetableManagement() {
           }),
         });
 
-        const data = await response.json();
+        console.log('Response status:', response.status);
+        console.log('Response headers:', Object.fromEntries(response.headers.entries()));
         
-        console.log('Response data:', data);
+        let data;
+        try {
+          data = await response.json();
+          console.log('Response data:', data);
+        } catch (parseError) {
+          console.error('Failed to parse response:', parseError);
+          const responseText = await response.text();
+          console.error('Response text:', responseText);
+          toast.error('Failed to parse server response. Check console for details.');
+          return;
+        }
         
         if (!response.ok) {
-          console.error('Function error:', data);
+          console.error('Function error - Status:', response.status);
+          console.error('Function error - Data:', data);
           const errorMsg = data.error || 'Failed to extract timetable';
           
           // Check if it's an API key issue
           if (errorMsg.includes('API key') || errorMsg.includes('GEMINI_API_KEY')) {
-            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+            toast.error('⚠️ Gemini API key not configured. Please see GEMINI_API_SETUP.md for instructions.');
           } else {
-            toast.error(errorMsg);
+            toast.error(`Error: ${errorMsg}`);
           }
           return;
         }
@@ -119,9 +131,9 @@ export default function TimetableManagement() {
           
           // Check if it's an API key issue
           if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
-            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+            toast.error('⚠️ Gemini API key not configured. Please see GEMINI_API_SETUP.md for instructions.');
           } else {
-            toast.error(data.error);
+            toast.error(`Error: ${data.error}`);
           }
           return;
         }
@@ -277,6 +289,42 @@ export default function TimetableManagement() {
     }
   };
 
+  const handleTestGeminiConnection = async () => {
+    try {
+      setLoading(true);
+      toast.info('Testing Gemini API connection...');
+
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+      
+      const response = await fetch(`${supabaseUrl}/functions/v1/test-gemini-connection`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'apikey': supabaseAnonKey,
+        },
+      });
+
+      const data = await response.json();
+      console.log('Test connection response:', data);
+
+      if (data.success) {
+        toast.success('✅ Gemini API is configured and working!');
+      } else {
+        if (data.error.includes('not configured') || data.error.includes('not found')) {
+          toast.error('❌ Gemini API key not configured. Please see GEMINI_API_SETUP.md for instructions.');
+        } else {
+          toast.error(`❌ API Error: ${data.error}`);
+        }
+      }
+    } catch (error) {
+      console.error('Test connection error:', error);
+      toast.error('Failed to test connection');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const getDayName = (day: string) => {
     return day.charAt(0).toUpperCase() + day.slice(1);
   };
@@ -332,6 +380,18 @@ export default function TimetableManagement() {
                       The system uses Google's Gemini AI to read and understand your schedule.
                     </div>
                   </div>
+                </div>
+
+                {/* Test API Connection Button */}
+                <div className="flex justify-end">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={handleTestGeminiConnection}
+                    disabled={loading}
+                  >
+                    Test API Connection
+                  </Button>
                 </div>
 
                 <div className="border-2 border-dashed rounded-lg p-8 text-center">

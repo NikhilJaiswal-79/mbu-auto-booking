@@ -6,12 +6,26 @@ The timetable and holiday extraction features require the Gemini API key to be c
 
 ---
 
+## Quick Test
+
+Before uploading a timetable, you can test if the API key is configured:
+
+1. **Go to Timetable Management page** (Student Dashboard → Timetable tab)
+2. **Click "Test API Connection" button**
+3. **Check the result**:
+   - ✅ **Success**: "Gemini API is configured and working!" - You're all set!
+   - ❌ **Error**: "Gemini API key not configured" - Follow the setup steps below
+
+---
+
 ## Step 1: Get Your Gemini API Key
 
 1. **Visit Google AI Studio**: https://aistudio.google.com/app/apikey
 2. **Sign in** with your Google account
-3. **Click "Create API Key"**
+3. **Click "Create API Key"** or "Get API Key"
 4. **Copy the API key** (it will look like: `AIzaSyXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX`)
+
+**Important**: Keep this key secure! Don't share it publicly.
 
 ---
 
@@ -21,32 +35,47 @@ You need to add the GEMINI_API_KEY as a secret in your Supabase project.
 
 ### Option A: Using Supabase Dashboard (Recommended)
 
-1. **Go to your Supabase project dashboard**
-2. **Navigate to**: Project Settings → Edge Functions → Secrets
-3. **Click "Add new secret"**
-4. **Enter**:
-   - Name: `GEMINI_API_KEY`
-   - Value: Your API key from Step 1
-5. **Click "Save"**
+1. **Go to your Supabase project dashboard**: https://supabase.com/dashboard
+2. **Select your project** (the one for this MBU Auto Booking app)
+3. **Navigate to**: Project Settings (⚙️ icon) → Edge Functions → Secrets
+4. **Click "Add new secret"** or "New secret"
+5. **Enter**:
+   - **Name**: `GEMINI_API_KEY` (must be exactly this, case-sensitive)
+   - **Value**: Paste your API key from Step 1
+6. **Click "Save"** or "Add secret"
 
 ### Option B: Using Command Line
 
 If you have Supabase CLI installed:
 
 ```bash
+# Login to Supabase
+supabase login
+
+# Link to your project
+supabase link --project-ref your-project-ref
+
 # Set the secret
 supabase secrets set GEMINI_API_KEY=your_api_key_here
 ```
 
 ---
 
-## Step 3: Redeploy Edge Functions
+## Step 3: Verify the Setup
 
-After adding the secret, you need to redeploy the Edge Functions so they can access the new environment variable.
+After adding the secret:
 
-### Using the Platform:
+1. **Wait 10-30 seconds** for the secret to propagate
+2. **Go back to the Timetable Management page**
+3. **Click "Test API Connection" button**
+4. **You should see**: ✅ "Gemini API is configured and working!"
 
-The Edge Functions will automatically pick up the new secret on the next deployment.
+If you still see an error, try:
+- Refreshing the page
+- Waiting a bit longer (up to 1 minute)
+- Double-checking the secret name is exactly `GEMINI_API_KEY`
+
+---
 
 ### Using Supabase CLI:
 
