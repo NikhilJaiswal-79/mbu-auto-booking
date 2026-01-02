@@ -144,6 +144,8 @@
   - [x] Add date range expansion (startDate/endDate → individual dates)
   - [x] Add comprehensive error tracking and validation
   - [x] Create complete documentation for all 3 fixes
+  - [x] Fix duplicate holiday dates error (409 Conflict)
+  - [x] Add deduplication logic to remove duplicate dates
   - [ ] User should test holiday upload with all fixes
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -211,6 +213,7 @@
 - **HOLIDAYS CONSTRAINT FIXED:** Dropped old global unique constraint on holiday_date that was causing conflicts! ✅
 - **HOLIDAYS NULL DATE FIXED:** Added date range expansion to convert startDate/endDate into individual dates! ✅
 - **ERROR TRACKING IMPROVED:** Added comprehensive logging and user-friendly error messages for all holiday operations! ✅
+- **DUPLICATE DATES FIXED:** Added deduplication logic to prevent duplicate holiday dates from being inserted! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 

@@ -297,18 +297,26 @@ export default function TimetableManagement() {
             }
           }
           
-          console.log('Expanded holidays:', expandedHolidays);
+          console.log('Expanded holidays (before deduplication):', expandedHolidays);
           
-          if (expandedHolidays.length === 0) {
+          // Deduplicate holidays by date (keep first occurrence of each date)
+          const uniqueHolidays = Array.from(
+            new Map(expandedHolidays.map(h => [h.date, h])).values()
+          );
+          
+          console.log('Unique holidays (after deduplication):', uniqueHolidays);
+          console.log(`Removed ${expandedHolidays.length - uniqueHolidays.length} duplicate dates`);
+          
+          if (uniqueHolidays.length === 0) {
             toast.error('No valid holidays found in the calendar');
             setLoading(false);
             return;
           }
           
           try {
-            await addHolidays(expandedHolidays);
+            await addHolidays(uniqueHolidays);
             await loadData();
-            toast.success(`✅ ${expandedHolidays.length} holiday dates extracted and saved!`);
+            toast.success(`✅ ${uniqueHolidays.length} holiday dates extracted and saved!`);
           } catch (dbError: any) {
             console.error('Database error:', dbError);
             toast.error(`Database error: ${dbError.message || 'Failed to save holidays'}`);

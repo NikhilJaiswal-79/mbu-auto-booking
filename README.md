@@ -2,6 +2,28 @@
 
 ## 🎉 Latest Updates
 
+### ✅ Holidays Duplicate Dates Fixed! (January 3, 2026)
+
+**Issue Fixed:**
+- ✅ **409 Conflict Error** - Fixed "duplicate key value violates unique constraint 'holidays_student_date_unique'"
+- ✅ **Overlapping Holidays** - AI extracts multiple holidays for same dates, causing duplicates
+- ✅ **Deduplication Logic** - Now removes duplicate dates before database insertion
+
+**What Changed:**
+- 🔄 **Deduplication Logic** - Removes duplicate dates, keeping first occurrence
+- 📊 **Better Logging** - Shows before/after deduplication and count of duplicates removed
+- ✅ **Handles Overlaps** - Academic calendars with overlapping holidays now work correctly
+- 💬 **Transparent Process** - Clear console logging of deduplication process
+
+**Example:**
+- Input: 2 overlapping holidays (Dec 24-25 and Dec 25-26)
+- Before: 4 dates with 1 duplicate (Dec 25 appears twice)
+- After: 3 unique dates (Dec 24, 25, 26)
+
+**See:** `HOLIDAYS_DUPLICATE_DATES_FIXED.md` for complete details
+
+---
+
 ### ✅ Holidays Null Date Error Fixed! (January 3, 2026)
 
 **Issue Fixed:**
@@ -133,7 +155,8 @@
 
 | Document | Purpose |
 |----------|---------|
-| **`ALL_HOLIDAY_ISSUES_RESOLVED.md`** | 🎉 Complete overview of all 3 holiday fixes |
+| **`ALL_HOLIDAY_ISSUES_RESOLVED.md`** | 🎉 Complete overview of all 4 holiday fixes |
+| **`HOLIDAYS_DUPLICATE_DATES_FIXED.md`** | 🔧 Fix for duplicate dates error (overlapping holidays) |
 | **`HOLIDAYS_NULL_DATE_FIXED.md`** | 🔧 Fix for holidays null date error (data format mismatch) |
 | **`HOLIDAYS_CONSTRAINT_FIXED.md`** | 🔧 Fix for holidays 400 Bad Request (constraint conflict) |
 | **`HOLIDAYS_RLS_FIXED.md`** | 🔐 Fix for holidays 403 Forbidden error (RLS policies) |
