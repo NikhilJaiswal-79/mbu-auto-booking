@@ -271,6 +271,7 @@ This fix resolves:
 - [Supabase INSERT Policies](https://supabase.com/docs/guides/auth/row-level-security#policies-for-insert)
 - `RLS_POLICY_FIX.md` - Previous fix for profile visibility
 - `AUTHENTICATION_FIXED.md` - Authentication setup guide
+- `INFINITE_RECURSION_FIX.md` - Fix for circular policy dependency that occurred after adding INSERT policy
 
 ## Summary
 

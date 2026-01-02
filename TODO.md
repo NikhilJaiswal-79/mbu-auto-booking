@@ -100,6 +100,7 @@
   - [x] Fix RLS policies to allow drivers to view student profiles
   - [x] Fix profile creation - add INSERT policy for users to create their own profiles
   - [x] Fix profile creation API - add createProfile function and use INSERT instead of UPDATE for new profiles
+  - [x] Fix infinite recursion in RLS policies - remove circular dependency between bookings and profiles policies
 - [ ] Step 19: Implement automated timetable-based booking system
   - [x] Create database schema updates
   - [x] Set up Gemini AI integration
@@ -142,6 +143,7 @@
 - **RLS POLICIES FIXED:** Added policies to allow students to view driver profiles and drivers to view student profiles through bookings
 - **PROFILE CREATION FIXED (DATABASE):** Added INSERT policy allowing users to create their own profiles (was missing, causing 500 error)
 - **PROFILE CREATION FIXED (API):** Added createProfile function in api.ts and updated RoleSelectionPage to use INSERT instead of UPDATE for new profiles
+- **INFINITE RECURSION FIXED:** Removed circular dependency between bookings and profiles RLS policies that was causing "infinite recursion detected" error
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
 
@@ -149,6 +151,9 @@
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
 - `docs/google-oauth-setup.md` - Step-by-step setup guide for Supabase and Google Console
 - `docs/google-signin-fix.md` - Summary of the account selection fix
+- `PROFILE_CREATION_FIX.md` - Comprehensive guide on fixing missing INSERT policy and createProfile API function
+- `INFINITE_RECURSION_FIX.md` - Detailed explanation of circular RLS policy dependency fix
+- `PROFILE_CREATION_COMPLETE_FIX.md` - Complete summary of all three profile creation fixes
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error
