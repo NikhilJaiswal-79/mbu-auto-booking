@@ -13,6 +13,17 @@ export const getProfile = async (userId: string): Promise<Profile | null> => {
   return data;
 };
 
+export const createProfile = async (profile: Omit<Profile, 'created_at' | 'updated_at'>): Promise<Profile | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .insert(profile)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
 export const updateProfile = async (userId: string, updates: Partial<Profile>): Promise<Profile | null> => {
   const { data, error } = await supabase
     .from('profiles')

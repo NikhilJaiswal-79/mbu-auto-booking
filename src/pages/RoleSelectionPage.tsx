@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { updateProfile } from '@/db/api';
+import { updateProfile, createProfile } from '@/db/api';
 import { GraduationCap, Car } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -59,15 +59,18 @@ export default function RoleSelectionPage() {
     if (!user) return;
 
     try {
-      await updateProfile(user.id, {
+      await createProfile({
+        id: user.id,
+        email: user.email || null,
         ...data,
         role: 'student',
+        vehicle_number: null,
       });
       await refreshProfile();
       toast.success('Profile created successfully!');
       navigate('/student/dashboard');
     } catch (error) {
-      console.error('Failed to update profile:', error);
+      console.error('Failed to create profile:', error);
       toast.error('Failed to create profile. Please try again.');
     }
   };
@@ -76,15 +79,20 @@ export default function RoleSelectionPage() {
     if (!user) return;
 
     try {
-      await updateProfile(user.id, {
+      await createProfile({
+        id: user.id,
+        email: user.email || null,
         ...data,
         role: 'driver',
+        mbu_id: null,
+        emergency_contact: null,
+        gender: null,
       });
       await refreshProfile();
       toast.success('Profile created successfully!');
       navigate('/driver/dashboard');
     } catch (error) {
-      console.error('Failed to update profile:', error);
+      console.error('Failed to create profile:', error);
       toast.error('Failed to create profile. Please try again.');
     }
   };

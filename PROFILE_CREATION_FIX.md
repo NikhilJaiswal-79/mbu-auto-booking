@@ -1,4 +1,4 @@
-# Profile Creation Fix - Missing INSERT Policy
+# Profile Creation Fix - Missing INSERT Policy and API Function
 
 ## Problem
 
@@ -7,7 +7,11 @@ Users were unable to create their profiles after signing up. When clicking "Comp
 - Console error: "Failed to fetch user profile"
 - HTTP 500 error from the server
 
-## Root Cause
+## Root Causes
+
+There were **TWO separate issues** preventing profile creation:
+
+### Issue 1: Missing Database INSERT Policy
 
 The `profiles` table had **Row Level Security (RLS)** enabled but was **missing an INSERT policy**. 
 
@@ -27,7 +31,15 @@ The profiles table only had these policies:
 
 When a new user tried to complete their profile, the INSERT operation was blocked by RLS because there was no policy allowing authenticated users to insert their own profile data.
 
-## Solution
+### Issue 2: Missing API Function
+
+The `api.ts` file only had an `updateProfile` function that performs UPDATE operations. There was **no `createProfile` function** to INSERT new profile records.
+
+The `RoleSelectionPage.tsx` was calling `updateProfile()` for new users, which tried to UPDATE a profile that didn't exist yet, resulting in no rows being affected.
+
+## Solutions
+
+### Solution 1: Add INSERT Policy (Database)
 
 Added a new RLS policy to allow users to insert their own profile:
 
@@ -38,7 +50,7 @@ TO authenticated
 WITH CHECK (auth.uid() = id);
 ```
 
-### Policy Explanation
+#### Policy Explanation
 
 - **Policy Name:** "Users can insert their own profile"
 - **Operation:** INSERT
@@ -46,14 +58,87 @@ WITH CHECK (auth.uid() = id);
 - **Condition:** The user can only insert a profile where the `id` matches their own `auth.uid()`
 - **Security:** Users cannot create profiles for other users
 
+### Solution 2: Add createProfile Function (API)
+
+Added a new `createProfile` function in `src/db/api.ts`:
+
+```typescript
+export const createProfile = async (profile: Omit<Profile, 'created_at' | 'updated_at'>): Promise<Profile | null> => {
+  const { data, error } = await supabase
+    .from('profiles')
+    .insert(profile)
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+```
+
+### Solution 3: Update RoleSelectionPage (Frontend)
+
+Updated `src/pages/RoleSelectionPage.tsx` to use `createProfile` instead of `updateProfile`:
+
+**Before (Student):**
+```typescript
+await updateProfile(user.id, {
+  ...data,
+  role: 'student',
+});
+```
+
+**After (Student):**
+```typescript
+await createProfile({
+  id: user.id,
+  email: user.email || null,
+  ...data,
+  role: 'student',
+  vehicle_number: null,  // Not needed for students
+});
+```
+
+**Before (Driver):**
+```typescript
+await updateProfile(user.id, {
+  ...data,
+  role: 'driver',
+});
+```
+
+**After (Driver):**
+```typescript
+await createProfile({
+  id: user.id,
+  email: user.email || null,
+  ...data,
+  role: 'driver',
+  mbu_id: null,           // Not needed for drivers
+  emergency_contact: null, // Not needed for drivers
+  gender: null,           // Not needed for drivers
+});
+```
+
 ## Files Affected
 
 ### Database Migration
 - **Migration:** `add_profile_insert_policy`
 - **Action:** Added INSERT policy to profiles table
 
-### No Code Changes Required
-The frontend code was already correct. The issue was purely a database permission problem.
+### API Layer
+- **File:** `src/db/api.ts`
+- **Changes:** 
+  - Added `createProfile` function for INSERT operations
+  - Kept `updateProfile` function for UPDATE operations
+
+### Frontend
+- **File:** `src/pages/RoleSelectionPage.tsx`
+- **Changes:**
+  - Imported `createProfile` function
+  - Updated `onStudentSubmit` to use `createProfile` with all required fields
+  - Updated `onDriverSubmit` to use `createProfile` with all required fields
+  - Added email from user object
+  - Set role-specific null values for unused fields
 
 ## Testing
 
@@ -189,7 +274,12 @@ This fix resolves:
 
 ## Summary
 
-The profile creation failure was caused by a **missing INSERT policy** on the profiles table. Users were authenticated successfully but couldn't create their profile records because RLS blocked the INSERT operation. Adding the "Users can insert their own profile" policy resolved the issue, allowing new users to complete their profiles and access the application.
+The profile creation failure was caused by **TWO issues**:
+
+1. **Missing INSERT policy** on the profiles table - Users were authenticated successfully but RLS blocked the INSERT operation
+2. **Missing createProfile API function** - The code was trying to UPDATE a non-existent profile instead of INSERTing a new one
+
+Adding the "Users can insert their own profile" policy, creating the `createProfile` function, and updating the frontend to use INSERT instead of UPDATE resolved both issues, allowing new users to complete their profiles and access the application.
 
 ## Before and After
 
@@ -197,7 +287,8 @@ The profile creation failure was caused by a **missing INSERT policy** on the pr
 ```
 User signs up → Authenticated ✅
 User fills profile form → Clicks "Complete Profile"
-Frontend sends INSERT request → RLS blocks it ❌
+Frontend calls updateProfile() → Tries to UPDATE non-existent row ❌
+Even if it tried INSERT → RLS blocks it ❌
 Error: "Failed to create profile" → User stuck 😞
 ```
 
@@ -205,6 +296,7 @@ Error: "Failed to create profile" → User stuck 😞
 ```
 User signs up → Authenticated ✅
 User fills profile form → Clicks "Complete Profile"
-Frontend sends INSERT request → RLS allows it ✅
+Frontend calls createProfile() → Sends INSERT request ✅
+RLS allows INSERT (new policy) → Profile created ✅
 Profile created → Redirected to dashboard 🎉
 ```
