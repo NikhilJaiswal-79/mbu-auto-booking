@@ -98,6 +98,7 @@
   - [x] Reposition phone and chat buttons inline with Complete Ride button
   - [x] Fix RLS policies to allow students to view driver profiles
   - [x] Fix RLS policies to allow drivers to view student profiles
+  - [x] Fix profile creation - add INSERT policy for users to create their own profiles
 - [ ] Step 19: Implement automated timetable-based booking system
   - [x] Create database schema updates
   - [x] Set up Gemini AI integration
@@ -138,6 +139,7 @@
 - **SUPABASE QUERY FIXED:** Corrected foreign key syntax from `driver:driver_id(*)` to `driver:profiles!driver_id(...)`
 - **FOREIGN KEY CONSTRAINTS UPDATED:** Using explicit constraint names (bookings_driver_id_fkey, bookings_student_id_fkey)
 - **RLS POLICIES FIXED:** Added policies to allow students to view driver profiles and drivers to view student profiles through bookings
+- **PROFILE CREATION FIXED:** Added INSERT policy allowing users to create their own profiles (was missing, causing 500 error)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
 
