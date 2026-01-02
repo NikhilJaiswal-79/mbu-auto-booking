@@ -115,6 +115,7 @@
   - [x] Add comprehensive error logging and debugging info
   - [x] Redeploy process-holidays (v13) and process-timetable (v14) with detailed error messages
   - [x] Update frontend with enhanced error logging
+  - [x] Fix 401 Authorization error - added JWT token to Authorization header
   - [ ] User needs to configure GEMINI_API_KEY in Supabase Secrets (see QUICK_FIX_API_KEY.md)
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -167,6 +168,7 @@
 - **DEBUGGING ENHANCED:** Added detailed error logging showing API key status, available env vars, and specific error hints
 - **ERROR MESSAGES IMPROVED:** Now shows if API key is missing, invalid, expired, or rate-limited with actionable hints
 - **FRONTEND LOGGING ENHANCED:** Added comprehensive console logging with full error context and raw response preview
+- **AUTHORIZATION FIX:** Fixed 401 error by adding JWT token to Authorization header for both timetable and holiday uploads
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **API KEY REQUIRED:** User must add GEMINI_API_KEY to Supabase Secrets (see QUICK_FIX_API_KEY.md for 5-minute setup)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
@@ -186,6 +188,7 @@
 - `TIMETABLE_HOLIDAY_EXTRACTION_FIXED.md` - Fix for timetable and holiday extraction JSON parsing
 - `AI_EXTRACTION_DEBUG_GUIDE.md` - Comprehensive debugging guide for AI extraction issues
 - `QUICK_FIX_API_KEY.md` - 5-minute quick fix guide for adding GEMINI_API_KEY
+- `AUTHORIZATION_HEADER_FIX.md` - Fix for 401 Authorization error in AI extraction
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error

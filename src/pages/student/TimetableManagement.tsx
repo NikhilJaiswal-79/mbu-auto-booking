@@ -81,7 +81,13 @@ export default function TimetableManagement() {
 
         console.log('Calling process-timetable function...');
 
-        // Use fetch directly with anon key to bypass JWT issues
+        // Get user session for authorization
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          toast.error('Please log in to upload timetable');
+          return;
+        }
+
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
         
@@ -90,6 +96,7 @@ export default function TimetableManagement() {
           headers: {
             'Content-Type': 'application/json',
             'apikey': supabaseAnonKey,
+            'Authorization': `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({
             imageData: base64Data,
@@ -190,7 +197,13 @@ export default function TimetableManagement() {
 
         console.log('Calling process-holidays function...');
 
-        // Use fetch directly with anon key to bypass JWT issues
+        // Get user session for authorization
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session) {
+          toast.error('Please log in to upload holidays');
+          return;
+        }
+
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
         const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
         
@@ -199,6 +212,7 @@ export default function TimetableManagement() {
           headers: {
             'Content-Type': 'application/json',
             'apikey': supabaseAnonKey,
+            'Authorization': `Bearer ${session.access_token}`,
           },
           body: JSON.stringify({
             imageData: base64Data,
