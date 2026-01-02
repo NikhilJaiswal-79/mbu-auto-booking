@@ -23,15 +23,24 @@ Deno.serve(async (req) => {
 
     // Get Gemini API key from environment
     const GEMINI_API_KEY = Deno.env.get("GEMINI_API_KEY");
+    console.log("Checking for GEMINI_API_KEY...");
+    console.log("API key exists:", !!GEMINI_API_KEY);
+    console.log("API key length:", GEMINI_API_KEY?.length || 0);
+    
     if (!GEMINI_API_KEY) {
-      console.error("GEMINI_API_KEY environment variable not found");
+      console.error("❌ GEMINI_API_KEY environment variable not found");
+      console.error("Available env vars:", Object.keys(Deno.env.toObject()).join(", "));
       return new Response(
-        JSON.stringify({ error: "Gemini API key not configured. Please add GEMINI_API_KEY to environment variables." }),
+        JSON.stringify({ 
+          error: "Gemini API key not configured. Please add GEMINI_API_KEY to Supabase Secrets.",
+          details: "The GEMINI_API_KEY environment variable is missing. See GEMINI_API_SETUP.md for setup instructions.",
+          availableEnvVars: Object.keys(Deno.env.toObject()).filter(k => !k.includes('SECRET')).join(", ")
+        }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    console.log("API key found, calling Gemini API...");
+    console.log("✅ API key found, calling Gemini API...");
 
     // Call official Gemini API for timetable extraction
     const geminiResponse = await fetch(
@@ -79,9 +88,29 @@ Rules:
 
     if (!geminiResponse.ok) {
       const errorText = await geminiResponse.text();
-      console.error("Gemini API error:", errorText);
+      console.error("❌ Gemini API error - Status:", geminiResponse.status);
+      console.error("❌ Gemini API error - Status Text:", geminiResponse.statusText);
+      console.error("❌ Gemini API error - Response:", errorText);
+      
+      // Parse error for better message
+      let errorDetails = geminiResponse.statusText;
+      try {
+        const errorJson = JSON.parse(errorText);
+        errorDetails = errorJson.error?.message || errorJson.message || geminiResponse.statusText;
+      } catch (e) {
+        errorDetails = errorText.substring(0, 200);
+      }
+      
       return new Response(
-        JSON.stringify({ error: `Gemini API error: ${geminiResponse.statusText}` }),
+        JSON.stringify({ 
+          error: `Gemini API error: ${geminiResponse.statusText}`,
+          details: errorDetails,
+          status: geminiResponse.status,
+          hint: geminiResponse.status === 400 ? "Check if API key is valid" : 
+                geminiResponse.status === 403 ? "API key may be invalid or expired" :
+                geminiResponse.status === 429 ? "Rate limit exceeded" : 
+                "Check Gemini API status"
+        }),
         { status: geminiResponse.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }

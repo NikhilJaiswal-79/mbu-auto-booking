@@ -208,29 +208,37 @@ export default function TimetableManagement() {
 
         const data = await response.json();
         
-        console.log('Response data:', data);
+        console.log('Response status:', response.status);
+        console.log('Response data:', JSON.stringify(data, null, 2));
         
         if (!response.ok) {
-          console.error('Function error:', data);
+          console.error('Function error - Status:', response.status);
+          console.error('Function error - Data:', JSON.stringify(data, null, 2));
           const errorMsg = data.error || 'Failed to extract holidays';
           
           // Check if it's an API key issue
           if (errorMsg.includes('API key') || errorMsg.includes('GEMINI_API_KEY')) {
             toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
           } else {
-            toast.error(errorMsg);
+            // Show detailed error with raw response if available
+            const detailMsg = data.details ? `\n\nDetails: ${data.details}` : '';
+            const rawMsg = data.rawResponse ? `\n\nRaw: ${data.rawResponse.substring(0, 200)}` : '';
+            console.error('Full error context:', errorMsg + detailMsg + rawMsg);
+            toast.error(`Error: ${errorMsg}`);
           }
           return;
         }
 
         if (data?.error) {
           console.error('API error:', data.error);
+          console.error('API error details:', data.details);
+          console.error('API error raw response:', data.rawResponse?.substring(0, 500));
           
           // Check if it's an API key issue
           if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
             toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
           } else {
-            toast.error(data.error);
+            toast.error(`Error: ${data.error}`);
           }
           return;
         }

@@ -112,7 +112,10 @@
   - [x] Deploy edge functions (process-timetable, test-gemini-connection)
   - [x] Fix timetable/holiday extraction JSON parsing - added robust JSON cleaning
   - [x] Redeploy process-timetable and process-holidays with improved parsing
-  - [ ] User needs to configure GEMINI_API_KEY in Supabase Secrets (see GEMINI_API_SETUP.md)
+  - [x] Add comprehensive error logging and debugging info
+  - [x] Redeploy process-holidays (v13) and process-timetable (v14) with detailed error messages
+  - [x] Update frontend with enhanced error logging
+  - [ ] User needs to configure GEMINI_API_KEY in Supabase Secrets (see QUICK_FIX_API_KEY.md)
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -160,8 +163,12 @@
 - **EDGE FUNCTIONS DEPLOYED:** Deployed process-timetable and test-gemini-connection edge functions
 - **TIMETABLE/HOLIDAY EXTRACTION FIXED:** Updated process-timetable and process-holidays with robust JSON parsing (same as quiz function)
 - **JSON PARSING IMPROVED:** Added multi-part text extraction, BOM removal, markdown cleanup, and comprehensive error logging
-- **EDGE FUNCTIONS REDEPLOYED:** Redeployed process-timetable (v13) and process-holidays (v12) with improved parsing
+- **EDGE FUNCTIONS REDEPLOYED:** Redeployed process-timetable (v13→v14) and process-holidays (v12→v13) with improved parsing
+- **DEBUGGING ENHANCED:** Added detailed error logging showing API key status, available env vars, and specific error hints
+- **ERROR MESSAGES IMPROVED:** Now shows if API key is missing, invalid, expired, or rate-limited with actionable hints
+- **FRONTEND LOGGING ENHANCED:** Added comprehensive console logging with full error context and raw response preview
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
+- **API KEY REQUIRED:** User must add GEMINI_API_KEY to Supabase Secrets (see QUICK_FIX_API_KEY.md for 5-minute setup)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction (see GEMINI_API_SETUP.md)
 
@@ -177,6 +184,8 @@
 - `TIMETABLE_EXTRACTION_IMPROVEMENTS.md` - Complete guide for timetable extraction improvements and setup
 - `TIMETABLE_QUICK_START.md` - Quick start guide for timetable extraction feature
 - `TIMETABLE_HOLIDAY_EXTRACTION_FIXED.md` - Fix for timetable and holiday extraction JSON parsing
+- `AI_EXTRACTION_DEBUG_GUIDE.md` - Comprehensive debugging guide for AI extraction issues
+- `QUICK_FIX_API_KEY.md` - 5-minute quick fix guide for adding GEMINI_API_KEY
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error
