@@ -43,8 +43,9 @@ Deno.serve(async (req) => {
     console.log("✅ API key found, calling Gemini API...");
 
     // Call official Gemini API for timetable extraction
+    // Using gemini-1.5-flash (stable) instead of gemini-2.0-flash-exp for better rate limits
     const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: {
@@ -94,22 +95,42 @@ Rules:
       
       // Parse error for better message
       let errorDetails = geminiResponse.statusText;
+      let isRateLimitError = false;
+      
       try {
         const errorJson = JSON.parse(errorText);
         errorDetails = errorJson.error?.message || errorJson.message || geminiResponse.statusText;
+        
+        // Check if it's a rate limit error
+        isRateLimitError = errorText.includes("Too Many Requests") || 
+                          errorText.includes("Rate limit") || 
+                          errorText.includes("quota") ||
+                          geminiResponse.status === 429;
       } catch (e) {
         errorDetails = errorText.substring(0, 200);
+        isRateLimitError = geminiResponse.status === 429;
+      }
+      
+      // Provide helpful message for rate limit errors
+      let userMessage = `Gemini API error: ${geminiResponse.statusText}`;
+      let userHint = geminiResponse.status === 400 ? "Check if API key is valid" : 
+                     geminiResponse.status === 403 ? "API key may be invalid or expired" :
+                     geminiResponse.status === 429 || isRateLimitError ? 
+                       "Rate limit exceeded. Please wait a few minutes and try again, or upgrade your Gemini API plan for higher limits." : 
+                     "Check Gemini API status";
+      
+      if (isRateLimitError) {
+        userMessage = "Gemini API Rate Limit Exceeded";
+        console.error("⚠️ Rate limit hit. User should wait before retrying.");
       }
       
       return new Response(
         JSON.stringify({ 
-          error: `Gemini API error: ${geminiResponse.statusText}`,
+          error: userMessage,
           details: errorDetails,
           status: geminiResponse.status,
-          hint: geminiResponse.status === 400 ? "Check if API key is valid" : 
-                geminiResponse.status === 403 ? "API key may be invalid or expired" :
-                geminiResponse.status === 429 ? "Rate limit exceeded" : 
-                "Check Gemini API status"
+          hint: userHint,
+          isRateLimitError
         }),
         { status: geminiResponse.status, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );

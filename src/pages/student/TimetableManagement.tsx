@@ -115,11 +115,21 @@ export default function TimetableManagement() {
         if (data?.error) {
           console.error('API error:', data.error);
           
+          // Check if it's a rate limit error
+          if (data.isRateLimitError || data.error.includes('Rate limit') || data.error.includes('quota')) {
+            toast.error('⏳ Rate Limit Exceeded', {
+              description: 'Please wait a few minutes and try again. The free tier has limited requests per minute.',
+              duration: 8000
+            });
+          }
           // Check if it's an API key issue
-          if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
+          else if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
             toast.error('⚠️ Gemini API key not configured. Please see QUICK_FIX_API_KEY.md for instructions.');
           } else {
-            toast.error(`Error: ${data.error}`);
+            toast.error(`Error: ${data.error}`, {
+              description: data.hint || data.details || 'Failed to extract timetable',
+              duration: 6000
+            });
           }
           setLoading(false);
           return;
@@ -229,11 +239,21 @@ export default function TimetableManagement() {
         if (data?.error) {
           console.error('API error:', data.error);
           
+          // Check if it's a rate limit error
+          if (data.isRateLimitError || data.error.includes('Rate limit') || data.error.includes('quota')) {
+            toast.error('⏳ Rate Limit Exceeded', {
+              description: 'Please wait a few minutes and try again. The free tier has limited requests per minute.',
+              duration: 8000
+            });
+          }
           // Check if it's an API key issue
-          if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
+          else if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
             toast.error('⚠️ Gemini API key not configured. Please see QUICK_FIX_API_KEY.md for instructions.');
           } else {
-            toast.error(`Error: ${data.error}`);
+            toast.error(`Error: ${data.error}`, {
+              description: data.hint || data.details || 'Failed to extract holidays',
+              duration: 6000
+            });
           }
           setLoading(false);
           return;

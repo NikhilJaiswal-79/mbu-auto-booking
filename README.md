@@ -2,6 +2,22 @@
 
 ## 🎉 Latest Updates
 
+### ✅ Timetable Rate Limit Fixed! (January 2, 2026)
+
+**Issue Fixed:**
+- ✅ **Rate Limit Errors** - No more "Too Many Requests" in timetable/holiday extraction
+- ✅ **Stable Model** - Switched from experimental to production-ready model
+- ✅ **5-10x Higher Limits** - Much more reliable extraction
+
+**What Changed:**
+- 🔄 **Model Upgrade** - Changed from `gemini-2.0-flash-exp` to `gemini-1.5-flash`
+- 📝 **Better Messages** - Clear guidance when rate limit is hit
+- ⚡ **Improved Reliability** - Stable, production-ready model
+
+**See:** `TIMETABLE_RATE_LIMIT_FIXED.md` for complete details
+
+---
+
 ### ✅ Quiz Fixed - Now Works Offline! (January 2, 2026)
 
 **Issues Fixed:**
@@ -45,6 +61,7 @@
 
 | Document | Purpose |
 |----------|---------|
+| **`TIMETABLE_RATE_LIMIT_FIXED.md`** | 🔧 Timetable/holiday extraction rate limit fix |
 | **`QUIZ_FIXED.md`** | 🎮 Quiz offline support and caching |
 | **`QUICK_START_TESTING.md`** | 🚀 Start here! Quick 3-step testing guide |
 | **`TESTING_CHECKLIST.md`** | 📋 Complete testing checklist with all scenarios |

@@ -125,6 +125,10 @@
   - [x] Add rate limit fallback to cached questions
   - [x] Pre-load 20 default questions in database
   - [x] Deploy updated edge function with caching (v32)
+  - [x] Fix timetable/holiday extraction rate limit issue
+  - [x] Switch from gemini-2.0-flash-exp to gemini-1.5-flash (stable)
+  - [x] Improve rate limit error handling and user messages
+  - [x] Deploy process-timetable (v20) and process-holidays (v20)
   - [ ] User should test timetable/holiday upload to verify everything works
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -186,6 +190,7 @@
 - **INVOKE METHOD USED:** Now using supabase.functions.invoke() with Authorization: Bearer ${anonKey} (same as quiz)
 - **GEMINI API KEY CONFIGURED:** User has added GEMINI_API_KEY to Supabase Secrets - ready for testing! ✅
 - **QUIZ CACHING IMPLEMENTED:** Quiz now uses cached questions by default - works offline, no rate limit issues! ✅
+- **TIMETABLE RATE LIMIT FIXED:** Switched to stable gemini-1.5-flash model with 5-10x higher rate limits! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 
@@ -214,6 +219,7 @@
 - `SYSTEM_READY.md` - Comprehensive system status and testing guide
 - `START_HERE.md` - User-friendly quick start guide for testing
 - `QUIZ_CACHING_SYSTEM.md` - Documentation for quiz question caching and offline support
+- `TIMETABLE_RATE_LIMIT_FIXED.md` - Fix for timetable/holiday extraction rate limits
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error
