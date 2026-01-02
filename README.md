@@ -1,4 +1,36 @@
-# Welcome to Your Miaoda Project
+# MBU Auto Booking Platform
+
+## 🎉 Latest Update: AI Features Ready for Testing!
+
+**Status:** ✅ **READY FOR TESTING** (Updated: January 2, 2026)
+
+### What's New
+- ✅ **Authorization Fixed** - Switched to `supabase.functions.invoke()` method
+- ✅ **GEMINI_API_KEY Configured** - AI extraction is now ready
+- ✅ **Edge Functions Deployed** - All functions at v17 with proper configuration
+- ✅ **Timetable Upload** - AI-powered timetable extraction from images
+- ✅ **Holiday Upload** - AI-powered holiday extraction from academic calendars
+- ✅ **Auto-Booking System** - Automated ride bookings based on class schedule
+
+### 🚀 Quick Start Testing
+
+**3 Simple Steps:**
+1. **Test API Connection** - Click "Test API Connection" button in Timetable tab
+2. **Upload Timetable** - Upload a timetable image and see AI extract your schedule
+3. **Upload Holidays** - Upload an academic calendar and see AI extract holidays
+
+**See:** `QUICK_START_TESTING.md` for detailed instructions
+
+### 📚 Important Documentation
+
+| Document | Purpose |
+|----------|---------|
+| **`QUICK_START_TESTING.md`** | 🚀 Start here! Quick 3-step testing guide |
+| **`TESTING_CHECKLIST.md`** | 📋 Complete testing checklist with all scenarios |
+| **`API_KEY_CONFIGURED_READY.md`** | ✅ Verification guide and troubleshooting |
+| **`MISSING_AUTH_HEADER_FIXED.md`** | 🔧 Technical details of authorization fix |
+
+---
 
 ## Project Info
 
