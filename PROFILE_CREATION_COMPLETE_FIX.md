@@ -2,9 +2,9 @@
 
 ## Overview
 
-Profile creation required **THREE separate fixes** to work properly. Each fix addressed a different layer of the problem.
+Profile creation required **FOUR separate fixes** to work properly. Each fix addressed a different layer of the problem.
 
-## The Three Fixes
+## The Four Fixes
 
 ### Fix 1: Missing INSERT Policy (Database Layer)
 **File:** `PROFILE_CREATION_FIX.md`
@@ -76,6 +76,52 @@ USING (
 );
 ```
 
+---
+
+### Fix 4: Profile Redirect and 409 Conflict (Application Layer)
+**File:** `PROFILE_REDIRECT_FIX.md`
+
+**Problem:** After fixes 1, 2, & 3, users with existing profiles still got 409 Conflict errors.
+
+**Root Cause:** 
+- Users with existing profiles were sent to `/role-selection` page
+- They filled out the form again
+- System tried to INSERT (create) a profile that already existed
+- INSERT failed with 409 Conflict (duplicate primary key)
+
+**Solution:** Added three improvements:
+
+1. **Automatic redirect for existing profiles:**
+```typescript
+useEffect(() => {
+  if (profile?.full_name) {
+    if (profile.role === 'student') {
+      navigate('/student/dashboard', { replace: true });
+    } else if (profile.role === 'driver') {
+      navigate('/driver/dashboard', { replace: true });
+    }
+  }
+}, [profile, navigate]);
+```
+
+2. **Smart CREATE vs UPDATE logic:**
+```typescript
+if (profile?.id) {
+  // Profile exists, UPDATE it
+  await updateProfile(user.id, data);
+} else {
+  // No profile, CREATE it
+  await createProfile(data);
+}
+```
+
+3. **Enhanced logging:**
+```typescript
+console.log('getProfile called for userId:', userId);
+console.log('Profile fetched successfully:', data);
+console.log('Profile already exists, redirecting to dashboard');
+```
+
 ## Timeline of Fixes
 
 ```
@@ -91,10 +137,14 @@ New Problem: "infinite recursion detected in policy"
   ↓
 Fix 3: Remove circular policy dependency
   ↓
-✅ SUCCESS: Profile creation works!
+New Problem: "409 Conflict - profile already exists"
+  ↓
+Fix 4: Add redirect logic and smart CREATE/UPDATE
+  ↓
+✅ SUCCESS: Profile creation and login work perfectly!
 ```
 
-## Why All Three Were Needed
+## Why All Four Were Needed
 
 ### Fix 1 Alone Wasn't Enough
 Even with the INSERT policy, the code was calling UPDATE, which doesn't work for new profiles.
@@ -102,10 +152,14 @@ Even with the INSERT policy, the code was calling UPDATE, which doesn't work for
 ### Fixes 1 + 2 Weren't Enough
 The INSERT worked, but when the system tried to SELECT the newly inserted profile (for `.select()` in the API), it triggered the circular policy dependency.
 
-### All Three Together = Success
-1. INSERT policy allows profile creation
-2. createProfile function uses INSERT operation
-3. No circular dependencies means SELECT works after INSERT
+### Fixes 1 + 2 + 3 Weren't Enough
+The circular dependency was fixed, but users with existing profiles were still being sent to the profile creation page, causing 409 Conflict errors when they tried to submit the form.
+
+### All Four Together = Success
+1. INSERT policy allows profile creation (Fix 1)
+2. createProfile function uses INSERT operation (Fix 2)
+3. No circular dependencies means SELECT works after INSERT (Fix 3)
+4. Automatic redirect prevents 409 errors for existing profiles (Fix 4)
 
 ## Testing the Complete Fix
 
@@ -143,6 +197,7 @@ The INSERT worked, but when the system tried to SELECT the newly inserted profil
 | "Failed to create profile" (500 error) | Fix 1: INSERT policy |
 | "Failed to create profile" (no rows affected) | Fix 2: createProfile function |
 | "infinite recursion detected in policy" | Fix 3: Remove circular dependency |
+| "Failed to create profile" (409 Conflict) | Fix 4: Redirect logic and smart CREATE/UPDATE |
 
 ## Files Modified
 
@@ -154,12 +209,15 @@ The INSERT worked, but when the system tried to SELECT the newly inserted profil
 - `src/db/api.ts` - Added createProfile function (Fix 2)
 
 ### Frontend
-- `src/pages/RoleSelectionPage.tsx` - Use createProfile instead of updateProfile (Fix 2)
+- `src/pages/RoleSelectionPage.tsx` - Use createProfile instead of updateProfile (Fix 2), added redirect logic and smart CREATE/UPDATE (Fix 4)
+- `src/contexts/AuthContext.tsx` - Enhanced logging (Fix 4)
 
 ## Related Documentation
 
 - `PROFILE_CREATION_FIX.md` - Detailed explanation of Fixes 1 & 2
 - `INFINITE_RECURSION_FIX.md` - Detailed explanation of Fix 3
+- `PROFILE_REDIRECT_FIX.md` - Detailed explanation of Fix 4
+- `LOGIN_ISSUE_FIXED.md` - User-friendly summary of the login fix
 - `RLS_POLICY_FIX.md` - Background on RLS policies
 - `AUTHENTICATION_FIXED.md` - Authentication setup
 
@@ -211,10 +269,13 @@ When you use `.insert().select()`, the SELECT operation evaluates all SELECT pol
 ✅ New users can complete their profile
 ✅ Profile data is saved to database
 ✅ Users are redirected to their dashboard
+✅ Existing users are automatically redirected to dashboard
+✅ No 409 Conflict errors
 ✅ No console errors
 ✅ No infinite recursion errors
 ✅ Profile data is visible in the UI
+✅ Smart CREATE/UPDATE logic prevents duplicate profiles
 
 ## Status
 
-🎉 **ALL FIXES COMPLETE** - Profile creation now works end-to-end!
+🎉 **ALL FIXES COMPLETE** - Profile creation and login now work perfectly for both new and existing users!

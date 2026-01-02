@@ -101,6 +101,7 @@
   - [x] Fix profile creation - add INSERT policy for users to create their own profiles
   - [x] Fix profile creation API - add createProfile function and use INSERT instead of UPDATE for new profiles
   - [x] Fix infinite recursion in RLS policies - remove circular dependency between bookings and profiles policies
+  - [x] Fix RoleSelectionPage to handle existing profiles - redirect to dashboard if profile exists, use UPDATE instead of CREATE for existing profiles
 - [ ] Step 19: Implement automated timetable-based booking system
   - [x] Create database schema updates
   - [x] Set up Gemini AI integration
@@ -144,6 +145,9 @@
 - **PROFILE CREATION FIXED (DATABASE):** Added INSERT policy allowing users to create their own profiles (was missing, causing 500 error)
 - **PROFILE CREATION FIXED (API):** Added createProfile function in api.ts and updated RoleSelectionPage to use INSERT instead of UPDATE for new profiles
 - **INFINITE RECURSION FIXED:** Removed circular dependency between bookings and profiles RLS policies that was causing "infinite recursion detected" error
+- **PROFILE REDIRECT FIXED:** Added useEffect in RoleSelectionPage to redirect users with existing profiles to their dashboard, preventing 409 conflict errors
+- **PROFILE UPDATE/CREATE LOGIC:** Updated RoleSelectionPage to intelligently use UPDATE for existing profiles and CREATE for new profiles
+- **ENHANCED LOGGING:** Added comprehensive logging to AuthContext getProfile and refreshProfile functions for better debugging
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
 
@@ -153,7 +157,9 @@
 - `docs/google-signin-fix.md` - Summary of the account selection fix
 - `PROFILE_CREATION_FIX.md` - Comprehensive guide on fixing missing INSERT policy and createProfile API function
 - `INFINITE_RECURSION_FIX.md` - Detailed explanation of circular RLS policy dependency fix
-- `PROFILE_CREATION_COMPLETE_FIX.md` - Complete summary of all three profile creation fixes
+- `PROFILE_CREATION_COMPLETE_FIX.md` - Complete summary of all four profile creation fixes
+- `PROFILE_REDIRECT_FIX.md` - Fix for 409 Conflict error and automatic dashboard redirect for existing profiles
+- `LOGIN_ISSUE_FIXED.md` - User-friendly summary of the login fix
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error

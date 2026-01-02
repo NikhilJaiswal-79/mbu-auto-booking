@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -31,9 +31,21 @@ const driverSchema = z.object({
 });
 
 export default function RoleSelectionPage() {
-  const { user, refreshProfile } = useAuth();
+  const { user, profile, refreshProfile } = useAuth();
   const navigate = useNavigate();
   const [selectedRole, setSelectedRole] = useState<'student' | 'driver' | null>(null);
+
+  // Redirect if profile already exists
+  useEffect(() => {
+    if (profile?.full_name) {
+      console.log('Profile already exists, redirecting to dashboard');
+      if (profile.role === 'student') {
+        navigate('/student/dashboard', { replace: true });
+      } else if (profile.role === 'driver') {
+        navigate('/driver/dashboard', { replace: true });
+      }
+    }
+  }, [profile, navigate]);
 
   const studentForm = useForm({
     resolver: zodResolver(studentSchema),
@@ -59,19 +71,30 @@ export default function RoleSelectionPage() {
     if (!user) return;
 
     try {
-      await createProfile({
-        id: user.id,
-        email: user.email || null,
-        ...data,
-        role: 'student',
-        vehicle_number: null,
-      });
+      // Check if profile already exists
+      if (profile?.id) {
+        console.log('Profile exists, updating instead of creating');
+        await updateProfile(user.id, {
+          ...data,
+          role: 'student',
+          vehicle_number: null,
+        });
+      } else {
+        console.log('Creating new profile');
+        await createProfile({
+          id: user.id,
+          email: user.email || null,
+          ...data,
+          role: 'student',
+          vehicle_number: null,
+        });
+      }
       await refreshProfile();
-      toast.success('Profile created successfully!');
+      toast.success('Profile saved successfully!');
       navigate('/student/dashboard');
     } catch (error) {
-      console.error('Failed to create profile:', error);
-      toast.error('Failed to create profile. Please try again.');
+      console.error('Failed to save profile:', error);
+      toast.error('Failed to save profile. Please try again.');
     }
   };
 
@@ -79,21 +102,34 @@ export default function RoleSelectionPage() {
     if (!user) return;
 
     try {
-      await createProfile({
-        id: user.id,
-        email: user.email || null,
-        ...data,
-        role: 'driver',
-        mbu_id: null,
-        emergency_contact: null,
-        gender: null,
-      });
+      // Check if profile already exists
+      if (profile?.id) {
+        console.log('Profile exists, updating instead of creating');
+        await updateProfile(user.id, {
+          ...data,
+          role: 'driver',
+          mbu_id: null,
+          emergency_contact: null,
+          gender: null,
+        });
+      } else {
+        console.log('Creating new profile');
+        await createProfile({
+          id: user.id,
+          email: user.email || null,
+          ...data,
+          role: 'driver',
+          mbu_id: null,
+          emergency_contact: null,
+          gender: null,
+        });
+      }
       await refreshProfile();
-      toast.success('Profile created successfully!');
+      toast.success('Profile saved successfully!');
       navigate('/driver/dashboard');
     } catch (error) {
-      console.error('Failed to create profile:', error);
-      toast.error('Failed to create profile. Please try again.');
+      console.error('Failed to save profile:', error);
+      toast.error('Failed to save profile. Please try again.');
     }
   };
 

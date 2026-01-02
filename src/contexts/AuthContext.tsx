@@ -4,17 +4,26 @@ import type { User } from '@supabase/supabase-js';
 import type { Profile } from '@/types';
 
 export async function getProfile(userId: string): Promise<Profile | null> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .eq('id', userId)
-    .maybeSingle();
+  console.log('getProfile called for userId:', userId);
+  
+  try {
+    const { data, error } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', userId)
+      .maybeSingle();
 
-  if (error) {
-    console.error('Failed to fetch user profile:', error);
+    if (error) {
+      console.error('Failed to fetch user profile:', error);
+      throw error;
+    }
+    
+    console.log('Profile fetched successfully:', data);
+    return data;
+  } catch (error) {
+    console.error('Exception in getProfile:', error);
     return null;
   }
-  return data;
 }
 
 interface AuthContextType {
@@ -36,13 +45,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   const refreshProfile = async () => {
+    console.log('refreshProfile called, user:', user?.id);
+    
     if (!user) {
+      console.log('No user, setting profile to null');
       setProfile(null);
       return;
     }
 
-    const profileData = await getProfile(user.id);
-    setProfile(profileData);
+    try {
+      const profileData = await getProfile(user.id);
+      console.log('Setting profile data:', profileData);
+      setProfile(profileData);
+    } catch (error) {
+      console.error('Error in refreshProfile:', error);
+      setProfile(null);
+    }
   };
 
   useEffect(() => {
