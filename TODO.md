@@ -94,6 +94,10 @@
   - [x] Fix Supabase foreign key query syntax (profiles!driver_id)
   - [x] Simplify conditional rendering logic
   - [x] Add comprehensive error logging
+  - [x] Update foreign key constraint names (bookings_driver_id_fkey, bookings_student_id_fkey)
+  - [x] Reposition phone and chat buttons inline with Complete Ride button
+  - [x] Fix RLS policies to allow students to view driver profiles
+  - [x] Fix RLS policies to allow drivers to view student profiles
 - [ ] Step 19: Implement automated timetable-based booking system
   - [x] Create database schema updates
   - [x] Set up Gemini AI integration
@@ -132,6 +136,9 @@
 - **CLICK-TO-CALL:** Phone numbers are clickable for direct calling when ride is confirmed
 - **UI REDESIGNED:** Booking cards now have prominent blue contact section showing phone and chat
 - **SUPABASE QUERY FIXED:** Corrected foreign key syntax from `driver:driver_id(*)` to `driver:profiles!driver_id(...)`
+- **FOREIGN KEY CONSTRAINTS UPDATED:** Using explicit constraint names (bookings_driver_id_fkey, bookings_student_id_fkey)
+- **RLS POLICIES FIXED:** Added policies to allow students to view driver profiles and drivers to view student profiles through bookings
+- **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction
 
 ## Documentation Created
