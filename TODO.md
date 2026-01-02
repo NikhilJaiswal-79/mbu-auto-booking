@@ -110,6 +110,8 @@
   - [x] Add test API connection button
   - [x] Improve error handling and logging
   - [x] Deploy edge functions (process-timetable, test-gemini-connection)
+  - [x] Fix timetable/holiday extraction JSON parsing - added robust JSON cleaning
+  - [x] Redeploy process-timetable and process-holidays with improved parsing
   - [ ] User needs to configure GEMINI_API_KEY in Supabase Secrets (see GEMINI_API_SETUP.md)
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -156,6 +158,10 @@
 - **TIMETABLE EXTRACTION IMPROVED:** Added detailed error handling and logging to TimetableManagement page for better debugging
 - **TEST API CONNECTION:** Added "Test API Connection" button to verify Gemini API key configuration before uploading timetables
 - **EDGE FUNCTIONS DEPLOYED:** Deployed process-timetable and test-gemini-connection edge functions
+- **TIMETABLE/HOLIDAY EXTRACTION FIXED:** Updated process-timetable and process-holidays with robust JSON parsing (same as quiz function)
+- **JSON PARSING IMPROVED:** Added multi-part text extraction, BOM removal, markdown cleanup, and comprehensive error logging
+- **EDGE FUNCTIONS REDEPLOYED:** Redeployed process-timetable (v13) and process-holidays (v12) with improved parsing
+- **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 - **GEMINI API SETUP REQUIRED:** User needs to add GEMINI_API_KEY to Supabase Secrets for AI extraction (see GEMINI_API_SETUP.md)
 
@@ -169,6 +175,8 @@
 - `PROFILE_REDIRECT_FIX.md` - Fix for 409 Conflict error and automatic dashboard redirect for existing profiles
 - `LOGIN_ISSUE_FIXED.md` - User-friendly summary of the login fix
 - `TIMETABLE_EXTRACTION_IMPROVEMENTS.md` - Complete guide for timetable extraction improvements and setup
+- `TIMETABLE_QUICK_START.md` - Quick start guide for timetable extraction feature
+- `TIMETABLE_HOLIDAY_EXTRACTION_FIXED.md` - Fix for timetable and holiday extraction JSON parsing
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error

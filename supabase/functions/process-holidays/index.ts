@@ -84,27 +84,83 @@ Rules:
     }
 
     const geminiData = await geminiResponse.json();
-    console.log("Gemini response received");
+    console.log("Gemini response received:", JSON.stringify(geminiData, null, 2));
 
-    // Extract the text response
-    const textResponse = geminiData.candidates?.[0]?.content?.parts?.[0]?.text;
-    if (!textResponse) {
+    // Extract the text response - handle multiple parts
+    let extractedText = "";
+    if (geminiData.candidates && geminiData.candidates[0]?.content?.parts) {
+      for (const part of geminiData.candidates[0].content.parts) {
+        if (part.text) {
+          extractedText += part.text;
+        }
+      }
+    }
+
+    if (!extractedText) {
+      console.error("No text content in Gemini response");
       return new Response(
         JSON.stringify({ error: "No response from Gemini API" }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
 
-    // Parse the JSON from the response
-    const jsonMatch = textResponse.match(/\[[\s\S]*\]/);
-    if (!jsonMatch) {
+    console.log("Extracted text length:", extractedText.length);
+    console.log("Extracted text preview:", extractedText.substring(0, 500));
+
+    // Robust JSON cleaning - same as quiz function
+    // Step 1: Remove BOM (Byte Order Mark)
+    let cleanedText = extractedText.replace(/^\uFEFF/, '');
+    
+    // Step 2: Remove markdown code blocks (```json and ```)
+    cleanedText = cleanedText.replace(/```json\n?/gi, '').replace(/```\n?/g, '');
+    
+    // Step 3: Find first [ and last ] for array, or first { and last } for object
+    let firstBracket = cleanedText.indexOf('[');
+    let lastBracket = cleanedText.lastIndexOf(']');
+    
+    // If no array brackets, try object brackets
+    if (firstBracket === -1 || lastBracket === -1 || firstBracket >= lastBracket) {
+      firstBracket = cleanedText.indexOf('{');
+      lastBracket = cleanedText.lastIndexOf('}');
+    }
+    
+    if (firstBracket === -1 || lastBracket === -1 || firstBracket >= lastBracket) {
+      console.error("❌ No valid JSON found in response");
+      console.error("First bracket at:", firstBracket);
+      console.error("Last bracket at:", lastBracket);
+      console.error("Full extracted text:", extractedText);
       return new Response(
-        JSON.stringify({ error: "Could not extract holiday data from image" }),
+        JSON.stringify({ 
+          error: "Could not extract holiday data - invalid JSON structure", 
+          details: `No valid JSON brackets found`,
+          rawResponse: extractedText.substring(0, 1000)
+        }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
+    
+    cleanedText = cleanedText.substring(firstBracket, lastBracket + 1);
+    console.log("Cleaned JSON length:", cleanedText.length);
+    console.log("Cleaned JSON preview:", cleanedText.substring(0, 500));
 
-    const holidays = JSON.parse(jsonMatch[0]);
+    // Step 4: Parse the cleaned JSON
+    let holidays;
+    try {
+      holidays = JSON.parse(cleanedText);
+      console.log("✅ Holiday data parsed successfully");
+      console.log("Parsed holidays:", JSON.stringify(holidays, null, 2));
+    } catch (parseError) {
+      console.error("❌ JSON parse error:", parseError);
+      console.error("Attempted to parse:", cleanedText);
+      return new Response(
+        JSON.stringify({ 
+          error: "Failed to parse holiday JSON", 
+          details: parseError.message,
+          rawResponse: cleanedText.substring(0, 1000)
+        }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
 
     return new Response(
       JSON.stringify({ success: true, holidays }),
