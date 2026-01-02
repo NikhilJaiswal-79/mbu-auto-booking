@@ -444,9 +444,14 @@ export const deleteStudentLeave = async (leaveId: string) => {
 
 // Holiday APIs
 export const getHolidays = async () => {
+  // Get current user ID
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('User not authenticated');
+
   const { data, error } = await supabase
     .from('holidays')
     .select('*')
+    .eq('student_id', user.id)
     .order('holiday_date', { ascending: true });
 
   if (error) throw error;
@@ -454,14 +459,19 @@ export const getHolidays = async () => {
 };
 
 export const addHolidays = async (holidays: Array<{ date: string; name: string }>) => {
+  // Get current user ID
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('User not authenticated');
+
   const { data, error } = await supabase
     .from('holidays')
     .upsert(
       holidays.map(h => ({
+        student_id: user.id,
         holiday_date: h.date,
         holiday_name: h.name,
       })),
-      { onConflict: 'holiday_date' }
+      { onConflict: 'student_id,holiday_date' }
     )
     .select();
 

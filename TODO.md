@@ -134,7 +134,11 @@
   - [x] Update process-holidays to gemini-2.5-flash (v21)
   - [x] Update test-gemini-connection to gemini-2.5-flash (v5)
   - [x] Verify all 6 edge functions use gemini-2.5-flash
-  - [ ] User should test all AI features with gemini-2.5-flash
+  - [x] Fix holidays RLS policy issue (403 Forbidden)
+  - [x] Add student_id column to holidays table
+  - [x] Update RLS policies for per-student holidays
+  - [x] Update frontend API to include student_id
+  - [ ] User should test holiday upload with new RLS policies
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -197,6 +201,7 @@
 - **QUIZ CACHING IMPLEMENTED:** Quiz now uses cached questions by default - works offline, no rate limit issues! ✅
 - **TIMETABLE RATE LIMIT FIXED:** Switched to stable gemini-1.5-flash model with 5-10x higher rate limits! ✅
 - **ALL GEMINI APIs UPGRADED:** All 6 edge functions now use gemini-2.5-flash (latest stable model)! ✅
+- **HOLIDAYS RLS FIXED:** Added student_id column and proper RLS policies for per-student holidays! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 

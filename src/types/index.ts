@@ -111,6 +111,7 @@ export interface StudentLeave {
 
 export interface Holiday {
   id: string;
+  student_id: string;
   holiday_date: string; // ISO date string
   holiday_name: string | null;
   created_at: string;

@@ -2,6 +2,23 @@
 
 ## 🎉 Latest Updates
 
+### ✅ Holidays RLS Policy Fixed! (January 2, 2026)
+
+**Issue Fixed:**
+- ✅ **403 Forbidden Error** - Fixed "new row violates row-level security policy" error
+- ✅ **Missing RLS Policies** - Added INSERT, UPDATE, DELETE policies for holidays table
+- ✅ **Per-Student Holidays** - Each student now has their own holidays (data isolation)
+
+**What Changed:**
+- 🔐 **Added RLS Policies** - Students can now insert, update, and delete their own holidays
+- 👤 **Added student_id Column** - Holidays are now per-student (like timetables)
+- 🔒 **Unique Constraint** - Prevents duplicate holidays for same student/date
+- 📝 **Updated Frontend** - API now includes student_id when saving holidays
+
+**See:** `HOLIDAYS_RLS_FIXED.md` for complete details
+
+---
+
 ### ✅ All Gemini APIs Upgraded to gemini-2.5-flash! (January 2, 2026)
 
 **Major Upgrade:**
@@ -79,6 +96,7 @@
 
 | Document | Purpose |
 |----------|---------|
+| **`HOLIDAYS_RLS_FIXED.md`** | 🔐 Fix for holidays 403 Forbidden error (RLS policies) |
 | **`GEMINI_2.5_FLASH_UPGRADE.md`** | 🚀 Complete upgrade to gemini-2.5-flash for all AI features |
 | **`TIMETABLE_RATE_LIMIT_FIXED.md`** | 🔧 Timetable/holiday extraction rate limit fix |
 | **`QUIZ_FIXED.md`** | 🎮 Quiz offline support and caching |
