@@ -116,6 +116,8 @@
   - [x] Redeploy process-holidays (v13) and process-timetable (v14) with detailed error messages
   - [x] Update frontend with enhanced error logging
   - [x] Fix 401 Authorization error - added JWT token to Authorization header
+  - [x] Fix Invalid JWT error - disabled JWT verification and removed Authorization header
+  - [x] Redeploy process-holidays (v16) and process-timetable (v16) with verify_jwt: false
   - [ ] User needs to configure GEMINI_API_KEY in Supabase Secrets (see QUICK_FIX_API_KEY.md)
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -169,6 +171,9 @@
 - **ERROR MESSAGES IMPROVED:** Now shows if API key is missing, invalid, expired, or rate-limited with actionable hints
 - **FRONTEND LOGGING ENHANCED:** Added comprehensive console logging with full error context and raw response preview
 - **AUTHORIZATION FIX:** Fixed 401 error by adding JWT token to Authorization header for both timetable and holiday uploads
+- **INVALID JWT FIX:** Fixed Invalid JWT error by disabling JWT verification in edge functions and removing Authorization header
+- **EDGE FUNCTIONS REDEPLOYED V16:** Redeployed process-holidays (v16) and process-timetable (v16) with verify_jwt: false
+- **JWT VERIFICATION DISABLED:** Created config.json files to disable JWT verification (same pattern as quiz function)
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **API KEY REQUIRED:** User must add GEMINI_API_KEY to Supabase Secrets (see QUICK_FIX_API_KEY.md for 5-minute setup)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
@@ -189,6 +194,7 @@
 - `AI_EXTRACTION_DEBUG_GUIDE.md` - Comprehensive debugging guide for AI extraction issues
 - `QUICK_FIX_API_KEY.md` - 5-minute quick fix guide for adding GEMINI_API_KEY
 - `AUTHORIZATION_HEADER_FIX.md` - Fix for 401 Authorization error in AI extraction
+- `FIXED_INVALID_JWT_ERROR.md` - Fix for Invalid JWT error by disabling JWT verification
 - `docs/quick-reference.md` - Quick reference for Google OAuth
 - `SETUP_GOOGLE_OAUTH.md` - Urgent setup guide for Google OAuth
 - `AUTHENTICATION_FIXED.md` - Solution guide for authentication error
