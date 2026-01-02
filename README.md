@@ -2,6 +2,22 @@
 
 ## 🎉 Latest Updates
 
+### ✅ Holidays Constraint Conflict Fixed! (January 2, 2026)
+
+**Issue Fixed:**
+- ✅ **400 Bad Request Error** - Fixed conflicting unique constraints on holidays table
+- ✅ **Old Global Constraint Removed** - Dropped `UNIQUE (holiday_date)` constraint
+- ✅ **Per-Student Holidays Working** - Multiple students can now have holidays on same dates
+
+**What Changed:**
+- 🗑️ **Dropped Old Constraint** - Removed global unique constraint on holiday_date
+- 🔄 **Updated Insert Logic** - Changed from upsert to delete+insert approach
+- ✅ **Clean Database Schema** - Only one correct unique constraint remains
+
+**See:** `HOLIDAYS_CONSTRAINT_FIXED.md` for complete details
+
+---
+
 ### ✅ Holidays RLS Policy Fixed! (January 2, 2026)
 
 **Issue Fixed:**
@@ -96,6 +112,7 @@
 
 | Document | Purpose |
 |----------|---------|
+| **`HOLIDAYS_CONSTRAINT_FIXED.md`** | 🔧 Fix for holidays 400 Bad Request (constraint conflict) |
 | **`HOLIDAYS_RLS_FIXED.md`** | 🔐 Fix for holidays 403 Forbidden error (RLS policies) |
 | **`GEMINI_2.5_FLASH_UPGRADE.md`** | 🚀 Complete upgrade to gemini-2.5-flash for all AI features |
 | **`TIMETABLE_RATE_LIMIT_FIXED.md`** | 🔧 Timetable/holiday extraction rate limit fix |

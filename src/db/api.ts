@@ -463,15 +463,21 @@ export const addHolidays = async (holidays: Array<{ date: string; name: string }
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) throw new Error('User not authenticated');
 
+  // First, delete existing holidays for this student to avoid conflicts
+  await supabase
+    .from('holidays')
+    .delete()
+    .eq('student_id', user.id);
+
+  // Then insert new holidays
   const { data, error } = await supabase
     .from('holidays')
-    .upsert(
+    .insert(
       holidays.map(h => ({
         student_id: user.id,
         holiday_date: h.date,
         holiday_name: h.name,
-      })),
-      { onConflict: 'student_id,holiday_date' }
+      }))
     )
     .select();
 
