@@ -76,52 +76,39 @@ export default function TimetableManagement() {
         const base64Data = reader.result?.toString().split(',')[1];
         if (!base64Data) {
           toast.error('Failed to read file');
+          setLoading(false);
           return;
         }
 
         console.log('Calling process-timetable function...');
 
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+        // Use supabase.functions.invoke with anon key (same as quiz)
+        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
         
-        const response = await fetch(`${supabaseUrl}/functions/v1/process-timetable`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': supabaseAnonKey,
-          },
-          body: JSON.stringify({
+        const { data, error } = await supabase.functions.invoke('process-timetable', {
+          body: {
             imageData: base64Data,
             mimeType: file.type,
-          }),
+          },
+          headers: {
+            Authorization: `Bearer ${anonKey}`
+          }
         });
 
-        console.log('Response status:', response.status);
-        console.log('Response headers:', Object.fromEntries(response.headers.entries()));
-        
-        let data;
-        try {
-          data = await response.json();
-          console.log('Response data:', data);
-        } catch (parseError) {
-          console.error('Failed to parse response:', parseError);
-          const responseText = await response.text();
-          console.error('Response text:', responseText);
-          toast.error('Failed to parse server response. Check console for details.');
-          return;
-        }
-        
-        if (!response.ok) {
-          console.error('Function error - Status:', response.status);
-          console.error('Function error - Data:', data);
-          const errorMsg = data.error || 'Failed to extract timetable';
+        console.log('Response:', { data, error });
+
+        if (error) {
+          const errorMsg = await error?.context?.text();
+          console.error('Edge function error:', errorMsg || error?.message);
+          console.error('Full error object:', JSON.stringify(error, null, 2));
           
           // Check if it's an API key issue
-          if (errorMsg.includes('API key') || errorMsg.includes('GEMINI_API_KEY')) {
-            toast.error('⚠️ Gemini API key not configured. Please see GEMINI_API_SETUP.md for instructions.');
+          if (errorMsg?.includes('API key') || errorMsg?.includes('GEMINI_API_KEY')) {
+            toast.error('⚠️ Gemini API key not configured. Please see QUICK_FIX_API_KEY.md for instructions.');
           } else {
-            toast.error(`Error: ${errorMsg}`);
+            toast.error(`Error: ${errorMsg || error?.message || 'Failed to extract timetable'}`);
           }
+          setLoading(false);
           return;
         }
 
@@ -130,29 +117,48 @@ export default function TimetableManagement() {
           
           // Check if it's an API key issue
           if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
-            toast.error('⚠️ Gemini API key not configured. Please see GEMINI_API_SETUP.md for instructions.');
+            toast.error('⚠️ Gemini API key not configured. Please see QUICK_FIX_API_KEY.md for instructions.');
           } else {
             toast.error(`Error: ${data.error}`);
           }
+          setLoading(false);
           return;
         }
 
-        if (data?.success && data?.timetable) {
-          // Save to database
-          await saveTimetable(user.id, data.timetable);
-          setTimetable({ timetable_data: data.timetable });
-          toast.success('✅ Timetable extracted and saved successfully!');
-        } else {
-          console.error('Unexpected response:', data);
-          toast.error('Could not extract timetable data. Please try again or contact support.');
+        if (!data?.classes || !Array.isArray(data.classes)) {
+          console.error('Invalid response format:', data);
+          toast.error('Invalid timetable format received');
+          setLoading(false);
+          return;
         }
+
+        console.log('Extracted classes:', data.classes);
+
+        // Save to database
+        const { error: dbError } = await supabase
+          .from('timetables')
+          .upsert({
+            student_id: user.id,
+            classes: data.classes,
+            updated_at: new Date().toISOString(),
+          });
+
+        if (dbError) {
+          console.error('Database error:', dbError);
+          toast.error('Failed to save timetable');
+          setLoading(false);
+          return;
+        }
+
+        toast.success('Timetable uploaded successfully!');
+        await loadData();
+        setLoading(false);
       };
 
       reader.readAsDataURL(file);
     } catch (error) {
       console.error('Upload error:', error);
       toast.error('Failed to upload timetable');
-    } finally {
       setLoading(false);
     }
   };
@@ -184,60 +190,52 @@ export default function TimetableManagement() {
         const base64Data = reader.result?.toString().split(',')[1];
         if (!base64Data) {
           toast.error('Failed to read file');
+          setLoading(false);
           return;
         }
 
         console.log('Calling process-holidays function...');
 
-        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-        const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+        // Use supabase.functions.invoke with anon key (same as quiz)
+        const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
         
-        const response = await fetch(`${supabaseUrl}/functions/v1/process-holidays`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'apikey': supabaseAnonKey,
-          },
-          body: JSON.stringify({
+        const { data, error } = await supabase.functions.invoke('process-holidays', {
+          body: {
             imageData: base64Data,
             mimeType: file.type,
-          }),
+          },
+          headers: {
+            Authorization: `Bearer ${anonKey}`
+          }
         });
 
-        const data = await response.json();
-        
-        console.log('Response status:', response.status);
-        console.log('Response data:', JSON.stringify(data, null, 2));
-        
-        if (!response.ok) {
-          console.error('Function error - Status:', response.status);
-          console.error('Function error - Data:', JSON.stringify(data, null, 2));
-          const errorMsg = data.error || 'Failed to extract holidays';
+        console.log('Response:', { data, error });
+
+        if (error) {
+          const errorMsg = await error?.context?.text();
+          console.error('Edge function error:', errorMsg || error?.message);
+          console.error('Full error object:', JSON.stringify(error, null, 2));
           
           // Check if it's an API key issue
-          if (errorMsg.includes('API key') || errorMsg.includes('GEMINI_API_KEY')) {
-            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+          if (errorMsg?.includes('API key') || errorMsg?.includes('GEMINI_API_KEY')) {
+            toast.error('⚠️ Gemini API key not configured. Please see QUICK_FIX_API_KEY.md for instructions.');
           } else {
-            // Show detailed error with raw response if available
-            const detailMsg = data.details ? `\n\nDetails: ${data.details}` : '';
-            const rawMsg = data.rawResponse ? `\n\nRaw: ${data.rawResponse.substring(0, 200)}` : '';
-            console.error('Full error context:', errorMsg + detailMsg + rawMsg);
-            toast.error(`Error: ${errorMsg}`);
+            toast.error(`Error: ${errorMsg || error?.message || 'Failed to extract holidays'}`);
           }
+          setLoading(false);
           return;
         }
 
         if (data?.error) {
           console.error('API error:', data.error);
-          console.error('API error details:', data.details);
-          console.error('API error raw response:', data.rawResponse?.substring(0, 500));
           
           // Check if it's an API key issue
           if (data.error.includes('API key') || data.error.includes('GEMINI_API_KEY')) {
-            toast.error('⚠️ Gemini API key not configured. Please contact administrator.');
+            toast.error('⚠️ Gemini API key not configured. Please see QUICK_FIX_API_KEY.md for instructions.');
           } else {
             toast.error(`Error: ${data.error}`);
           }
+          setLoading(false);
           return;
         }
 
@@ -245,9 +243,11 @@ export default function TimetableManagement() {
           await addHolidays(data.holidays);
           await loadData();
           toast.success(`✅ ${data.holidays.length} holidays extracted and saved!`);
+          setLoading(false);
         } else {
           console.error('Unexpected response:', data);
           toast.error('Could not extract holiday data. Please try again or contact support.');
+          setLoading(false);
         }
       };
 
