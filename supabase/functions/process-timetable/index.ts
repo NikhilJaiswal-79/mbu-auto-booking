@@ -43,9 +43,9 @@ Deno.serve(async (req) => {
     console.log("✅ API key found, calling Gemini API...");
 
     // Call official Gemini API for timetable extraction
-    // Using gemini-1.5-flash (stable) instead of gemini-2.0-flash-exp for better rate limits
+    // Using gemini-2.5-flash (latest stable model) for best performance and rate limits
     const geminiResponse = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
       {
         method: "POST",
         headers: {

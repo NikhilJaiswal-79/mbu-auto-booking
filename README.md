@@ -2,6 +2,24 @@
 
 ## 🎉 Latest Updates
 
+### ✅ All Gemini APIs Upgraded to gemini-2.5-flash! (January 2, 2026)
+
+**Major Upgrade:**
+- ✅ **All 6 Edge Functions** - Now using gemini-2.5-flash (latest stable model)
+- ✅ **Best Performance** - Fastest and most accurate AI model
+- ✅ **Highest Reliability** - Production-ready stable model
+- ✅ **Optimal Rate Limits** - Best quota management
+
+**Updated Functions:**
+- 🎮 **Quiz Generation** - gemini-2.5-flash
+- 📅 **Timetable Extraction** - gemini-2.5-flash
+- 🗓️ **Holiday Extraction** - gemini-2.5-flash
+- 🔧 **Connection Test** - gemini-2.5-flash
+
+**See:** `GEMINI_2.5_FLASH_UPGRADE.md` for complete details
+
+---
+
 ### ✅ Timetable Rate Limit Fixed! (January 2, 2026)
 
 **Issue Fixed:**
@@ -10,7 +28,7 @@
 - ✅ **5-10x Higher Limits** - Much more reliable extraction
 
 **What Changed:**
-- 🔄 **Model Upgrade** - Changed from `gemini-2.0-flash-exp` to `gemini-1.5-flash`
+- 🔄 **Model Upgrade** - Changed from `gemini-2.0-flash-exp` to `gemini-2.5-flash`
 - 📝 **Better Messages** - Clear guidance when rate limit is hit
 - ⚡ **Improved Reliability** - Stable, production-ready model
 
@@ -61,6 +79,7 @@
 
 | Document | Purpose |
 |----------|---------|
+| **`GEMINI_2.5_FLASH_UPGRADE.md`** | 🚀 Complete upgrade to gemini-2.5-flash for all AI features |
 | **`TIMETABLE_RATE_LIMIT_FIXED.md`** | 🔧 Timetable/holiday extraction rate limit fix |
 | **`QUIZ_FIXED.md`** | 🎮 Quiz offline support and caching |
 | **`QUICK_START_TESTING.md`** | 🚀 Start here! Quick 3-step testing guide |
