@@ -86,7 +86,7 @@ export const getStudentBookings = async (studentId: string): Promise<BookingWith
     .from('bookings')
     .select(`
       *,
-      driver:profiles!driver_id(id, full_name, phone, role, vehicle_number)
+      driver:profiles!bookings_driver_id_fkey(id, full_name, phone, role, vehicle_number)
     `)
     .eq('student_id', studentId)
     .order('created_at', { ascending: false });
@@ -128,7 +128,7 @@ export const getDriverBookings = async (driverId: string): Promise<BookingWithDe
     .from('bookings')
     .select(`
       *,
-      student:profiles!student_id(id, full_name, phone, role, mbu_id)
+      student:profiles!bookings_student_id_fkey(id, full_name, phone, role, mbu_id)
     `)
     .eq('driver_id', driverId)
     .order('created_at', { ascending: false });
@@ -170,7 +170,7 @@ export const getPendingBookings = async (): Promise<BookingWithDetails[]> => {
     .from('bookings')
     .select(`
       *,
-      student:profiles!student_id(id, full_name, phone, role, mbu_id)
+      student:profiles!bookings_student_id_fkey(id, full_name, phone, role, mbu_id)
     `)
     .eq('status', 'pending')
     .is('driver_id', null)

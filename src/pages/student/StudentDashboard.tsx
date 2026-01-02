@@ -366,51 +366,15 @@ export default function StudentDashboard() {
                       </Badge>
                     </div>
 
-                    {/* Driver Info & Contact (Show from confirmed until completed) */}
-                    {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress' || booking.status === 'completed') ? (
-                      <div className="p-4 bg-primary/5 border-t border-b">
-                        <div className="flex items-center justify-between">
-                          <div className="space-y-2">
-                            <div className="flex items-center gap-2">
-                              <User className="h-4 w-4 text-primary" />
-                              <span className="font-semibold">Driver: {booking.driver.full_name || 'N/A'}</span>
-                            </div>
-                            {booking.driver.phone ? (
-                              <div className="flex items-center gap-2">
-                                <Phone className="h-4 w-4 text-primary" />
-                                <a
-                                  href={`tel:${booking.driver.phone}`}
-                                  className="text-primary hover:underline font-medium"
-                                >
-                                  📞 {booking.driver.phone}
-                                </a>
-                              </div>
-                            ) : (
-                              <div className="text-sm text-muted-foreground">No phone number</div>
-                            )}
-                          </div>
-                          <Button
-                            variant="default"
-                            size="sm"
-                            onClick={() => {
-                              console.log(`Opening chat for booking ${booking.id}`);
-                              setChatBookingId(booking.id);
-                            }}
-                            className="gap-2"
-                          >
-                            <MessageCircle className="h-4 w-4" />
-                            Chat with Driver
-                          </Button>
-                        </div>
-                      </div>
-                    ) : (
+                    {/* Debug Info */}
+                    {!booking.driver && booking.driver_id && (
                       <div className="p-2 bg-yellow-100 dark:bg-yellow-900/20 text-xs">
-                        Debug: driver={booking.driver ? 'exists' : 'null'}, status={booking.status}, driver_id={booking.driver_id || 'null'}
+                        Debug: driver=null, status={booking.status}, driver_id={booking.driver_id}
                       </div>
                     )}
 
                     {/* Driver Info (Pending - No Contact) */}
-                    {booking.driver && booking.status === 'pending' && (
+                    {booking.status === 'pending' && (
                       <div className="p-4 bg-muted/30 border-t border-b">
                         <div className="flex items-center gap-2 text-sm text-muted-foreground">
                           <User className="h-4 w-4" />
@@ -419,64 +383,112 @@ export default function StudentDashboard() {
                       </div>
                     )}
 
-                    {/* Action Buttons */}
-                    <div className="p-4 flex items-center justify-end gap-2">
-                      {(booking.status === 'confirmed' || booking.status === 'in_progress') && (
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
-                            <Button
-                              variant="default"
-                              size="sm"
-                              disabled={completing === booking.id}
-                            >
-                              <CheckCircle className="h-4 w-4 mr-1" />
-                              {completing === booking.id ? 'Completing...' : 'Complete Ride'}
-                            </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Complete Ride?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Have you reached your destination? Click confirm to mark this ride as completed.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Not yet</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleCompleteBooking(booking.id)}>
-                                Yes, complete ride
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
-                      )}
-                      {(booking.status === 'pending' || booking.status === 'confirmed') && (
-                        <AlertDialog>
-                          <AlertDialogTrigger asChild>
+                    {/* Driver Info for Confirmed/In Progress/Completed */}
+                    {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress' || booking.status === 'completed') && (
+                      <div className="p-4 bg-primary/5 border-t border-b">
+                        <div className="flex items-center gap-2">
+                          <User className="h-4 w-4 text-primary" />
+                          <span className="font-semibold">Driver: {booking.driver.full_name || 'N/A'}</span>
+                          {booking.driver.vehicle_number && (
+                            <span className="text-sm text-muted-foreground">• Vehicle: {booking.driver.vehicle_number}</span>
+                          )}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Action Buttons with Phone and Chat */}
+                    <div className="p-4 flex items-center justify-between gap-2">
+                      {/* Left side: Phone and Chat buttons (only for confirmed/in_progress) */}
+                      {booking.driver && (booking.status === 'confirmed' || booking.status === 'in_progress') && (
+                        <div className="flex items-center gap-2">
+                          {booking.driver.phone && (
                             <Button
                               variant="outline"
                               size="sm"
-                              disabled={cancelling === booking.id}
+                              asChild
                             >
-                              <XCircle className="h-4 w-4 mr-1" />
-                              {cancelling === booking.id ? 'Cancelling...' : 'Cancel'}
+                              <a href={`tel:${booking.driver.phone}`} className="gap-2">
+                                <Phone className="h-4 w-4" />
+                                {booking.driver.phone}
+                              </a>
                             </Button>
-                          </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader>
-                              <AlertDialogTitle>Cancel Booking?</AlertDialogTitle>
-                              <AlertDialogDescription>
-                                Are you sure you want to cancel this booking? This action cannot be undone.
-                              </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>No, keep it</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleCancelBooking(booking.id)}>
-                                Yes, cancel booking
-                              </AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
-                        </AlertDialog>
+                          )}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              console.log(`Opening chat for booking ${booking.id}`);
+                              setChatBookingId(booking.id);
+                            }}
+                            className="gap-2"
+                          >
+                            <MessageCircle className="h-4 w-4" />
+                            Chat
+                          </Button>
+                        </div>
                       )}
+
+                      {/* Right side: Complete Ride and Cancel buttons */}
+                      <div className="flex items-center gap-2 ml-auto">
+                        {(booking.status === 'confirmed' || booking.status === 'in_progress') && (
+                          <>
+                            <AlertDialog>
+                              <AlertDialogTrigger asChild>
+                                <Button
+                                  variant="default"
+                                  size="sm"
+                                  disabled={completing === booking.id}
+                                >
+                                  <CheckCircle className="h-4 w-4 mr-1" />
+                                  {completing === booking.id ? 'Completing...' : 'Complete Ride'}
+                                </Button>
+                              </AlertDialogTrigger>
+                              <AlertDialogContent>
+                                <AlertDialogHeader>
+                                  <AlertDialogTitle>Complete Ride?</AlertDialogTitle>
+                                  <AlertDialogDescription>
+                                    Have you reached your destination? Click confirm to mark this ride as completed.
+                                  </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                  <AlertDialogCancel>Not yet</AlertDialogCancel>
+                                  <AlertDialogAction onClick={() => handleCompleteBooking(booking.id)}>
+                                    Yes, complete ride
+                                  </AlertDialogAction>
+                                </AlertDialogFooter>
+                              </AlertDialogContent>
+                            </AlertDialog>
+                          </>
+                        )}
+                        {(booking.status === 'pending' || booking.status === 'confirmed') && (
+                          <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={cancelling === booking.id}
+                              >
+                                <XCircle className="h-4 w-4 mr-1" />
+                                {cancelling === booking.id ? 'Cancelling...' : 'Cancel'}
+                              </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                              <AlertDialogHeader>
+                                <AlertDialogTitle>Cancel Booking?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                  Are you sure you want to cancel this booking? This action cannot be undone.
+                                </AlertDialogDescription>
+                              </AlertDialogHeader>
+                              <AlertDialogFooter>
+                                <AlertDialogCancel>No, keep it</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleCancelBooking(booking.id)}>
+                                  Yes, cancel booking
+                                </AlertDialogAction>
+                              </AlertDialogFooter>
+                            </AlertDialogContent>
+                          </AlertDialog>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
