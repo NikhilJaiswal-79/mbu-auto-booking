@@ -77,22 +77,24 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
   const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
   return (
-    <div className="w-full">
+    <div className="w-full max-w-md mx-auto">
       {/* Calendar Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between mb-3">
         <Button
           variant="outline"
           size="icon"
+          className="h-8 w-8"
           onClick={previousMonth}
         >
           <ChevronLeft className="h-4 w-4" />
         </Button>
-        <h3 className="text-lg font-semibold">
+        <h3 className="text-base font-semibold">
           {monthNames[currentDate.getMonth()]} {currentDate.getFullYear()}
         </h3>
         <Button
           variant="outline"
           size="icon"
+          className="h-8 w-8"
           onClick={nextMonth}
         >
           <ChevronRight className="h-4 w-4" />
@@ -105,7 +107,7 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
         {dayNames.map(day => (
           <div
             key={day}
-            className="text-center text-sm font-medium text-muted-foreground py-2"
+            className="text-center text-xs font-medium text-muted-foreground py-1"
           >
             {day}
           </div>
@@ -127,9 +129,9 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
             <div
               key={day}
               className={`
-                aspect-square flex items-center justify-center rounded-md text-sm
-                ${today ? 'ring-2 ring-primary' : ''}
-                ${holiday ? 'bg-red-100 dark:bg-red-950 text-red-900 dark:text-red-100 font-semibold' : ''}
+                aspect-square flex items-center justify-center rounded text-xs
+                ${today ? 'ring-2 ring-primary font-semibold' : ''}
+                ${holiday ? 'bg-red-500 text-white font-semibold' : ''}
                 ${weekend && !holiday ? 'bg-muted text-muted-foreground' : ''}
                 ${!holiday && !weekend ? 'hover:bg-accent' : ''}
                 transition-colors cursor-pointer
@@ -143,17 +145,17 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
       </div>
 
       {/* Legend */}
-      <div className="mt-4 flex flex-wrap gap-4 text-xs">
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-red-100 dark:bg-red-950 border border-red-300 dark:border-red-800" />
+      <div className="mt-3 flex flex-wrap gap-3 text-xs">
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded bg-red-500" />
           <span>Holiday</span>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded bg-muted border border-border" />
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded bg-muted border border-border" />
           <span>Weekend</span>
         </div>
-        <div className="flex items-center gap-2">
-          <div className="w-4 h-4 rounded ring-2 ring-primary" />
+        <div className="flex items-center gap-1.5">
+          <div className="w-3 h-3 rounded ring-2 ring-primary" />
           <span>Today</span>
         </div>
       </div>

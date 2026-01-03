@@ -150,7 +150,7 @@ export default function TimetableManagement() {
           .from('timetables')
           .upsert({
             student_id: user.id,
-            classes: data.classes,
+            timetable_data: data.classes,
             updated_at: new Date().toISOString(),
           });
 

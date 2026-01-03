@@ -150,7 +150,11 @@
   - [x] Change edge function response from {timetable} to {classes}
   - [x] Add holiday calendar view component
   - [x] Display holidays in visual calendar format
-  - [ ] User should test holiday upload and timetable extraction with all fixes
+  - [x] Fix timetable save error (Failed to save timetable)
+  - [x] Change database column from 'classes' to 'timetable_data'
+  - [x] Reduce holiday calendar size (max-w-md, centered)
+  - [x] Make all holidays consistent red color (bg-red-500)
+  - [ ] User should test timetable extraction and holiday calendar with all fixes
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -220,6 +224,9 @@
 - **DUPLICATE DATES FIXED:** Added deduplication logic to prevent duplicate holiday dates from being inserted! ✅
 - **TIMETABLE EXTRACTION FIXED:** Changed edge function response from {timetable} to {classes} to match frontend expectations! ✅
 - **HOLIDAY CALENDAR ADDED:** Created visual calendar component to display holidays in calendar format with color coding! ✅
+- **TIMETABLE SAVE FIXED:** Changed database column from 'classes' to 'timetable_data' to match schema! ✅
+- **CALENDAR SIZE REDUCED:** Holiday calendar now max 448px width, centered, with smaller text and spacing! ✅
+- **HOLIDAY COLOR CONSISTENT:** All holidays now use solid red (bg-red-500) in both light and dark mode! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 
