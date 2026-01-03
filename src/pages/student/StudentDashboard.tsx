@@ -12,6 +12,7 @@ import { toast } from 'sonner';
 import Chat from '@/components/Chat';
 import { supabase } from '@/db/supabase';
 import WeatherCard from '@/components/WeatherCard';
+import VideoBackground from '@/components/ui/VideoBackground';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -161,8 +162,9 @@ export default function StudentDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
-      <div className="container py-8 space-y-8">
+    <div className="min-h-screen relative">
+      <VideoBackground theme="dashboard" overlayOpacity={0.7} />
+      <div className="container py-8 space-y-8 relative z-10">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-3xl font-bold">Welcome, {profile?.full_name}!</h1>

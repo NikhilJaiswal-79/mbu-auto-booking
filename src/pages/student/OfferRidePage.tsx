@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import VideoBackground from '@/components/ui/VideoBackground';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -80,7 +81,9 @@ export default function OfferRidePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-background to-green-50 dark:from-green-950/20 dark:via-background dark:to-green-950/20">
+    <div className="min-h-screen dark: dark: dark: relative">
+      <VideoBackground theme="booking" overlayOpacity={0.7} />
+      <div className="container mx-auto py-8 px-4 relative z-10">
       <div className="container py-8 max-w-2xl">
         <Button
           variant="ghost"
@@ -210,6 +213,7 @@ export default function OfferRidePage() {
           </CardContent>
         </Card>
       </div>
+    </div>
     </div>
   );
 }

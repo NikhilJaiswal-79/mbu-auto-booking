@@ -100,7 +100,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
       {/* Animated Background with transportation theme colors */}
-      <VideoBackground overlayOpacity={0.5} />
+      <VideoBackground theme="login" overlayOpacity={0.5} />
       
       {/* Content - positioned above background */}
       <Card className="w-full max-w-md relative z-10 bg-card/95 backdrop-blur-sm">

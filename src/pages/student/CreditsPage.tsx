@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import VideoBackground from '@/components/ui/VideoBackground';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -42,7 +43,9 @@ export default function CreditsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
+    <div className="min-h-screen relative">
+      <VideoBackground theme="payment" overlayOpacity={0.7} />
+      <div className="container mx-auto py-8 px-4 relative z-10">
       <div className="container py-8 max-w-6xl">
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold mb-4">Purchase Ride Credits</h1>
@@ -114,6 +117,7 @@ export default function CreditsPage() {
           </CardContent>
         </Card>
       </div>
+    </div>
     </div>
   );
 }

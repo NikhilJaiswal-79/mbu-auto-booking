@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import VideoBackground from '@/components/ui/VideoBackground';
 import { useAuth } from '@/contexts/AuthContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -60,7 +61,9 @@ export default function StudentProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-primary/5 via-background to-accent/5">
+    <div className="min-h-screen relative">
+      <VideoBackground theme="profile" overlayOpacity={0.7} />
+      <div className="container mx-auto py-8 px-4 relative z-10">
       <div className="container py-8 max-w-2xl">
         <Card>
           <CardHeader>
@@ -139,6 +142,7 @@ export default function StudentProfilePage() {
           </CardContent>
         </Card>
       </div>
+    </div>
     </div>
   );
 }

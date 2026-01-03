@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { getTimetable, saveTimetable, getAutoBookingSettings, saveAutoBookingSettings, getStudentLeaves, addStudentLeave, deleteStudentLeave, getHolidays, addHolidays } from '@/db/api';
 import { supabase } from '@/db/supabase';
 import HolidayCalendar from '@/components/HolidayCalendar';
+import VideoBackground from '@/components/ui/VideoBackground';
 
 export default function TimetableManagement() {
   const { user, profile } = useAuth();
@@ -486,7 +487,9 @@ export default function TimetableManagement() {
   };
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="min-h-screen relative">
+      <VideoBackground theme="dashboard" overlayOpacity={0.7} />
+      <div className="container mx-auto py-8 px-4 relative z-10">
       <div className="max-w-4xl mx-auto">
         <div className="mb-6">
           <h1 className="text-3xl font-bold">Timetable & Auto-Booking</h1>
@@ -872,6 +875,7 @@ export default function TimetableManagement() {
             </Card>
           </TabsContent>
         </Tabs>
+      </div>
       </div>
     </div>
   );
