@@ -20,65 +20,73 @@ const themeConfigs = {
   login: {
     gradient: 'from-blue-600 via-blue-700 to-orange-600',
     shapes: [
-      { color: 'bg-blue-500/20', position: 'top-1/4 left-1/4', animation: 'animate-float-slow' },
-      { color: 'bg-orange-500/20', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slower' },
-      { color: 'bg-blue-400/10', position: 'top-1/2 left-1/2', animation: 'animate-float' },
+      { color: 'bg-blue-500/30', position: 'top-1/4 left-1/4', animation: 'animate-float-slow' },
+      { color: 'bg-orange-500/30', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-blue-400/20', position: 'top-1/2 left-1/2', animation: 'animate-float' },
+      { color: 'bg-orange-400/25', position: 'bottom-1/3 left-1/3', animation: 'animate-pulse-glow' },
     ]
   },
   dashboard: {
     gradient: 'from-blue-600 via-purple-600 to-blue-700',
     shapes: [
-      { color: 'bg-blue-500/20', position: 'top-1/3 left-1/4', animation: 'animate-float' },
-      { color: 'bg-purple-500/20', position: 'bottom-1/3 right-1/3', animation: 'animate-float-slow' },
-      { color: 'bg-indigo-400/15', position: 'top-2/3 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-blue-500/30', position: 'top-1/3 left-1/4', animation: 'animate-float' },
+      { color: 'bg-purple-500/30', position: 'bottom-1/3 right-1/3', animation: 'animate-float-slow' },
+      { color: 'bg-indigo-400/25', position: 'top-2/3 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-purple-400/20', position: 'bottom-1/2 left-1/2', animation: 'animate-pulse-glow' },
     ]
   },
   booking: {
     gradient: 'from-green-600 via-teal-600 to-blue-600',
     shapes: [
-      { color: 'bg-green-500/20', position: 'top-1/4 right-1/4', animation: 'animate-float-slower' },
-      { color: 'bg-blue-500/20', position: 'bottom-1/3 left-1/4', animation: 'animate-float' },
-      { color: 'bg-teal-400/15', position: 'top-1/2 left-1/3', animation: 'animate-float-slow' },
+      { color: 'bg-green-500/30', position: 'top-1/4 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-blue-500/30', position: 'bottom-1/3 left-1/4', animation: 'animate-float' },
+      { color: 'bg-teal-400/25', position: 'top-1/2 left-1/3', animation: 'animate-float-slow' },
+      { color: 'bg-green-400/20', position: 'bottom-1/2 right-1/3', animation: 'animate-pulse-glow' },
     ]
   },
   payment: {
     gradient: 'from-purple-600 via-pink-600 to-purple-700',
     shapes: [
-      { color: 'bg-purple-500/20', position: 'top-1/4 left-1/3', animation: 'animate-float' },
-      { color: 'bg-pink-500/20', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slower' },
-      { color: 'bg-fuchsia-400/15', position: 'top-2/3 left-1/4', animation: 'animate-float-slow' },
+      { color: 'bg-purple-500/30', position: 'top-1/4 left-1/3', animation: 'animate-float' },
+      { color: 'bg-pink-500/30', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-fuchsia-400/25', position: 'top-2/3 left-1/4', animation: 'animate-float-slow' },
+      { color: 'bg-pink-400/20', position: 'bottom-1/2 left-1/2', animation: 'animate-pulse-glow' },
     ]
   },
   profile: {
     gradient: 'from-teal-600 via-cyan-600 to-blue-600',
     shapes: [
-      { color: 'bg-teal-500/20', position: 'top-1/3 right-1/3', animation: 'animate-float-slow' },
-      { color: 'bg-cyan-500/20', position: 'bottom-1/4 left-1/4', animation: 'animate-float' },
-      { color: 'bg-blue-400/15', position: 'top-1/2 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-teal-500/30', position: 'top-1/3 right-1/3', animation: 'animate-float-slow' },
+      { color: 'bg-cyan-500/30', position: 'bottom-1/4 left-1/4', animation: 'animate-float' },
+      { color: 'bg-blue-400/25', position: 'top-1/2 right-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-cyan-400/20', position: 'bottom-1/3 right-1/2', animation: 'animate-pulse-glow' },
     ]
   },
   history: {
     gradient: 'from-indigo-600 via-blue-600 to-indigo-700',
     shapes: [
-      { color: 'bg-indigo-500/20', position: 'top-1/4 left-1/4', animation: 'animate-float-slower' },
-      { color: 'bg-blue-500/20', position: 'bottom-1/3 right-1/3', animation: 'animate-float-slow' },
-      { color: 'bg-violet-400/15', position: 'top-2/3 left-1/3', animation: 'animate-float' },
+      { color: 'bg-indigo-500/30', position: 'top-1/4 left-1/4', animation: 'animate-float-slower' },
+      { color: 'bg-blue-500/30', position: 'bottom-1/3 right-1/3', animation: 'animate-float-slow' },
+      { color: 'bg-violet-400/25', position: 'top-2/3 left-1/3', animation: 'animate-float' },
+      { color: 'bg-indigo-400/20', position: 'bottom-1/2 left-1/2', animation: 'animate-pulse-glow' },
     ]
   },
   driver: {
     gradient: 'from-orange-600 via-red-600 to-orange-700',
     shapes: [
-      { color: 'bg-orange-500/20', position: 'top-1/3 left-1/3', animation: 'animate-float' },
-      { color: 'bg-red-500/20', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slow' },
-      { color: 'bg-amber-400/15', position: 'top-1/2 right-1/3', animation: 'animate-float-slower' },
+      { color: 'bg-orange-500/30', position: 'top-1/3 left-1/3', animation: 'animate-float' },
+      { color: 'bg-red-500/30', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slow' },
+      { color: 'bg-amber-400/25', position: 'top-1/2 right-1/3', animation: 'animate-float-slower' },
+      { color: 'bg-orange-400/20', position: 'bottom-1/3 left-1/2', animation: 'animate-pulse-glow' },
     ]
   },
   neutral: {
     gradient: 'from-gray-700 via-slate-700 to-gray-800',
     shapes: [
-      { color: 'bg-gray-500/15', position: 'top-1/4 left-1/4', animation: 'animate-float-slow' },
-      { color: 'bg-slate-500/15', position: 'bottom-1/3 right-1/3', animation: 'animate-float-slower' },
-      { color: 'bg-zinc-400/10', position: 'top-1/2 left-1/2', animation: 'animate-float' },
+      { color: 'bg-gray-500/25', position: 'top-1/4 left-1/4', animation: 'animate-float-slow' },
+      { color: 'bg-slate-500/25', position: 'bottom-1/3 right-1/3', animation: 'animate-float-slower' },
+      { color: 'bg-zinc-400/20', position: 'top-1/2 left-1/2', animation: 'animate-float' },
+      { color: 'bg-gray-400/15', position: 'bottom-1/2 right-1/2', animation: 'animate-pulse-glow' },
     ]
   }
 };

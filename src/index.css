@@ -91,59 +91,93 @@ All colors MUST be HSL.
 }
 
 @layer utilities {
+  /* Fast gradient animation - clearly visible dynamic background */
   @keyframes gradient-shift {
-    0%, 100% {
+    0% {
       background-position: 0% 50%;
     }
-    50% {
+    25% {
       background-position: 100% 50%;
+    }
+    50% {
+      background-position: 100% 100%;
+    }
+    75% {
+      background-position: 0% 100%;
+    }
+    100% {
+      background-position: 0% 50%;
     }
   }
 
+  /* Faster floating shapes for more dynamic effect */
   @keyframes float {
     0%, 100% {
-      transform: translate(0, 0) scale(1);
+      transform: translate(0, 0) scale(1) rotate(0deg);
     }
-    33% {
-      transform: translate(30px, -30px) scale(1.1);
+    25% {
+      transform: translate(40px, -40px) scale(1.2) rotate(90deg);
     }
-    66% {
-      transform: translate(-20px, 20px) scale(0.9);
+    50% {
+      transform: translate(0, -60px) scale(0.9) rotate(180deg);
+    }
+    75% {
+      transform: translate(-40px, -20px) scale(1.1) rotate(270deg);
     }
   }
 
   @keyframes float-slow {
     0%, 100% {
-      transform: translate(0, 0) scale(1);
+      transform: translate(0, 0) scale(1) rotate(0deg);
     }
-    50% {
-      transform: translate(-40px, 40px) scale(1.15);
+    33% {
+      transform: translate(-50px, 50px) scale(1.25) rotate(120deg);
+    }
+    66% {
+      transform: translate(50px, -30px) scale(0.85) rotate(240deg);
     }
   }
 
   @keyframes float-slower {
     0%, 100% {
-      transform: translate(0, 0) scale(1);
+      transform: translate(0, 0) scale(1) rotate(0deg);
     }
     50% {
-      transform: translate(50px, -50px) scale(0.85);
+      transform: translate(60px, -60px) scale(0.8) rotate(180deg);
     }
   }
 
+  /* Pulse animation for extra dynamism */
+  @keyframes pulse-glow {
+    0%, 100% {
+      opacity: 0.3;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.6;
+      transform: scale(1.1);
+    }
+  }
+
+  /* Much faster animations - 3-5 seconds instead of 15-30 */
   .animate-gradient-shift {
-    background-size: 200% 200%;
-    animation: gradient-shift 15s ease infinite;
+    background-size: 400% 400%;
+    animation: gradient-shift 5s ease-in-out infinite;
   }
 
   .animate-float {
-    animation: float 20s ease-in-out infinite;
+    animation: float 8s ease-in-out infinite;
   }
 
   .animate-float-slow {
-    animation: float-slow 25s ease-in-out infinite;
+    animation: float-slow 10s ease-in-out infinite;
   }
 
   .animate-float-slower {
-    animation: float-slower 30s ease-in-out infinite;
+    animation: float-slower 12s ease-in-out infinite;
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 4s ease-in-out infinite;
   }
 }

@@ -2,14 +2,87 @@
 
 ## What's New? (Latest Updates)
 
-### 1. ✅ Cancel Booking
+### 1. ✅ Fast Animated Backgrounds
+- **5-second gradient animations** (clearly visible dynamic backgrounds)
+- **8-12 second shape animations** with rotation and pulse effects
+- **4 animated shapes per page** for maximum visual impact
+- **8 different color themes** for different page types
+
+### 2. ✅ Cancel Booking
 Students can now cancel their pending or confirmed bookings with a confirmation dialog.
 
-### 2. ✅ Dark Mode
+### 3. ✅ Dark Mode
 Toggle between Light, Dark, and System themes using the sun/moon icon in the header.
 
-### 3. ✅ Better Error Handling
+### 4. ✅ Better Error Handling
 Improved error messages when a booking is already accepted by another driver, with automatic refresh.
+
+---
+
+## 🎨 Background Animation Details
+
+### Speed Settings (Now Much Faster!)
+- **Gradient shift**: 5 seconds (was 15s) - **3x faster!**
+- **Float animations**: 8-12 seconds (was 20-30s) - **2-3x faster!**
+- **Pulse glow**: 4 seconds (new feature!)
+
+### Visibility Improvements
+- ✅ Increased shape opacity (30% instead of 20%)
+- ✅ Added 4th shape with pulse animation to each theme
+- ✅ Added rotation animations (0-360 degrees)
+- ✅ Larger background size (400% instead of 200%)
+- ✅ More keyframes for smoother, more visible transitions
+
+### How to Make Even Faster
+
+Edit `/src/index.css` line 163-182:
+
+```css
+/* Current: 5 seconds */
+.animate-gradient-shift {
+  animation: gradient-shift 5s ease-in-out infinite;
+}
+
+/* Make faster: 3 seconds */
+.animate-gradient-shift {
+  animation: gradient-shift 3s ease-in-out infinite;
+}
+
+/* Make slower: 10 seconds */
+.animate-gradient-shift {
+  animation: gradient-shift 10s ease-in-out infinite;
+}
+```
+
+---
+
+## 🔐 Google Authentication Setup
+
+### Quick Answer: You Need to Set It Up Manually (5-10 minutes)
+
+**The code is ready** - I've already implemented Google Sign-In in your app. You just need to enable it in Supabase.
+
+### Option 1: Quick Setup (For Testing)
+1. Go to [Supabase Dashboard](https://supabase.com/dashboard)
+2. Select your project
+3. Go to **Authentication** → **Providers**
+4. Click **Google**
+5. Toggle **"Enable Google provider"** to ON
+6. Choose: **"Use Supabase's Google OAuth credentials"**
+7. Click **Save**
+8. ✅ Done! Google Sign-In works immediately
+
+### Option 2: Production Setup (Your Own Credentials)
+See detailed guide: `GOOGLE_AUTH_SETUP_GUIDE.md`
+
+### Alternative: Use Email/Password (Works Now!)
+No setup needed - just sign up with email and password:
+1. Open app: `http://localhost:5173`
+2. Click **"Sign Up"** tab
+3. Enter email: `student@test.com`
+4. Enter password: `test123`
+5. Click **"Sign Up"**
+6. Sign in and start using!
 
 ---
 
