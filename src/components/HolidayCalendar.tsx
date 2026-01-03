@@ -131,12 +131,11 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
               className={`
                 aspect-square flex items-center justify-center rounded text-xs
                 ${today ? 'ring-2 ring-primary font-semibold' : ''}
-                ${holiday ? 'bg-red-500 text-white font-semibold' : ''}
-                ${weekend && !holiday ? 'bg-muted text-muted-foreground' : ''}
+                ${holiday || weekend ? 'bg-green-500 text-white font-semibold' : ''}
                 ${!holiday && !weekend ? 'hover:bg-accent' : ''}
                 transition-colors cursor-pointer
               `}
-              title={holiday ? getHolidayName(new Date(currentDate.getFullYear(), currentDate.getMonth(), day)) : ''}
+              title={holiday ? getHolidayName(new Date(currentDate.getFullYear(), currentDate.getMonth(), day)) : weekend ? 'Weekend' : ''}
             >
               {day}
             </div>
@@ -147,12 +146,8 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
       {/* Legend */}
       <div className="mt-3 flex flex-wrap gap-3 text-xs">
         <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded bg-red-500" />
-          <span>Holiday</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <div className="w-3 h-3 rounded bg-muted border border-border" />
-          <span>Weekend</span>
+          <div className="w-3 h-3 rounded bg-green-500" />
+          <span>Holiday / Weekend</span>
         </div>
         <div className="flex items-center gap-1.5">
           <div className="w-3 h-3 rounded ring-2 ring-primary" />

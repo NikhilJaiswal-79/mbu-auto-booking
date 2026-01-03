@@ -512,21 +512,31 @@ export default function TimetableManagement() {
                       <FileText className="h-4 w-4" />
                       Extracted Timetable
                     </h3>
-                    <div className="grid gap-3">
+                    <div className="grid gap-4">
                       {timetable.timetable_data.map((day: any, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                          <div className="font-medium">{getDayName(day.day)}</div>
-                          <div className="flex items-center gap-4 text-sm">
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-muted-foreground" />
-                              <span>First Class: {day.first_class_time}</span>
+                        <Card key={index}>
+                          <CardContent className="pt-6">
+                            <div className="flex items-center gap-3 mb-4">
+                              <div className="flex items-center justify-center w-6 h-6 rounded bg-green-500 text-white">
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                                </svg>
+                              </div>
+                              <span className="text-lg font-semibold">{getDayName(day.day)}</span>
                             </div>
-                            <div className="flex items-center gap-2">
-                              <Clock className="h-4 w-4 text-muted-foreground" />
-                              <span>Last Class: {day.last_class_time}</span>
+                            <div className="flex items-center gap-4">
+                              <div className="flex-1 bg-muted rounded-lg p-4 flex items-center gap-3">
+                                <Clock className="h-5 w-5 text-muted-foreground" />
+                                <span className="text-base font-medium">{day.first_class_time}</span>
+                              </div>
+                              <span className="text-muted-foreground">-</span>
+                              <div className="flex-1 bg-muted rounded-lg p-4 flex items-center gap-3">
+                                <Clock className="h-5 w-5 text-muted-foreground" />
+                                <span className="text-base font-medium">{day.last_class_time}</span>
+                              </div>
                             </div>
-                          </div>
-                        </div>
+                          </CardContent>
+                        </Card>
                       ))}
                     </div>
                   </div>

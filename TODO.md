@@ -154,6 +154,9 @@
   - [x] Change database column from 'classes' to 'timetable_data'
   - [x] Reduce holiday calendar size (max-w-md, centered)
   - [x] Make all holidays consistent red color (bg-red-500)
+  - [x] Update timetable display format with checkboxes and time ranges
+  - [x] Change holiday and weekend colors to green (bg-green-500)
+  - [x] Update calendar legend to show unified green color
   - [ ] User should test timetable extraction and holiday calendar with all fixes
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -227,6 +230,8 @@
 - **TIMETABLE SAVE FIXED:** Changed database column from 'classes' to 'timetable_data' to match schema! ✅
 - **CALENDAR SIZE REDUCED:** Holiday calendar now max 448px width, centered, with smaller text and spacing! ✅
 - **HOLIDAY COLOR CONSISTENT:** All holidays now use solid red (bg-red-500) in both light and dark mode! ✅
+- **TIMETABLE DISPLAY UPDATED:** New card-based format with green checkboxes and time range display (start - end)! ✅
+- **CALENDAR COLORS UNIFIED:** Holidays and weekends now both use green color (bg-green-500) for consistency! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 
