@@ -25,14 +25,6 @@ const bookingSchema = z.object({
   scheduled_time: z.string().optional(),
 });
 
-// Helper function to display address type
-const getAddressTypeDisplay = (address: Address): string => {
-  if (address.address_type === 'other' && address.custom_address_type) {
-    return address.custom_address_type.toUpperCase();
-  }
-  return address.address_type.toUpperCase();
-};
-
 export default function BookRidePage() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
@@ -217,7 +209,7 @@ export default function BookRidePage() {
                             <SelectItem value={MBU_LOCATION}>MBU Campus</SelectItem>
                             {addresses.map((addr) => (
                               <SelectItem key={addr.id} value={addr.address_line}>
-                                {getAddressTypeDisplay(addr)} - {addr.address_line}
+                                {addr.address_type.toUpperCase()} - {addr.address_line}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -243,7 +235,7 @@ export default function BookRidePage() {
                             <SelectItem value={MBU_LOCATION}>MBU Campus</SelectItem>
                             {addresses.map((addr) => (
                               <SelectItem key={addr.id} value={addr.address_line}>
-                                {getAddressTypeDisplay(addr)} - {addr.address_line}
+                                {addr.address_type.toUpperCase()} - {addr.address_line}
                               </SelectItem>
                             ))}
                           </SelectContent>

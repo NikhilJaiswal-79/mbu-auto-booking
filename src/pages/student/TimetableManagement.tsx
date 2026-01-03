@@ -659,7 +659,7 @@ export default function TimetableManagement() {
                     <Label htmlFor="payment-method">Default Payment Method</Label>
                     <select
                       id="payment-method"
-                      className="w-full p-2 border rounded-md"
+                      className="w-full p-2 border rounded-md bg-background text-foreground border-border"
                       value={settings.default_payment_method}
                       onChange={(e) =>
                         setSettings({ ...settings, default_payment_method: e.target.value })

@@ -47,7 +47,6 @@ export default function CreditsPage() {
         credits_purchased: pkg.credits,
         credits_remaining: pkg.credits,
         amount: pkg.amount,
-        amount_paid: pkg.amount,
       });
       
       toast.success(`Successfully purchased ${pkg.credits} credits! They have been added to your account.`);

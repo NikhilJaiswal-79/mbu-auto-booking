@@ -74,7 +74,6 @@ export default function AddressesPage() {
       await createAddress({
         user_id: user.id,
         address_type: data.address_type,
-        custom_address_type: data.address_type === 'other' ? (data.custom_address_type || null) : null,
         address_line: data.address_line,
         landmark: data.landmark || null,
         is_default: addresses.length === 0,

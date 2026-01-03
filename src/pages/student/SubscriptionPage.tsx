@@ -49,15 +49,12 @@ export default function SubscriptionPage() {
       // Actually create subscription in database
       await createSubscription({
         user_id: user.id,
-        plan_type: `${plan.duration}_month`,
         plan_name: plan.name,
         price: plan.price,
         duration_months: plan.duration,
         home_address_id: null,
         start_date: startDate.toISOString().split('T')[0],
         end_date: endDate.toISOString().split('T')[0],
-        amount_paid: plan.price,
-        status: 'active',
         is_active: true,
       });
       
