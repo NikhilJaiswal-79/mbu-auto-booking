@@ -11,6 +11,7 @@ import type { BookingWithDetails, Subscription } from '@/types';
 import { toast } from 'sonner';
 import Chat from '@/components/Chat';
 import { supabase } from '@/db/supabase';
+import WeatherCard from '@/components/WeatherCard';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -178,6 +179,9 @@ export default function StudentDashboard() {
             </Button>
           </div>
         </div>
+
+        {/* Weather Card */}
+        <WeatherCard />
 
         <div className="grid gap-6 md:grid-cols-3">
           <Card>
