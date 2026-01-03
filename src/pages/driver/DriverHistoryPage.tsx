@@ -6,6 +6,7 @@ import { getDriverBookings } from '@/db/api';
 import type { BookingWithDetails } from '@/types';
 import { toast } from 'sonner';
 import { MapPin, Clock, CreditCard } from 'lucide-react';
+import VideoBackground from '@/components/ui/VideoBackground';
 
 export default function DriverHistoryPage() {
   const { user } = useAuth();
@@ -58,8 +59,9 @@ export default function DriverHistoryPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/5 via-background to-primary/5">
-      <div className="container py-8 max-w-4xl">
+    <div className="min-h-screen relative">
+      <VideoBackground theme="history" overlayOpacity={0.7} />
+      <div className="container py-8 max-w-4xl relative z-10">
         <div className="mb-8">
           <h1 className="text-3xl font-bold">Ride History</h1>
           <p className="text-muted-foreground">View all your completed rides</p>

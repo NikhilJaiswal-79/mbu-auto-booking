@@ -541,18 +541,6 @@ export default function TimetableManagement() {
                   </div>
                 </div>
 
-                {/* Test API Connection Button */}
-                <div className="flex justify-end">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={handleTestGeminiConnection}
-                    disabled={loading}
-                  >
-                    Test API Connection
-                  </Button>
-                </div>
-
                 <div className="border-2 border-dashed rounded-lg p-8 text-center">
                   <Upload className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
                   <Label htmlFor="timetable-upload" className="cursor-pointer">

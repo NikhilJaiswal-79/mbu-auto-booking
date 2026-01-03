@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Car, User, LogOut } from 'lucide-react';
-import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function Header() {
   const { user, profile, signOut } = useAuth();
@@ -37,7 +36,6 @@ export default function Header() {
         </Link>
 
         <div className="flex items-center gap-2">
-          <ThemeToggle />
           {user && profile ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

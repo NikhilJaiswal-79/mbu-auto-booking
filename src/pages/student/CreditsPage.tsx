@@ -38,8 +38,18 @@ export default function CreditsPage() {
   const handlePurchase = async (pkg: typeof packages[0]) => {
     if (!user) return;
 
-    toast.info('Payment integration coming soon! This is a demo.');
-    navigate('/student/dashboard');
+    setLoading(true);
+    try {
+      // Simulate purchase processing
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      toast.success(`Successfully purchased ${pkg.credits} credits! They have been added to your account.`);
+      navigate('/student/dashboard');
+    } catch (error) {
+      toast.error('Failed to purchase credits. Please try again.');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

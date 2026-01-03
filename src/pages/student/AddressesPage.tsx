@@ -16,8 +16,17 @@ import { Home, Plus, Trash2 } from 'lucide-react';
 
 const addressSchema = z.object({
   address_type: z.enum(['home', 'hostel', 'relative', 'other']),
+  custom_address_type: z.string().optional(),
   address_line: z.string().min(10, 'Address must be at least 10 characters'),
   landmark: z.string().optional(),
+}).refine((data) => {
+  if (data.address_type === 'other' && !data.custom_address_type) {
+    return false;
+  }
+  return true;
+}, {
+  message: 'Please enter a name for this address type',
+  path: ['custom_address_type'],
 });
 
 export default function AddressesPage() {
@@ -30,10 +39,13 @@ export default function AddressesPage() {
     resolver: zodResolver(addressSchema),
     defaultValues: {
       address_type: 'home' as AddressType,
+      custom_address_type: '',
       address_line: '',
       landmark: '',
     },
   });
+
+  const selectedAddressType = form.watch('address_type');
 
   useEffect(() => {
     if (!user) return;
@@ -141,6 +153,21 @@ export default function AddressesPage() {
                       </FormItem>
                     )}
                   />
+                  {selectedAddressType === 'other' && (
+                    <FormField
+                      control={form.control}
+                      name="custom_address_type"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Address Type Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., Office, Friend's Place, etc." {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                   <FormField
                     control={form.control}
                     name="address_line"

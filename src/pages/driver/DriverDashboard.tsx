@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { MapPin, Clock, CreditCard, CheckCircle, XCircle, History, RefreshCw, MessageCircle, Phone, User } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import Chat from '@/components/Chat';
+import VideoBackground from '@/components/ui/VideoBackground';
 
 export default function DriverDashboard() {
   const { user, profile } = useAuth();
@@ -138,8 +139,9 @@ export default function DriverDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-accent/5 via-background to-primary/5">
-      <div className="container py-8 space-y-8">
+    <div className="min-h-screen relative">
+      <VideoBackground theme="driver" overlayOpacity={0.7} />
+      <div className="container py-8 space-y-8 relative z-10">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h1 className="text-3xl font-bold">Driver Dashboard</h1>
@@ -364,7 +366,6 @@ export default function DriverDashboard() {
             )}
           </CardContent>
         </Card>
-      </div>
 
       {/* Chat Component */}
       {chatBookingId && (() => {
@@ -382,6 +383,7 @@ export default function DriverDashboard() {
           />
         );
       })()}
+      </div>
     </div>
   );
 }

@@ -40,7 +40,7 @@ function RootRedirect() {
 
 const App: React.FC = () => {
   return (
-    <ThemeProvider defaultTheme="system" storageKey="mbu-auto-theme">
+    <ThemeProvider defaultTheme="dark" storageKey="mbu-auto-theme">
       <Router>
         <AuthProvider>
           <RouteGuard>
