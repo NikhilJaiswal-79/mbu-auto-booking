@@ -18,6 +18,8 @@ export default function TimetableManagement() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [timetable, setTimetable] = useState<any>(null);
+  const [editingTimetable, setEditingTimetable] = useState(false);
+  const [editedTimetableData, setEditedTimetableData] = useState<any[]>([]);
   const [settings, setSettings] = useState({
     morning_offset_minutes: 30,
     evening_offset_minutes: 15,
@@ -486,6 +488,85 @@ export default function TimetableManagement() {
     return `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
   };
 
+  // Start editing timetable
+  const handleEditTimetable = () => {
+    setEditingTimetable(true);
+    setEditedTimetableData(processTimetableByDay());
+  };
+
+  // Cancel editing
+  const handleCancelEdit = () => {
+    setEditingTimetable(false);
+    setEditedTimetableData([]);
+  };
+
+  // Update time in edited data
+  const handleTimeChange = (dayIndex: number, field: 'first_class_time' | 'last_class_time', value: string) => {
+    const updated = [...editedTimetableData];
+    updated[dayIndex][field] = value;
+    setEditedTimetableData(updated);
+  };
+
+  // Save edited timetable
+  const handleSaveTimetable = async () => {
+    if (!user) return;
+
+    try {
+      setLoading(true);
+
+      // Convert back to class format
+      const updatedClasses: any[] = [];
+      editedTimetableData.forEach(dayData => {
+        // Parse times back to 24h format
+        const parseTime = (time12h: string) => {
+          const match = time12h.match(/(\d+):(\d+)\s*(AM|PM)/i);
+          if (!match) return '00:00';
+          
+          let hours = parseInt(match[1]);
+          const minutes = match[2];
+          const ampm = match[3].toUpperCase();
+          
+          if (ampm === 'PM' && hours !== 12) hours += 12;
+          if (ampm === 'AM' && hours === 12) hours = 0;
+          
+          return `${hours.toString().padStart(2, '0')}:${minutes}`;
+        };
+
+        const startTime = parseTime(dayData.first_class_time);
+        const endTime = parseTime(dayData.last_class_time);
+
+        updatedClasses.push({
+          day: dayData.day,
+          startTime,
+          endTime,
+          subject: 'Classes',
+        });
+      });
+
+      // Save to database
+      const { error } = await supabase
+        .from('timetables')
+        .update({
+          timetable_data: updatedClasses,
+          updated_at: new Date().toISOString(),
+        })
+        .eq('student_id', user.id);
+
+      if (error) throw error;
+
+      toast.success('Timetable updated successfully!');
+      await loadData();
+      setEditingTimetable(false);
+      setEditedTimetableData([]);
+    } catch (error) {
+      console.error('Failed to save timetable:', error);
+      toast.error('Failed to save timetable');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
   return (
     <div className="min-h-screen relative">
       <VideoBackground theme="dashboard" overlayOpacity={0.7} />
@@ -562,36 +643,119 @@ export default function TimetableManagement() {
                 </div>
 
                 {loading && (
-                  <div className="text-center py-4">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    <p className="text-sm text-muted-foreground mt-2">Extracting timetable...</p>
+                  <div className="flex flex-col items-center justify-center py-8 px-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <div className="relative">
+                      <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary/20 border-t-primary"></div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <FileText className="h-6 w-6 text-primary animate-pulse" />
+                      </div>
+                    </div>
+                    <p className="text-base font-semibold text-foreground mt-4">AI is analyzing your timetable...</p>
+                    <p className="text-sm text-muted-foreground mt-1">This may take 10-30 seconds</p>
                   </div>
                 )}
 
                 {timetable && timetable.timetable_data && (
                   <div className="space-y-4">
-                    <h3 className="font-semibold flex items-center gap-2">
-                      <FileText className="h-4 w-4" />
-                      Extracted Timetable
-                    </h3>
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold flex items-center gap-2">
+                        <FileText className="h-4 w-4" />
+                        Extracted Timetable
+                      </h3>
+                      {!editingTimetable && (
+                        <Button onClick={handleEditTimetable} variant="outline" size="sm">
+                          Edit Timings
+                        </Button>
+                      )}
+                      {editingTimetable && (
+                        <div className="flex gap-2">
+                          <Button onClick={handleSaveTimetable} size="sm" disabled={loading}>
+                            Save Changes
+                          </Button>
+                          <Button onClick={handleCancelEdit} variant="outline" size="sm" disabled={loading}>
+                            Cancel
+                          </Button>
+                        </div>
+                      )}
+                    </div>
                     <div className="grid gap-4">
-                      {processTimetableByDay().map((day: any, index: number) => (
+                      {(editingTimetable ? editedTimetableData : processTimetableByDay()).map((day: any, index: number) => (
                         <Card key={index}>
                           <CardContent className="pt-6">
                             <div className="flex items-center gap-3 mb-4">
                               <span className="text-lg font-semibold">{getDayName(day.day)}</span>
                             </div>
-                            <div className="flex items-center gap-4">
-                              <div className="flex-1 bg-muted rounded-lg p-4 flex items-center gap-3">
-                                <Clock className="h-5 w-5 text-muted-foreground" />
-                                <span className="text-base font-medium">{day.first_class_time}</span>
+                            {editingTimetable ? (
+                              <div className="flex items-center gap-4">
+                                <div className="flex-1">
+                                  <Label className="text-xs text-muted-foreground mb-1 block">First Class</Label>
+                                  <Input
+                                    type="time"
+                                    value={day.first_class_time.match(/(\d+):(\d+)\s*(AM|PM)/i) ? 
+                                      (() => {
+                                        const match = day.first_class_time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+                                        if (!match) return '09:00';
+                                        let hours = parseInt(match[1]);
+                                        const minutes = match[2];
+                                        const ampm = match[3].toUpperCase();
+                                        if (ampm === 'PM' && hours !== 12) hours += 12;
+                                        if (ampm === 'AM' && hours === 12) hours = 0;
+                                        return `${hours.toString().padStart(2, '0')}:${minutes}`;
+                                      })() : '09:00'
+                                    }
+                                    onChange={(e) => {
+                                      const [hours, minutes] = e.target.value.split(':');
+                                      const hour = parseInt(hours);
+                                      const ampm = hour >= 12 ? 'PM' : 'AM';
+                                      const hour12 = hour % 12 || 12;
+                                      const formatted = `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+                                      handleTimeChange(index, 'first_class_time', formatted);
+                                    }}
+                                    className="w-full"
+                                  />
+                                </div>
+                                <span className="text-muted-foreground mt-6">-</span>
+                                <div className="flex-1">
+                                  <Label className="text-xs text-muted-foreground mb-1 block">Last Class</Label>
+                                  <Input
+                                    type="time"
+                                    value={day.last_class_time.match(/(\d+):(\d+)\s*(AM|PM)/i) ? 
+                                      (() => {
+                                        const match = day.last_class_time.match(/(\d+):(\d+)\s*(AM|PM)/i);
+                                        if (!match) return '17:00';
+                                        let hours = parseInt(match[1]);
+                                        const minutes = match[2];
+                                        const ampm = match[3].toUpperCase();
+                                        if (ampm === 'PM' && hours !== 12) hours += 12;
+                                        if (ampm === 'AM' && hours === 12) hours = 0;
+                                        return `${hours.toString().padStart(2, '0')}:${minutes}`;
+                                      })() : '17:00'
+                                    }
+                                    onChange={(e) => {
+                                      const [hours, minutes] = e.target.value.split(':');
+                                      const hour = parseInt(hours);
+                                      const ampm = hour >= 12 ? 'PM' : 'AM';
+                                      const hour12 = hour % 12 || 12;
+                                      const formatted = `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+                                      handleTimeChange(index, 'last_class_time', formatted);
+                                    }}
+                                    className="w-full"
+                                  />
+                                </div>
                               </div>
-                              <span className="text-muted-foreground">-</span>
-                              <div className="flex-1 bg-muted rounded-lg p-4 flex items-center gap-3">
-                                <Clock className="h-5 w-5 text-muted-foreground" />
-                                <span className="text-base font-medium">{day.last_class_time}</span>
+                            ) : (
+                              <div className="flex items-center gap-4">
+                                <div className="flex-1 bg-muted rounded-lg p-4 flex items-center gap-3">
+                                  <Clock className="h-5 w-5 text-muted-foreground" />
+                                  <span className="text-base font-medium">{day.first_class_time}</span>
+                                </div>
+                                <span className="text-muted-foreground">-</span>
+                                <div className="flex-1 bg-muted rounded-lg p-4 flex items-center gap-3">
+                                  <Clock className="h-5 w-5 text-muted-foreground" />
+                                  <span className="text-base font-medium">{day.last_class_time}</span>
+                                </div>
                               </div>
-                            </div>
+                            )}
                           </CardContent>
                         </Card>
                       ))}

@@ -336,6 +336,8 @@ export const purchaseCredits = async (credit: Omit<Credit, 'id' | 'created_at'>)
 };
 
 export const deductCredit = async (userId: string): Promise<void> => {
+  console.log('🔍 deductCredit called for user:', userId);
+  
   // Get the most recent credit record
   const { data: creditRecord, error: fetchError } = await supabase
     .from('credits')
@@ -345,9 +347,24 @@ export const deductCredit = async (userId: string): Promise<void> => {
     .limit(1)
     .maybeSingle();
 
-  if (fetchError) throw fetchError;
-  if (!creditRecord) throw new Error('No credit record found');
-  if (creditRecord.credits_remaining <= 0) throw new Error('Insufficient credits');
+  console.log('📊 Credit record fetched:', creditRecord);
+  console.log('❌ Fetch error:', fetchError);
+
+  if (fetchError) {
+    console.error('❌ Error fetching credit record:', fetchError);
+    throw fetchError;
+  }
+  if (!creditRecord) {
+    console.error('❌ No credit record found for user:', userId);
+    throw new Error('No credit record found');
+  }
+  if (creditRecord.credits_remaining <= 0) {
+    console.error('❌ Insufficient credits. Remaining:', creditRecord.credits_remaining);
+    throw new Error('Insufficient credits');
+  }
+
+  console.log('💳 Current credits:', creditRecord.credits_remaining);
+  console.log('💳 Deducting 1 credit...');
 
   // Deduct one credit
   const { error: updateError } = await supabase
@@ -355,7 +372,12 @@ export const deductCredit = async (userId: string): Promise<void> => {
     .update({ credits_remaining: creditRecord.credits_remaining - 1 })
     .eq('id', creditRecord.id);
 
-  if (updateError) throw updateError;
+  if (updateError) {
+    console.error('❌ Error updating credit record:', updateError);
+    throw updateError;
+  }
+
+  console.log('✅ Credit deducted successfully. New balance:', creditRecord.credits_remaining - 1);
 };
 
 // Timetable APIs

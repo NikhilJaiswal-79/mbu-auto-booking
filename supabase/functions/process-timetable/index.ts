@@ -72,6 +72,8 @@ Rules:
 - Day must be full day name (Monday, Tuesday, etc.)
 - Include all visible classes
 - If room number is not visible, use empty string
+- For Saturday: ONLY include if there are actual classes or exams (like CIAT, SEMESTER END THEORY EXAMINATIONS, etc.)
+- Do NOT include Saturday if it's marked as holiday or has no classes
 - Return ONLY the JSON array, no other text`,
                 },
                 {
