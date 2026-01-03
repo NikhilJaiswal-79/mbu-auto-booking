@@ -19,9 +19,6 @@ const studentSchema = z.object({
   mbu_id: z.string().min(5, 'MBU ID is required'),
   phone: z.string().min(10, 'Valid phone number required'),
   emergency_contact: z.string().min(10, 'Emergency contact required'),
-  gender: z.enum(['male', 'female', 'other'], {
-    required_error: 'Please select your gender',
-  }),
 });
 
 const driverSchema = z.object({
@@ -54,7 +51,6 @@ export default function RoleSelectionPage() {
       mbu_id: '',
       phone: '',
       emergency_contact: '',
-      gender: undefined,
     },
   });
 
@@ -110,7 +106,6 @@ export default function RoleSelectionPage() {
           role: 'driver',
           mbu_id: null,
           emergency_contact: null,
-          gender: null,
         });
       } else {
         console.log('Creating new profile');
@@ -121,7 +116,6 @@ export default function RoleSelectionPage() {
           role: 'driver',
           mbu_id: null,
           emergency_contact: null,
-          gender: null,
         });
       }
       await refreshProfile();
@@ -239,28 +233,6 @@ export default function RoleSelectionPage() {
                       <FormControl>
                         <Input placeholder="Enter your phone number" {...field} />
                       </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={studentForm.control}
-                  name="gender"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Gender</FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select your gender" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="male">Male</SelectItem>
-                          <SelectItem value="female">Female</SelectItem>
-                          <SelectItem value="other">Other</SelectItem>
-                        </SelectContent>
-                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}

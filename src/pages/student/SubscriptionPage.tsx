@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { createSubscription } from '@/db/api';
 
 const plans = [
   {
@@ -40,12 +41,30 @@ export default function SubscriptionPage() {
 
     setLoading(true);
     try {
-      // Simulate purchase processing
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Calculate start and end dates
+      const startDate = new Date();
+      const endDate = new Date();
+      endDate.setMonth(endDate.getMonth() + plan.duration);
+      
+      // Actually create subscription in database
+      await createSubscription({
+        user_id: user.id,
+        plan_type: `${plan.duration}_month`,
+        plan_name: plan.name,
+        price: plan.price,
+        duration_months: plan.duration,
+        home_address_id: null,
+        start_date: startDate.toISOString().split('T')[0],
+        end_date: endDate.toISOString().split('T')[0],
+        amount_paid: plan.price,
+        status: 'active',
+        is_active: true,
+      });
       
       toast.success(`Successfully purchased ${plan.name}! Your subscription is now active.`);
       navigate('/student/dashboard');
     } catch (error) {
+      console.error('Failed to purchase subscription:', error);
       toast.error('Failed to purchase subscription. Please try again.');
     } finally {
       setLoading(false);

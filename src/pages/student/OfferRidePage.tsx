@@ -50,12 +50,6 @@ export default function OfferRidePage() {
       return;
     }
 
-    if (!profile.gender) {
-      toast.error('Please update your profile with gender information');
-      navigate('/student/profile');
-      return;
-    }
-
     try {
       setLoading(true);
       // Use today's date as default

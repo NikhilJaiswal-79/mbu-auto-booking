@@ -7,7 +7,7 @@ export type BackgroundTheme =
   | 'payment'         // Purple to pink (premium & secure)
   | 'profile'         // Teal to cyan (calm & personal)
   | 'history'         // Indigo to blue (data & records)
-  | 'driver'          // Orange to red (energy & action)
+  | 'driver'          // Yellow to amber (gold & premium)
   | 'neutral';        // Gray to slate (minimal & clean)
 
 interface VideoBackgroundProps {
@@ -72,12 +72,12 @@ const themeConfigs = {
     ]
   },
   driver: {
-    gradient: 'from-orange-600 via-red-600 to-orange-700',
+    gradient: 'from-yellow-600 via-amber-600 to-yellow-700',
     shapes: [
-      { color: 'bg-orange-500/30', position: 'top-1/3 left-1/3', animation: 'animate-float' },
-      { color: 'bg-red-500/30', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slow' },
-      { color: 'bg-amber-400/25', position: 'top-1/2 right-1/3', animation: 'animate-float-slower' },
-      { color: 'bg-orange-400/20', position: 'bottom-1/3 left-1/2', animation: 'animate-pulse-glow' },
+      { color: 'bg-yellow-500/30', position: 'top-1/3 left-1/3', animation: 'animate-float' },
+      { color: 'bg-amber-500/30', position: 'bottom-1/4 right-1/4', animation: 'animate-float-slow' },
+      { color: 'bg-yellow-400/25', position: 'top-1/2 right-1/3', animation: 'animate-float-slower' },
+      { color: 'bg-amber-400/20', position: 'bottom-1/3 left-1/2', animation: 'animate-pulse-glow' },
     ]
   },
   neutral: {

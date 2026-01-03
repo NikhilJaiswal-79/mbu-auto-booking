@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CreditCard, Check } from 'lucide-react';
 import { toast } from 'sonner';
+import { purchaseCredits } from '@/db/api';
 
 const packages = [
   {
@@ -40,12 +41,19 @@ export default function CreditsPage() {
 
     setLoading(true);
     try {
-      // Simulate purchase processing
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      // Actually purchase credits in database
+      await purchaseCredits({
+        user_id: user.id,
+        credits_purchased: pkg.credits,
+        credits_remaining: pkg.credits,
+        amount: pkg.amount,
+        amount_paid: pkg.amount,
+      });
       
       toast.success(`Successfully purchased ${pkg.credits} credits! They have been added to your account.`);
       navigate('/student/dashboard');
     } catch (error) {
+      console.error('Failed to purchase credits:', error);
       toast.error('Failed to purchase credits. Please try again.');
     } finally {
       setLoading(false);

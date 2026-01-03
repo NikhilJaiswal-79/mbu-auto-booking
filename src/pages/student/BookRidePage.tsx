@@ -25,6 +25,14 @@ const bookingSchema = z.object({
   scheduled_time: z.string().optional(),
 });
 
+// Helper function to display address type
+const getAddressTypeDisplay = (address: Address): string => {
+  if (address.address_type === 'other' && address.custom_address_type) {
+    return address.custom_address_type.toUpperCase();
+  }
+  return address.address_type.toUpperCase();
+};
+
 export default function BookRidePage() {
   const { user, profile } = useAuth();
   const navigate = useNavigate();
@@ -209,7 +217,7 @@ export default function BookRidePage() {
                             <SelectItem value={MBU_LOCATION}>MBU Campus</SelectItem>
                             {addresses.map((addr) => (
                               <SelectItem key={addr.id} value={addr.address_line}>
-                                {addr.address_type.toUpperCase()} - {addr.address_line}
+                                {getAddressTypeDisplay(addr)} - {addr.address_line}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -235,7 +243,7 @@ export default function BookRidePage() {
                             <SelectItem value={MBU_LOCATION}>MBU Campus</SelectItem>
                             {addresses.map((addr) => (
                               <SelectItem key={addr.id} value={addr.address_line}>
-                                {addr.address_type.toUpperCase()} - {addr.address_line}
+                                {getAddressTypeDisplay(addr)} - {addr.address_line}
                               </SelectItem>
                             ))}
                           </SelectContent>
@@ -262,7 +270,7 @@ export default function BookRidePage() {
                             <RadioGroupItem value="subscription" id="subscription" className="peer sr-only" disabled={!hasSubscription} />
                             <Label
                               htmlFor="subscription"
-                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card text-card-foreground p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
                             >
                               <CreditCard className="mb-3 h-6 w-6" />
                               <span className="font-medium text-sm">Subscription</span>
@@ -272,7 +280,7 @@ export default function BookRidePage() {
                             <RadioGroupItem value="credits" id="credits" className="peer sr-only" disabled={credits <= 0} />
                             <Label
                               htmlFor="credits"
-                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card text-card-foreground p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
                             >
                               <CreditCard className="mb-3 h-6 w-6" />
                               <span className="font-medium text-sm">Credits ({credits})</span>
@@ -282,7 +290,7 @@ export default function BookRidePage() {
                             <RadioGroupItem value="cash" id="cash" className="peer sr-only" />
                             <Label
                               htmlFor="cash"
-                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
+                              className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card text-card-foreground p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer"
                             >
                               <CreditCard className="mb-3 h-6 w-6" />
                               <span className="font-medium text-sm">Cash</span>

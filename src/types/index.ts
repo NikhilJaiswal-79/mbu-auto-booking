@@ -24,7 +24,7 @@ export interface Profile {
   mbu_id: string | null;
   vehicle_number: string | null;
   emergency_contact: string | null;
-  gender: Gender | null;
+  gender?: Gender | null;
   created_at: string;
   updated_at: string;
 }
@@ -33,6 +33,7 @@ export interface Address {
   id: string;
   user_id: string;
   address_type: AddressType;
+  custom_address_type: string | null;
   address_line: string;
   landmark: string | null;
   is_default: boolean;
@@ -43,12 +44,15 @@ export interface Address {
 export interface Subscription {
   id: string;
   user_id: string;
+  plan_type: string;
   plan_name: string;
   price: number;
   duration_months: number;
   home_address_id: string | null;
   start_date: string;
   end_date: string;
+  amount_paid: number;
+  status: string;
   is_active: boolean;
   created_at: string;
 }
@@ -57,6 +61,7 @@ export interface Credit {
   id: string;
   user_id: string;
   amount: number;
+  amount_paid: number;
   credits_purchased: number;
   credits_remaining: number;
   created_at: string;
