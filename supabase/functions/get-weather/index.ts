@@ -40,6 +40,29 @@ interface WeatherResponse {
   cod: number;
 }
 
+interface ForecastResponse {
+  list: Array<{
+    dt: number;
+    main: {
+      temp: number;
+      feels_like: number;
+      temp_min: number;
+      temp_max: number;
+      pressure: number;
+      humidity: number;
+    };
+    weather: Array<{
+      id: number;
+      main: string;
+      description: string;
+      icon: string;
+    }>;
+    clouds: { all: number };
+    wind: { speed: number; deg: number };
+    dt_txt: string;
+  }>;
+}
+
 // Map weather conditions to simple labels
 function mapWeatherCondition(weatherMain: string): string {
   const conditionMap: { [key: string]: string } = {
@@ -80,43 +103,88 @@ Deno.serve(async (req) => {
   }
 
   try {
-    console.log('🌤️ Weather function called - fetching MBU campus weather');
+    console.log('🌤️ Weather function called - fetching MBU campus weather and forecast');
     
-    // Fetch weather data from OpenWeather API
+    // Fetch current weather data from OpenWeather API
     const weatherUrl = `https://api-integrations.appmedo.com/app-8jbyerrqc64h/api-baBwZ1oA8Qz9/data/2.5/weather?lat=${MBU_LATITUDE}&lon=${MBU_LONGITUDE}&units=metric`;
+    
+    // Fetch 12-hour forecast data (using 5-day forecast API, we'll filter to next 12 hours)
+    const forecastUrl = `https://api-integrations.appmedo.com/app-8jbyerrqc64h/api-baBwZ1oA8Qz9/data/2.5/forecast?lat=${MBU_LATITUDE}&lon=${MBU_LONGITUDE}&units=metric`;
 
-    console.log('📡 Calling OpenWeather API...');
-    const response = await fetch(weatherUrl, {
-      method: 'GET',
-      headers: {
-        'Accept': 'application/json',
-      },
-    });
+    console.log('📡 Calling OpenWeather API for current weather and forecast...');
+    
+    const [weatherResponse, forecastResponse] = await Promise.all([
+      fetch(weatherUrl, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      }),
+      fetch(forecastUrl, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      })
+    ]);
 
-    if (!response.ok) {
-      console.error(`❌ Weather API error: ${response.status} ${response.statusText}`);
-      throw new Error(`Weather API error: ${response.status} ${response.statusText}`);
+    if (!weatherResponse.ok) {
+      console.error(`❌ Weather API error: ${weatherResponse.status} ${weatherResponse.statusText}`);
+      throw new Error(`Weather API error: ${weatherResponse.status} ${weatherResponse.statusText}`);
     }
 
-    const weatherData: WeatherResponse = await response.json();
-    console.log('✅ Weather data fetched successfully');
+    if (!forecastResponse.ok) {
+      console.error(`❌ Forecast API error: ${forecastResponse.status} ${forecastResponse.statusText}`);
+      throw new Error(`Forecast API error: ${forecastResponse.status} ${forecastResponse.statusText}`);
+    }
 
-    // Extract relevant data
+    const weatherData: WeatherResponse = await weatherResponse.json();
+    const forecastData: ForecastResponse = await forecastResponse.json();
+    console.log('✅ Weather and forecast data fetched successfully');
+
+    // Extract current weather data
     const temperature = Math.round(weatherData.main.temp);
     const weatherMain = weatherData.weather[0]?.main || 'Clear';
     const condition = mapWeatherCondition(weatherMain);
     const emoji = getWeatherEmoji(condition);
 
-    // Return simplified weather data
+    // Process forecast data - get next 12 hours with 2-hour intervals (6 data points)
+    const now = Date.now() / 1000; // Current time in seconds
+    const twelveHoursLater = now + (12 * 60 * 60); // 12 hours from now
+    
+    // Filter forecast data for next 12 hours and take every other entry (2-hour intervals)
+    const forecastItems = forecastData.list
+      .filter(item => item.dt >= now && item.dt <= twelveHoursLater)
+      .slice(0, 6) // Take first 6 entries (covers 12 hours with 2-hour intervals)
+      .map(item => {
+        const itemWeatherMain = item.weather[0]?.main || 'Clear';
+        const itemCondition = mapWeatherCondition(itemWeatherMain);
+        const itemEmoji = getWeatherEmoji(itemCondition);
+        
+        // Format time (HH:MM)
+        const date = new Date(item.dt * 1000);
+        const hours = date.getHours().toString().padStart(2, '0');
+        const minutes = date.getMinutes().toString().padStart(2, '0');
+        
+        return {
+          time: `${hours}:${minutes}`,
+          temperature: Math.round(item.main.temp),
+          condition: itemCondition,
+          emoji: itemEmoji,
+        };
+      });
+
+    // Return weather data with forecast
     const result = {
       location: 'Mohan Babu University',
       temperature,
       condition,
       emoji,
       lastUpdated: new Date().toISOString(),
+      forecast: forecastItems,
     };
 
-    console.log('📤 Returning weather data:', result);
+    console.log('📤 Returning weather data with forecast:', result);
 
     return new Response(JSON.stringify(result), {
       headers: {

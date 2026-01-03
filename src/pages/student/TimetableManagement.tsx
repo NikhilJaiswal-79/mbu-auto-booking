@@ -579,11 +579,6 @@ export default function TimetableManagement() {
                         <Card key={index}>
                           <CardContent className="pt-6">
                             <div className="flex items-center gap-3 mb-4">
-                              <div className="flex items-center justify-center w-6 h-6 rounded bg-green-500 text-white">
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                                </svg>
-                              </div>
                               <span className="text-lg font-semibold">{getDayName(day.day)}</span>
                             </div>
                             <div className="flex items-center gap-4">

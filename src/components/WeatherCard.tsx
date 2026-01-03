@@ -10,6 +10,12 @@ interface WeatherData {
   condition: string;
   emoji: string;
   lastUpdated: string;
+  forecast?: Array<{
+    time: string;
+    temperature: number;
+    condition: string;
+    emoji: string;
+  }>;
 }
 
 export default function WeatherCard() {
@@ -103,7 +109,8 @@ export default function WeatherCard() {
 
   return (
     <Card className="w-full bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
-      <CardContent className="p-4">
+      <CardContent className="p-4 space-y-4">
+        {/* Current Weather */}
         <div className="flex items-center justify-between">
           {/* Location */}
           <div className="flex items-center gap-2 flex-1">
@@ -123,6 +130,22 @@ export default function WeatherCard() {
             <span className="text-sm font-medium text-foreground">{weather.condition}</span>
           </div>
         </div>
+
+        {/* 12-Hour Forecast */}
+        {weather.forecast && weather.forecast.length > 0 && (
+          <div className="border-t border-border pt-3">
+            <div className="text-xs font-medium text-muted-foreground mb-2">Next 12 Hours</div>
+            <div className="grid grid-cols-6 gap-2">
+              {weather.forecast.map((item, index) => (
+                <div key={index} className="flex flex-col items-center gap-1 p-2 rounded-lg bg-muted/50">
+                  <span className="text-xs font-medium text-foreground">{item.time}</span>
+                  <span className="text-lg">{item.emoji}</span>
+                  <span className="text-sm font-semibold text-foreground">{item.temperature}°</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
     </Card>
   );

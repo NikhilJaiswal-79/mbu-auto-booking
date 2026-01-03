@@ -108,9 +108,18 @@ export default function BookRidePage() {
       setLoading(true);
 
       if (data.payment_mode === 'credits') {
-        await deductCredit(user.id);
+        console.log('💳 Deducting credit for user:', user.id);
+        try {
+          await deductCredit(user.id);
+          console.log('✅ Credit deducted successfully');
+        } catch (creditError) {
+          console.error('❌ Failed to deduct credit:', creditError);
+          toast.error('Failed to deduct credit. Please try again.');
+          return;
+        }
       }
 
+      console.log('📝 Creating booking...');
       await createBooking({
         student_id: user.id,
         pickup_location: data.pickup_location,
@@ -122,6 +131,7 @@ export default function BookRidePage() {
         is_auto_generated: false,
       });
 
+      console.log('✅ Booking created successfully');
       toast.success('Booking created successfully! Waiting for driver acceptance...');
       navigate('/student/dashboard');
     } catch (error) {
