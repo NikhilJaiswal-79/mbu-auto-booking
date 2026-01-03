@@ -3,15 +3,18 @@
 ## 1. Application Overview
 
 ### 1.1 Application Name
-\nMBU Auto Booking Platform
-\n### 1.2 Application Description
+
+MBU Auto Booking Platform
+
+### 1.2 Application Description
 
 A comprehensive transportation platform exclusively for MBU (Mohan Babu University) students, offering two core services:
 1. Auto-rickshaw booking with verified drivers
 2. Student ride-sharing (carpooling) for same-destination trips
 3. In-vehicle interactive quiz application for learning during journeys
 4. **Real-time weather information for MBU campus**
-\nThe platform ensures secure, verified bookings with MBU as a mandatory pickup or drop location, supporting multiple booking modes, payment options, intelligent leave/holiday management, real-time communication (in-app chat and call), an engaging educational quiz feature, and **live weather updates to enhance the travel experience**.
+
+The platform ensures secure, verified bookings with MBU as a mandatory pickup or drop location, supporting multiple booking modes, payment options, intelligent leave/holiday management, real-time communication (in-app chat and call), an engaging educational quiz feature, and **live weather updates to enhance the travel experience**.
 
 ## 2. Core Features
 
@@ -29,14 +32,14 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
 - Full name\n- MBU ID (verified)\n- Phone number (verified)
 - Gender (Male / Female / Other) - **collected during login process**
 - Parent/guardian emergency contact
-- Saved home address
-\n#### 2.2.2 Additional Profile Features
+- Saved home address\n\n#### 2.2.2 Additional Profile Features
 
 - Multiple saved addresses support (Home, Hostel, Relative)\n- Gender information used exclusively for ride-matching filters in student ride-sharing
 \n#### 2.2.3 Vehicle Details (For Ride Hosts)
 
 - Vehicle type: Bike or Car
-- Vehicle number\n- Available seats capacity
+- Vehicle number
+- Available seats capacity
 \n### 2.3 Driver Profile Management
 
 - Name and phone number
@@ -56,8 +59,8 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
 - **Option to cancel booking before driver acceptance**
 \n#### 2.4.3 Driver Request Interface
 
-- Display incoming ride requests with:
-  - Pickup location\n  - Drop location
+- Display incoming ride requests with:\n  - Pickup location
+  - Drop location
   - Distance and estimated fare
   - Payment mode
   - Ride time (for advance bookings)
@@ -66,7 +69,8 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
 #### 2.4.4 Acceptance Logic
 
 - System performs atomic check-and-lock operation on booking status
-- Verify booking status is PENDING and not already assigned\n- If booking is available:\n  - Immediately lock the booking
+- Verify booking status is PENDING and not already assigned
+- If booking is available:\n  - Immediately lock the booking
   - Assign driver to booking
   - Update booking status to CONFIRMED
   - Make booking unavailable to other drivers
@@ -101,8 +105,7 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
   - Student sees 'Cancel Booking' button in booking interface
   - Student clicks 'Cancel Booking' button\n  - Confirmation dialog appears: 'Are you sure you want to cancel this booking?'
   - Student confirms cancellation
-  - System updates booking status to CANCELLED
-  - Booking removed from all drivers' request lists immediately
+  - System updates booking status to CANCELLED\n  - Booking removed from all drivers' request lists immediately
   - Student receives cancellation confirmation notification
   - Cancelled booking appears in student's ride history with CANCELLED status
 - **After driver acceptance:**
@@ -325,8 +328,7 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
   - **In-app chat button (teal background with chat bubble icon) enabled in both interfaces**
   - **In-app call button (teal background with phone icon) enabled next to phone number**
   - **'Complete Ride' button becomes available for both student and driver**
-
-### 2.9 Driver Side – Matching Ride Request Display
+\n### 2.9 Driver Side – Matching Ride Request Display
 
 #### 2.9.1 Primary Function
 
@@ -872,11 +874,14 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
   - Cache weather data for 30 minutes to reduce API calls
   - Handle API errors gracefully (display fallback message if weather data unavailable)
 - **Frontend implementation:**
-  - Fetch weather data from backend API endpoint on homepage load
-  - Display weather card at top of homepage
-  - Update weather data automatically every 30 minutes (or on page refresh)
-  - Display loading indicator while fetching weather data
-  - Display error message if weather data fetch fails (e.g., Unable to load weather data)
+  - **Fetch weather data from backend API endpoint on homepage load**
+  - **Display weather card at top of homepage**
+  - **Update weather data automatically every 30 minutes (or on page refresh)**
+  - **Display loading indicator while fetching weather data**
+  - **Display error message if weather data fetch fails (e.g., Unable to load weather data)**
+  - **Connect frontend weather component to backend weather API endpoint**
+  - **Implement automatic refresh mechanism using setInterval or similar method**
+  - **Handle loading and error states with appropriate UI feedback**
 
 #### 2.17.5 Weather Data Error Handling
 
@@ -960,8 +965,7 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
     - Handle rate limit errors (429 status) with retry logic
     - Handle invalid API key errors (401/403 status) with clear user message
   - For timetable extraction:\n    - Validate uploaded file format (PDF/image) before sending to API
-    - Send clear prompt to Gemini specifying expected output format (JSON with day, start_time, end_time)
-    - Parse API response and extract structured data
+    - Send clear prompt to Gemini specifying expected output format (JSON with day, start_time, end_time)\n    - Parse API response and extract structured data
     - Display extracted timetable to user for verification before saving
     - Provide fallback option for manual entry if extraction fails
   - For holiday extraction:
@@ -1106,7 +1110,8 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
   - Booking ID (primary key)
   - Student ID (foreign key to USERS)\n  - Driver ID (foreign key to USERS, nullable before acceptance)
   - Pickup location
-  - Drop location\n  - Booking timestamp
+  - Drop location
+  - Booking timestamp
   - Acceptance timestamp (nullable)
   - Completion timestamp (nullable)
   - Cancellation timestamp (nullable)
@@ -1170,8 +1175,7 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
   - Use WebRTC API or third-party SDK to establish voice call\n  - Display call interface with mute, speaker, and end call controls
   - Handle call status updates in real-time
   - Provide clear visual feedback for call connection status
-
-### 3.11 WebSocket or Polling for Real-Time Chat
+\n### 3.11 WebSocket or Polling for Real-Time Chat
 
 - **Implement WebSocket connection for real-time chat message delivery**
 - **Alternative: Use polling mechanism (HTTP requests every 2-5 seconds) if WebSocket is not feasible**
@@ -1196,11 +1200,17 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
   - Parse API response to extract temperature and weather condition
   - Map weather condition to simple labels (Sunny, Rainy, Foggy, Cloudy)\n  - Cache weather data for 30 minutes to reduce API calls
   - Implement scheduled job to refresh weather data every 30 minutes\n  - Handle API errors gracefully (log errors, display fallback message)
-- **Frontend implementation:**\n  - Fetch weather data from backend API endpoint on homepage load
-  - Display weather card at top of homepage\n  - Update weather data automatically every 30 minutes (or on page refresh)
-  - Display loading indicator while fetching weather data
-  - Display error message if weather data fetch fails
-\n## 4. Business Rules\n
+  - **Create backend API endpoint (e.g., /api/weather) to serve weather data to frontend**
+  - **Endpoint returns JSON response with temperature and condition**
+- **Frontend implementation:**
+  - **Fetch weather data from backend API endpoint (/api/weather) on homepage load**
+  - **Display weather card at top of homepage**
+  - **Update weather data automatically every 30 minutes using setInterval or similar method**
+  - **Display loading indicator while fetching weather data**
+  - **Display error message if weather data fetch fails (e.g., Unable to load weather data)**
+  - **Connect weather component to backend endpoint and handle loading/error states**
+
+## 4. Business Rules\n
 ### 4.1 Verification Requirements
 
 - All rides (auto bookings and student ride-sharing) must have MBU as either pickup or drop location
@@ -1497,6 +1507,8 @@ A comprehensive transportation platform exclusively for MBU (Mohan Babu Universi
 - **Weather data refreshed automatically every 30 minutes**
 - **Weather card adapts to theme settings (light mode and dark mode)**
 - **If weather data fetch fails, display fallback message: Weather data unavailable**
+- **Frontend weather component must be connected to backend weather API endpoint**
+- **Weather data fetched from backend on homepage load and refreshed automatically**
 
 ## 5. Design Style\n
 - Color Scheme: Primary blue (#1E88E5) representing trust and reliability, with accent orange (#FF9800) for action buttons and alerts, complemented by neutral grays for backgrounds; Dark mode uses deep navy (#0D1B2A) as primary background with muted blue (#2C5F8D) accents; Green (#4CAF50) for ride-sharing features to differentiate from auto bookings; **Purple (#9C27B0) for quiz feature to distinguish from other services**; **Red (#F44336) for cancellation button**; **Teal (#00BCD4) for in-app chat and call features**; **Light blue (#03A9F4) for weather card background in light mode, dark blue (#1565C0) for weather card background in dark mode**

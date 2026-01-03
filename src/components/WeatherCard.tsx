@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { MapPin, Thermometer, Cloud } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { MapPin, Thermometer, Cloud, RefreshCw } from 'lucide-react';
 import { supabase } from '@/db/supabase';
 
 interface WeatherData {
@@ -25,19 +26,25 @@ export default function WeatherCard() {
       setLoading(true);
       setError(null);
 
+      console.log('🌤️ Fetching weather data for MBU campus...');
       const { data, error: functionError } = await supabase.functions.invoke('get-weather');
 
       if (functionError) {
         const errorMsg = await functionError?.context?.text();
-        console.error('Weather fetch error:', errorMsg || functionError?.message);
+        console.error('❌ Weather fetch error:', errorMsg || functionError?.message);
+        console.error('Error details:', functionError);
         throw new Error('Failed to fetch weather data');
       }
 
       if (data) {
+        console.log('✅ Weather data received:', data);
         setWeather(data);
+      } else {
+        console.warn('⚠️ No weather data returned');
+        throw new Error('No weather data available');
       }
     } catch (err) {
-      console.error('Error fetching weather:', err);
+      console.error('❌ Error fetching weather:', err);
       setError('Unable to load weather');
     } finally {
       setLoading(false);
@@ -64,12 +71,24 @@ export default function WeatherCard() {
     return (
       <Card className="w-full border-muted">
         <CardContent className="p-4">
-          <div className="flex items-center gap-3 text-muted-foreground">
-            <Cloud className="h-8 w-8" />
-            <div>
-              <p className="text-sm font-medium">Weather Unavailable</p>
-              <p className="text-xs">Unable to load current weather</p>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3 text-muted-foreground">
+              <Cloud className="h-8 w-8" />
+              <div>
+                <p className="text-sm font-medium">Weather Unavailable</p>
+                <p className="text-xs">Unable to load current weather</p>
+              </div>
             </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={fetchWeather}
+              disabled={loading}
+              className="gap-2"
+            >
+              <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+              Retry
+            </Button>
           </div>
         </CardContent>
       </Card>
