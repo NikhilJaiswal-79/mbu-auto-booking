@@ -99,13 +99,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
-      {/* Video Background with dark overlay */}
-      <VideoBackground 
-        videoUrl="https://drive.google.com/uc?id=19-GDN2Os8nGYA8ko4sQsHYmHYeeawGst&export=download"
-        overlayOpacity={0.65}
-      />
+      {/* Animated Background with transportation theme colors */}
+      <VideoBackground overlayOpacity={0.5} />
       
-      {/* Content - positioned above video */}
+      {/* Content - positioned above background */}
       <Card className="w-full max-w-md relative z-10 bg-card/95 backdrop-blur-sm">
         <CardHeader className="space-y-4 text-center">
           <div className="mx-auto w-16 h-16 bg-primary rounded-full flex items-center justify-center">

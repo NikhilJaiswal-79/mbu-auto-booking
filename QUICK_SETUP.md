@@ -1,6 +1,52 @@
-# Quick Setup Guide - Gemini API Integration
+# Quick Setup Guide - MBU Auto Booking Platform
 
-## 🚀 2-Step Setup
+## 🔐 Google Sign-In Setup (5 minutes)
+
+### Your Supabase Callback URL (Copy This!)
+```
+https://cwgqmikztcezyyfctqfx.supabase.co/auth/v1/callback
+```
+
+### Step 1: Google Cloud Console (3 minutes)
+**URL**: https://console.cloud.google.com/
+
+1. Create new project: "MBU Auto Booking"
+2. Enable **Google+ API** (APIs & Services → Library)
+3. Configure **OAuth consent screen** (External, add app name)
+4. Create **OAuth 2.0 Client ID** (Web application)
+5. Add redirect URI: `https://cwgqmikztcezyyfctqfx.supabase.co/auth/v1/callback`
+6. Copy **Client ID** and **Client Secret**
+
+### Step 2: Supabase Dashboard (2 minutes)
+**URL**: https://supabase.com/dashboard
+
+1. Go to **Authentication** → **Providers**
+2. Enable **Google**
+3. Paste **Client ID**
+4. Paste **Client Secret**
+5. Click **Save**
+
+### Step 3: Test
+1. Open app: http://localhost:5173
+2. Click "Sign in with Google"
+3. Done! ✅
+
+### 💡 Alternative: Email/Password (Already Working!)
+No setup needed - just use the "Sign Up" tab to create an account with email and password (minimum 6 characters).
+
+---
+
+## 🎨 New Features
+
+### ✨ Animated Background
+- Beautiful blue-to-orange gradient animation
+- Floating shapes for dynamic effect
+- Transportation-themed colors (blue for trust, orange for action)
+- Perfect text readability with dark overlay
+
+---
+
+## 🚀 Gemini API Integration
 
 ### Step 1: Get Your Gemini API Key (2 minutes)
 
