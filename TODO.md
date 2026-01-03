@@ -157,7 +157,10 @@
   - [x] Update timetable display format with checkboxes and time ranges
   - [x] Change holiday and weekend colors to green (bg-green-500)
   - [x] Update calendar legend to show unified green color
-  - [ ] User should test timetable extraction and holiday calendar with all fixes
+  - [x] Fix timetable time extraction and display
+  - [x] Process timetable_data array to calculate first/last class times per day
+  - [x] Format times from 24h to 12h format (AM/PM)
+  - [ ] User should test timetable extraction and display with actual data
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -232,6 +235,8 @@
 - **HOLIDAY COLOR CONSISTENT:** All holidays now use solid red (bg-red-500) in both light and dark mode! ✅
 - **TIMETABLE DISPLAY UPDATED:** New card-based format with green checkboxes and time range display (start - end)! ✅
 - **CALENDAR COLORS UNIFIED:** Holidays and weekends now both use green color (bg-green-500) for consistency! ✅
+- **TIMETABLE TIME EXTRACTION FIXED:** Added processing logic to calculate first/last class times from timetable_data array! ✅
+- **TIME FORMAT CONVERSION:** Times now display in 12h format (AM/PM) instead of 24h format! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 

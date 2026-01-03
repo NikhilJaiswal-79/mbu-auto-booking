@@ -414,6 +414,68 @@ export default function TimetableManagement() {
     return day.charAt(0).toUpperCase() + day.slice(1);
   };
 
+  // Process timetable data to get first and last class times for each day
+  const processTimetableByDay = () => {
+    if (!timetable?.timetable_data || !Array.isArray(timetable.timetable_data)) {
+      return [];
+    }
+
+    const dayMap = new Map();
+    
+    // Group classes by day and find first/last times
+    timetable.timetable_data.forEach((classItem: any) => {
+      const day = classItem.day;
+      if (!dayMap.has(day)) {
+        dayMap.set(day, {
+          day,
+          classes: []
+        });
+      }
+      dayMap.get(day).classes.push(classItem);
+    });
+
+    // Calculate first and last class times for each day
+    const result: any[] = [];
+    const dayOrder = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
+    
+    dayOrder.forEach(day => {
+      if (dayMap.has(day)) {
+        const dayData = dayMap.get(day);
+        const classes = dayData.classes;
+        
+        // Sort classes by start time
+        classes.sort((a: any, b: any) => {
+          const timeA = a.startTime || '00:00';
+          const timeB = b.startTime || '00:00';
+          return timeA.localeCompare(timeB);
+        });
+
+        const firstClass = classes[0];
+        const lastClass = classes[classes.length - 1];
+
+        result.push({
+          day,
+          first_class_time: formatTime(firstClass.startTime),
+          last_class_time: formatTime(lastClass.endTime)
+        });
+      }
+    });
+
+    return result;
+  };
+
+  // Format time from 24h to 12h format
+  const formatTime = (time: string) => {
+    if (!time) return '';
+    
+    const [hours, minutes] = time.split(':');
+    const hour = parseInt(hours);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const hour12 = hour % 12 || 12;
+    
+    return `${hour12.toString().padStart(2, '0')}:${minutes} ${ampm}`;
+  };
+
   return (
     <div className="container mx-auto py-8 px-4">
       <div className="max-w-4xl mx-auto">
@@ -513,7 +575,7 @@ export default function TimetableManagement() {
                       Extracted Timetable
                     </h3>
                     <div className="grid gap-4">
-                      {timetable.timetable_data.map((day: any, index: number) => (
+                      {processTimetableByDay().map((day: any, index: number) => (
                         <Card key={index}>
                           <CardContent className="pt-6">
                             <div className="flex items-center gap-3 mb-4">
