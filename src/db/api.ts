@@ -1448,3 +1448,42 @@ export const completeRide = async (rideId: string) => {
   console.log('🔧 API: completeRide success, updated data:', data);
   return true;
 };
+
+// Custom Day Times APIs
+export const getCustomDayTimes = async (userId: string) => {
+  const { data, error } = await supabase
+    .from('custom_day_times')
+    .select('*')
+    .eq('student_id', userId)
+    .order('date', { ascending: true });
+
+  if (error) throw error;
+  return Array.isArray(data) ? data : [];
+};
+
+export const addCustomDayTime = async (userId: string, date: string, startTime: string, endTime: string) => {
+  const { data, error } = await supabase
+    .from('custom_day_times')
+    .upsert({
+      student_id: userId,
+      date,
+      start_time: startTime,
+      end_time: endTime,
+    }, {
+      onConflict: 'student_id,date',
+    })
+    .select()
+    .maybeSingle();
+
+  if (error) throw error;
+  return data;
+};
+
+export const deleteCustomDayTime = async (id: string) => {
+  const { error } = await supabase
+    .from('custom_day_times')
+    .delete()
+    .eq('id', id);
+
+  if (error) throw error;
+};

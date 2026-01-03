@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Upload, Calendar, Settings, Clock, FileText, Trash2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
-import { getTimetable, saveTimetable, getAutoBookingSettings, saveAutoBookingSettings, getStudentLeaves, addStudentLeave, deleteStudentLeave, getHolidays, addHolidays } from '@/db/api';
+import { getTimetable, saveTimetable, getAutoBookingSettings, saveAutoBookingSettings, getStudentLeaves, addStudentLeave, deleteStudentLeave, getHolidays, addHolidays, getCustomDayTimes, addCustomDayTime, deleteCustomDayTime } from '@/db/api';
 import { supabase } from '@/db/supabase';
 import HolidayCalendar from '@/components/HolidayCalendar';
 import VideoBackground from '@/components/ui/VideoBackground';
@@ -20,6 +20,8 @@ export default function TimetableManagement() {
   const [timetable, setTimetable] = useState<any>(null);
   const [editingTimetable, setEditingTimetable] = useState(false);
   const [editedTimetableData, setEditedTimetableData] = useState<any[]>([]);
+  const [editingHolidays, setEditingHolidays] = useState(false);
+  const [editedHolidays, setEditedHolidays] = useState<any[]>([]);
   const [settings, setSettings] = useState({
     morning_offset_minutes: 30,
     evening_offset_minutes: 15,
@@ -28,6 +30,11 @@ export default function TimetableManagement() {
   });
   const [leaves, setLeaves] = useState<any[]>([]);
   const [holidays, setHolidays] = useState<any[]>([]);
+  const [customDayTimes, setCustomDayTimes] = useState<any[]>([]);
+  const [showCustomTimeDialog, setShowCustomTimeDialog] = useState(false);
+  const [selectedDate, setSelectedDate] = useState('');
+  const [customStartTime, setCustomStartTime] = useState('');
+  const [customEndTime, setCustomEndTime] = useState('');
   const [newLeaveDate, setNewLeaveDate] = useState('');
   const [newLeaveReason, setNewLeaveReason] = useState('');
 
@@ -45,11 +52,12 @@ export default function TimetableManagement() {
     if (!user) return;
 
     try {
-      const [timetableData, settingsData, leavesData, holidaysData] = await Promise.all([
+      const [timetableData, settingsData, leavesData, holidaysData, customTimesData] = await Promise.all([
         getTimetable(user.id),
         getAutoBookingSettings(user.id),
         getStudentLeaves(user.id),
         getHolidays(),
+        getCustomDayTimes(user.id),
       ]);
 
       if (timetableData) {
@@ -62,6 +70,7 @@ export default function TimetableManagement() {
 
       setLeaves(leavesData);
       setHolidays(holidaysData);
+      setCustomDayTimes(customTimesData);
     } catch (error) {
       console.error('Failed to load data:', error);
     }
@@ -566,6 +575,124 @@ export default function TimetableManagement() {
     }
   };
 
+  // Start editing holidays
+  const handleEditHolidays = () => {
+    setEditingHolidays(true);
+    // Create a map of all dates in the current month/year with their holiday status
+    const holidayMap = new Map();
+    holidays.forEach((h: any) => {
+      const date = new Date(h.holiday_date).toISOString().split('T')[0];
+      holidayMap.set(date, { ...h, isHoliday: true });
+    });
+    setEditedHolidays(Array.from(holidayMap.values()));
+  };
+
+  // Cancel holiday editing
+  const handleCancelHolidayEdit = () => {
+    setEditingHolidays(false);
+    setEditedHolidays([]);
+  };
+
+  // Toggle holiday status for a date
+  const handleToggleHolidayStatus = (date: string, currentStatus: boolean) => {
+    const updated = [...editedHolidays];
+    const index = updated.findIndex(h => new Date(h.holiday_date).toISOString().split('T')[0] === date);
+    
+    if (index >= 0) {
+      if (currentStatus) {
+        // Remove from holidays (mark as working day)
+        updated.splice(index, 1);
+      }
+    } else {
+      // Add as holiday
+      updated.push({
+        holiday_date: date,
+        holiday_name: 'Custom Holiday',
+        isHoliday: true,
+      });
+    }
+    
+    setEditedHolidays(updated);
+  };
+
+  // Save edited holidays
+  const handleSaveHolidays = async () => {
+    if (!user) return;
+
+    try {
+      setLoading(true);
+
+      // Delete all existing holidays for this student
+      const { error: deleteError } = await supabase
+        .from('holidays')
+        .delete()
+        .eq('student_id', user.id);
+
+      if (deleteError) throw deleteError;
+
+      // Insert updated holidays
+      if (editedHolidays.length > 0) {
+        const holidaysToInsert = editedHolidays.map(h => ({
+          student_id: user.id,
+          holiday_date: h.holiday_date,
+          holiday_name: h.holiday_name || 'Holiday',
+        }));
+
+        const { error: insertError } = await supabase
+          .from('holidays')
+          .insert(holidaysToInsert);
+
+        if (insertError) throw insertError;
+      }
+
+      toast.success('Holidays updated successfully!');
+      await loadData();
+      setEditingHolidays(false);
+      setEditedHolidays([]);
+    } catch (error) {
+      console.error('Failed to save holidays:', error);
+      toast.error('Failed to save holidays');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle custom day time addition
+  const handleAddCustomTime = async () => {
+    if (!user || !selectedDate || !customStartTime || !customEndTime) {
+      toast.error('Please fill in all fields');
+      return;
+    }
+
+    try {
+      setLoading(true);
+      await addCustomDayTime(user.id, selectedDate, customStartTime, customEndTime);
+      toast.success('Custom time added successfully!');
+      await loadData();
+      setShowCustomTimeDialog(false);
+      setSelectedDate('');
+      setCustomStartTime('');
+      setCustomEndTime('');
+    } catch (error) {
+      console.error('Failed to add custom time:', error);
+      toast.error('Failed to add custom time');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Handle custom day time deletion
+  const handleDeleteCustomTime = async (id: string) => {
+    try {
+      await deleteCustomDayTime(id);
+      toast.success('Custom time deleted successfully!');
+      await loadData();
+    } catch (error) {
+      console.error('Failed to delete custom time:', error);
+      toast.error('Failed to delete custom time');
+    }
+  };
+
 
   return (
     <div className="min-h-screen relative">
@@ -764,6 +891,92 @@ export default function TimetableManagement() {
                 )}
               </CardContent>
             </Card>
+
+            {/* Custom Day Times Section */}
+            <Card className="mt-6">
+              <CardHeader>
+                <CardTitle>Custom Day Times</CardTitle>
+                <CardDescription>
+                  Set different times for specific dates when your schedule changes
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                <div className="space-y-4">
+                  <div className="grid gap-4 md:grid-cols-3">
+                    <div>
+                      <Label htmlFor="custom-date">Date</Label>
+                      <Input
+                        id="custom-date"
+                        type="date"
+                        value={selectedDate}
+                        onChange={(e) => setSelectedDate(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="custom-start">Start Time</Label>
+                      <Input
+                        id="custom-start"
+                        type="time"
+                        value={customStartTime}
+                        onChange={(e) => setCustomStartTime(e.target.value)}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor="custom-end">End Time</Label>
+                      <Input
+                        id="custom-end"
+                        type="time"
+                        value={customEndTime}
+                        onChange={(e) => setCustomEndTime(e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  <Button onClick={handleAddCustomTime} disabled={loading || !selectedDate || !customStartTime || !customEndTime}>
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Custom Time
+                  </Button>
+                </div>
+
+                {customDayTimes.length > 0 && (
+                  <div className="border-t pt-6">
+                    <h3 className="font-semibold mb-3">Custom Times</h3>
+                    <div className="grid gap-2">
+                      {customDayTimes.map((customTime: any) => (
+                        <div key={customTime.id} className="flex items-center justify-between p-3 border rounded-lg">
+                          <div>
+                            <div className="font-medium">
+                              {new Date(customTime.date).toLocaleDateString('en-US', {
+                                weekday: 'long',
+                                year: 'numeric',
+                                month: 'long',
+                                day: 'numeric',
+                              })}
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {customTime.start_time} - {customTime.end_time}
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDeleteCustomTime(customTime.id)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div className="p-4 bg-muted rounded-lg">
+                  <p className="text-sm font-medium mb-2">ℹ️ Note</p>
+                  <p className="text-xs text-muted-foreground">
+                    Custom times override your regular timetable for specific dates. Use this when you have different class timings on certain days.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="settings">
@@ -891,42 +1104,96 @@ export default function TimetableManagement() {
                 </div>
 
                 {loading && (
-                  <div className="text-center py-4">
-                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-                    <p className="text-sm text-muted-foreground mt-2">Extracting holidays...</p>
+                  <div className="flex flex-col items-center justify-center py-8 px-4 bg-primary/5 rounded-lg border border-primary/20">
+                    <div className="relative">
+                      <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary/20 border-t-primary"></div>
+                      <div className="absolute inset-0 flex items-center justify-center">
+                        <Calendar className="h-6 w-6 text-primary animate-pulse" />
+                      </div>
+                    </div>
+                    <p className="text-base font-semibold text-foreground mt-4">AI is analyzing your calendar...</p>
+                    <p className="text-sm text-muted-foreground mt-1">This may take 10-30 seconds</p>
                   </div>
                 )}
 
                 {holidays.length > 0 && (
                   <div className="space-y-6">
-                    <div>
-                      <h3 className="font-semibold mb-4 flex items-center gap-2">
+                    <div className="flex items-center justify-between">
+                      <h3 className="font-semibold flex items-center gap-2">
                         <Calendar className="h-5 w-5" />
                         Holiday Calendar ({holidays.length} holidays)
                       </h3>
-                      <HolidayCalendar holidays={holidays} />
+                      {!editingHolidays && (
+                        <Button onClick={handleEditHolidays} variant="outline" size="sm">
+                          Edit Holidays
+                        </Button>
+                      )}
+                      {editingHolidays && (
+                        <div className="flex gap-2">
+                          <Button onClick={handleSaveHolidays} size="sm" disabled={loading}>
+                            Save Changes
+                          </Button>
+                          <Button onClick={handleCancelHolidayEdit} variant="outline" size="sm" disabled={loading}>
+                            Cancel
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                    
+                    {editingHolidays && (
+                      <div className="p-4 bg-accent/50 rounded-lg border border-accent">
+                        <p className="text-sm font-medium mb-2">📝 Edit Mode</p>
+                        <p className="text-xs text-muted-foreground">
+                          Click on any date in the holiday list below to toggle between holiday and working day.
+                        </p>
+                      </div>
+                    )}
+                    
+                    <div>
+                      <HolidayCalendar holidays={editingHolidays ? editedHolidays : holidays} />
                     </div>
 
                     <div className="border-t pt-6">
                       <h3 className="font-semibold mb-3">Holiday List</h3>
                       <div className="grid gap-2 max-h-64 overflow-y-auto">
-                        {holidays.map((holiday: any) => (
-                          <div key={holiday.id} className="flex items-center justify-between p-3 border rounded-lg">
-                            <div>
-                              <div className="font-medium">
-                                {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
-                                  weekday: 'long',
-                                  year: 'numeric',
-                                  month: 'long',
-                                  day: 'numeric',
-                                })}
+                        {(editingHolidays ? editedHolidays : holidays).map((holiday: any, index: number) => {
+                          const dateStr = new Date(holiday.holiday_date).toISOString().split('T')[0];
+                          return (
+                            <div 
+                              key={holiday.id || index} 
+                              className={`flex items-center justify-between p-3 border rounded-lg ${
+                                editingHolidays ? 'cursor-pointer hover:bg-accent/50 transition-colors' : ''
+                              }`}
+                              onClick={() => editingHolidays && handleToggleHolidayStatus(dateStr, true)}
+                            >
+                              <div>
+                                <div className="font-medium">
+                                  {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
+                                    weekday: 'long',
+                                    year: 'numeric',
+                                    month: 'long',
+                                    day: 'numeric',
+                                  })}
+                                </div>
+                                {holiday.holiday_name && (
+                                  <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
+                                )}
                               </div>
-                              {holiday.holiday_name && (
-                                <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
+                              {editingHolidays && (
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    handleToggleHolidayStatus(dateStr, true);
+                                  }}
+                                >
+                                  Mark as Working Day
+                                </Button>
                               )}
                             </div>
-                          </div>
-                        ))}
+                          );
+                        })}
                       </div>
                     </div>
                   </div>

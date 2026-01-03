@@ -144,6 +144,27 @@ export default function BookRidePage() {
 
   const MBU_LOCATION = 'Mohan Babu University (MBU), Tirupati';
 
+  // Check if route is home-to-MBU or MBU-to-home
+  const isHomeMBURoute = (pickup: string, drop: string): boolean => {
+    const isMBUPickup = pickup.toLowerCase().includes('mohan babu university') || pickup.toLowerCase().includes('mbu');
+    const isMBUDrop = drop.toLowerCase().includes('mohan babu university') || drop.toLowerCase().includes('mbu');
+    
+    // Check if either pickup or drop is home address
+    const homeAddress = addresses.find(addr => addr.address_type === 'home');
+    if (!homeAddress) return false;
+    
+    const isHomePickup = pickup === homeAddress.address_line;
+    const isHomeDrop = drop === homeAddress.address_line;
+    
+    // Valid if: (Home → MBU) or (MBU → Home)
+    return (isHomePickup && isMBUDrop) || (isMBUPickup && isHomeDrop);
+  };
+
+  // Watch pickup and drop locations to determine available payment modes
+  const pickupLocation = form.watch('pickup_location');
+  const dropLocation = form.watch('drop_location');
+  const isHomeToMBU = pickupLocation && dropLocation ? isHomeMBURoute(pickupLocation, dropLocation) : false;
+
   return (
     <div className="min-h-screen relative">
       <VideoBackground theme="booking" overlayOpacity={0.7} />
@@ -270,6 +291,11 @@ export default function BookRidePage() {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Payment Mode</FormLabel>
+                      {!isHomeToMBU && (pickupLocation && dropLocation) && (
+                        <div className="text-sm text-amber-600 bg-amber-50 border border-amber-200 rounded-md p-2 mb-2">
+                          ⚠️ Subscription and Credits are only available for Home ↔ MBU routes. Please use Cash for other routes.
+                        </div>
+                      )}
                       <FormControl>
                         <RadioGroup
                           onValueChange={field.onChange}
@@ -277,23 +303,35 @@ export default function BookRidePage() {
                           className="grid grid-cols-3 gap-4"
                         >
                           <div>
-                            <RadioGroupItem value="subscription" id="subscription" className="peer sr-only" disabled={!hasSubscription} />
+                            <RadioGroupItem 
+                              value="subscription" 
+                              id="subscription" 
+                              className="peer sr-only" 
+                              disabled={!hasSubscription || !isHomeToMBU} 
+                            />
                             <Label
                               htmlFor="subscription"
                               className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card text-card-foreground p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
                             >
                               <CreditCard className="mb-3 h-6 w-6" />
                               <span className="font-medium text-sm">Subscription</span>
+                              {!isHomeToMBU && <span className="text-xs text-muted-foreground mt-1">Home↔MBU only</span>}
                             </Label>
                           </div>
                           <div>
-                            <RadioGroupItem value="credits" id="credits" className="peer sr-only" disabled={credits <= 0} />
+                            <RadioGroupItem 
+                              value="credits" 
+                              id="credits" 
+                              className="peer sr-only" 
+                              disabled={credits <= 0 || !isHomeToMBU} 
+                            />
                             <Label
                               htmlFor="credits"
                               className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-card text-card-foreground p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary cursor-pointer peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
                             >
                               <CreditCard className="mb-3 h-6 w-6" />
                               <span className="font-medium text-sm">Credits ({credits})</span>
+                              {!isHomeToMBU && <span className="text-xs text-muted-foreground mt-1">Home↔MBU only</span>}
                             </Label>
                           </div>
                           <div>
