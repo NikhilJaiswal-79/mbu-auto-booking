@@ -20,8 +20,6 @@ export default function TimetableManagement() {
   const [timetable, setTimetable] = useState<any>(null);
   const [editingTimetable, setEditingTimetable] = useState(false);
   const [editedTimetableData, setEditedTimetableData] = useState<any[]>([]);
-  const [editingHolidays, setEditingHolidays] = useState(false);
-  const [editedHolidays, setEditedHolidays] = useState<any[]>([]);
   const [settings, setSettings] = useState({
     morning_offset_minutes: 30,
     evening_offset_minutes: 15,
@@ -575,88 +573,6 @@ export default function TimetableManagement() {
     }
   };
 
-  // Start editing holidays
-  const handleEditHolidays = () => {
-    setEditingHolidays(true);
-    // Create a map of all dates in the current month/year with their holiday status
-    const holidayMap = new Map();
-    holidays.forEach((h: any) => {
-      const date = new Date(h.holiday_date).toISOString().split('T')[0];
-      holidayMap.set(date, { ...h, isHoliday: true });
-    });
-    setEditedHolidays(Array.from(holidayMap.values()));
-  };
-
-  // Cancel holiday editing
-  const handleCancelHolidayEdit = () => {
-    setEditingHolidays(false);
-    setEditedHolidays([]);
-  };
-
-  // Toggle holiday status for a date
-  const handleToggleHolidayStatus = (date: string, isCurrentlyHoliday: boolean) => {
-    const updated = [...editedHolidays];
-    
-    if (isCurrentlyHoliday) {
-      // Remove from holidays (mark as working day)
-      const index = updated.findIndex(h => new Date(h.holiday_date).toISOString().split('T')[0] === date);
-      if (index >= 0) {
-        updated.splice(index, 1);
-      }
-    } else {
-      // Add as holiday
-      updated.push({
-        holiday_date: date,
-        holiday_name: 'Custom Holiday',
-        isHoliday: true,
-      });
-    }
-    
-    setEditedHolidays(updated);
-  };
-
-  // Save edited holidays
-  const handleSaveHolidays = async () => {
-    if (!user) return;
-
-    try {
-      setLoading(true);
-
-      // Delete all existing holidays for this student
-      const { error: deleteError } = await supabase
-        .from('holidays')
-        .delete()
-        .eq('student_id', user.id);
-
-      if (deleteError) throw deleteError;
-
-      // Insert updated holidays
-      if (editedHolidays.length > 0) {
-        const holidaysToInsert = editedHolidays.map(h => ({
-          student_id: user.id,
-          holiday_date: h.holiday_date,
-          holiday_name: h.holiday_name || 'Holiday',
-        }));
-
-        const { error: insertError } = await supabase
-          .from('holidays')
-          .insert(holidaysToInsert);
-
-        if (insertError) throw insertError;
-      }
-
-      toast.success('Holidays updated successfully!');
-      await loadData();
-      setEditingHolidays(false);
-      setEditedHolidays([]);
-    } catch (error) {
-      console.error('Failed to save holidays:', error);
-      toast.error('Failed to save holidays');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   // Handle custom day time addition
   const handleAddCustomTime = async () => {
     if (!user || !selectedDate || !customStartTime || !customEndTime) {
@@ -1118,86 +1034,34 @@ export default function TimetableManagement() {
 
                 {holidays.length > 0 && (
                   <div className="space-y-6">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold flex items-center gap-2">
+                    <div>
+                      <h3 className="font-semibold mb-4 flex items-center gap-2">
                         <Calendar className="h-5 w-5" />
                         Holiday Calendar ({holidays.length} holidays)
                       </h3>
-                      {!editingHolidays && (
-                        <Button onClick={handleEditHolidays} variant="outline" size="sm">
-                          Edit Holidays
-                        </Button>
-                      )}
-                      {editingHolidays && (
-                        <div className="flex gap-2">
-                          <Button onClick={handleSaveHolidays} size="sm" disabled={loading}>
-                            Save Changes
-                          </Button>
-                          <Button onClick={handleCancelHolidayEdit} variant="outline" size="sm" disabled={loading}>
-                            Cancel
-                          </Button>
-                        </div>
-                      )}
-                    </div>
-                    
-                    {editingHolidays && (
-                      <div className="p-4 bg-accent/50 rounded-lg border border-accent">
-                        <p className="text-sm font-medium mb-2">📝 Edit Mode</p>
-                        <p className="text-xs text-muted-foreground">
-                          Click on any date in the calendar above or in the holiday list below to toggle between holiday and working day. Weekends cannot be changed.
-                        </p>
-                      </div>
-                    )}
-                    
-                    <div>
-                      <HolidayCalendar 
-                        holidays={editingHolidays ? editedHolidays : holidays} 
-                        editMode={editingHolidays}
-                        onDateClick={handleToggleHolidayStatus}
-                      />
+                      <HolidayCalendar holidays={holidays} />
                     </div>
 
                     <div className="border-t pt-6">
                       <h3 className="font-semibold mb-3">Holiday List</h3>
                       <div className="grid gap-2 max-h-64 overflow-y-auto">
-                        {(editingHolidays ? editedHolidays : holidays).map((holiday: any, index: number) => {
-                          const dateStr = new Date(holiday.holiday_date).toISOString().split('T')[0];
-                          return (
-                            <div 
-                              key={holiday.id || index} 
-                              className={`flex items-center justify-between p-3 border rounded-lg ${
-                                editingHolidays ? 'cursor-pointer hover:bg-accent/50 transition-colors' : ''
-                              }`}
-                              onClick={() => editingHolidays && handleToggleHolidayStatus(dateStr, true)}
-                            >
-                              <div>
-                                <div className="font-medium">
-                                  {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
-                                    weekday: 'long',
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric',
-                                  })}
-                                </div>
-                                {holiday.holiday_name && (
-                                  <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
-                                )}
+                        {holidays.map((holiday: any) => (
+                          <div key={holiday.id} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div>
+                              <div className="font-medium">
+                                {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
+                                  weekday: 'long',
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                                })}
                               </div>
-                              {editingHolidays && (
-                                <Button 
-                                  variant="ghost" 
-                                  size="sm"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleToggleHolidayStatus(dateStr, true);
-                                  }}
-                                >
-                                  Mark as Working Day
-                                </Button>
+                              {holiday.holiday_name && (
+                                <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
                               )}
                             </div>
-                          );
-                        })}
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>
