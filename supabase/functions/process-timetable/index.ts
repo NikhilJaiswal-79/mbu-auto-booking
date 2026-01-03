@@ -216,7 +216,7 @@ Rules:
     }
 
     return new Response(
-      JSON.stringify({ success: true, timetable }),
+      JSON.stringify({ success: true, classes: timetable }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (error) {

@@ -146,7 +146,11 @@
   - [x] Create complete documentation for all 3 fixes
   - [x] Fix duplicate holiday dates error (409 Conflict)
   - [x] Add deduplication logic to remove duplicate dates
-  - [ ] User should test holiday upload with all fixes
+  - [x] Fix timetable extraction error (Invalid timetable format)
+  - [x] Change edge function response from {timetable} to {classes}
+  - [x] Add holiday calendar view component
+  - [x] Display holidays in visual calendar format
+  - [ ] User should test holiday upload and timetable extraction with all fixes
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
   - [x] Create leave management interface
@@ -214,6 +218,8 @@
 - **HOLIDAYS NULL DATE FIXED:** Added date range expansion to convert startDate/endDate into individual dates! ✅
 - **ERROR TRACKING IMPROVED:** Added comprehensive logging and user-friendly error messages for all holiday operations! ✅
 - **DUPLICATE DATES FIXED:** Added deduplication logic to prevent duplicate holiday dates from being inserted! ✅
+- **TIMETABLE EXTRACTION FIXED:** Changed edge function response from {timetable} to {classes} to match frontend expectations! ✅
+- **HOLIDAY CALENDAR ADDED:** Created visual calendar component to display holidays in calendar format with color coding! ✅
 - **QUIZ UNLIMITED QUESTIONS:** Quiz intentionally has unlimited questions - this is correct behavior (Gemini API is working)
 - **CONTACT BUTTONS REPOSITIONED:** Phone and chat buttons now appear inline with Complete Ride button (left side)
 

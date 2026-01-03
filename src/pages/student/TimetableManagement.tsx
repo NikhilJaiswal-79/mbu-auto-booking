@@ -10,6 +10,7 @@ import { Upload, Calendar, Settings, Clock, FileText, Trash2, Plus } from 'lucid
 import { toast } from 'sonner';
 import { getTimetable, saveTimetable, getAutoBookingSettings, saveAutoBookingSettings, getStudentLeaves, addStudentLeave, deleteStudentLeave, getHolidays, addHolidays } from '@/db/api';
 import { supabase } from '@/db/supabase';
+import HolidayCalendar from '@/components/HolidayCalendar';
 
 export default function TimetableManagement() {
   const { user, profile } = useAuth();
@@ -666,26 +667,36 @@ export default function TimetableManagement() {
                 )}
 
                 {holidays.length > 0 && (
-                  <div className="space-y-4">
-                    <h3 className="font-semibold">Holidays ({holidays.length})</h3>
-                    <div className="grid gap-2 max-h-96 overflow-y-auto">
-                      {holidays.map((holiday: any) => (
-                        <div key={holiday.id} className="flex items-center justify-between p-3 border rounded-lg">
-                          <div>
-                            <div className="font-medium">
-                              {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
-                                weekday: 'long',
-                                year: 'numeric',
-                                month: 'long',
-                                day: 'numeric',
-                              })}
+                  <div className="space-y-6">
+                    <div>
+                      <h3 className="font-semibold mb-4 flex items-center gap-2">
+                        <Calendar className="h-5 w-5" />
+                        Holiday Calendar ({holidays.length} holidays)
+                      </h3>
+                      <HolidayCalendar holidays={holidays} />
+                    </div>
+
+                    <div className="border-t pt-6">
+                      <h3 className="font-semibold mb-3">Holiday List</h3>
+                      <div className="grid gap-2 max-h-64 overflow-y-auto">
+                        {holidays.map((holiday: any) => (
+                          <div key={holiday.id} className="flex items-center justify-between p-3 border rounded-lg">
+                            <div>
+                              <div className="font-medium">
+                                {new Date(holiday.holiday_date).toLocaleDateString('en-US', {
+                                  weekday: 'long',
+                                  year: 'numeric',
+                                  month: 'long',
+                                  day: 'numeric',
+                                })}
+                              </div>
+                              {holiday.holiday_name && (
+                                <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
+                              )}
                             </div>
-                            {holiday.holiday_name && (
-                              <div className="text-sm text-muted-foreground">{holiday.holiday_name}</div>
-                            )}
                           </div>
-                        </div>
-                      ))}
+                        ))}
+                      </div>
                     </div>
                   </div>
                 )}
