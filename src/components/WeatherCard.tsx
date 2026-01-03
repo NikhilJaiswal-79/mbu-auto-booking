@@ -28,29 +28,27 @@ export default function WeatherCard() {
 
       console.log('🌤️ Fetching weather data for MBU campus...');
       
-      // Get the current session to include auth token
-      const { data: { session } } = await supabase.auth.getSession();
+      // Use fetch API directly with proper authorization
+      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
       
-      const { data, error: functionError } = await supabase.functions.invoke('get-weather', {
-        headers: session?.access_token ? {
-          Authorization: `Bearer ${session.access_token}`
-        } : {}
+      const response = await fetch(`${supabaseUrl}/functions/v1/get-weather`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${supabaseAnonKey}`,
+          'Content-Type': 'application/json',
+        },
       });
 
-      if (functionError) {
-        const errorMsg = await functionError?.context?.text();
-        console.error('❌ Weather fetch error:', errorMsg || functionError?.message);
-        console.error('Error details:', functionError);
-        throw new Error('Failed to fetch weather data');
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error('❌ Weather fetch error:', response.status, errorText);
+        throw new Error(`Failed to fetch weather: ${response.status}`);
       }
 
-      if (data) {
-        console.log('✅ Weather data received:', data);
-        setWeather(data);
-      } else {
-        console.warn('⚠️ No weather data returned');
-        throw new Error('No weather data available');
-      }
+      const data = await response.json();
+      console.log('✅ Weather data received:', data);
+      setWeather(data);
     } catch (err) {
       console.error('❌ Error fetching weather:', err);
       setError('Unable to load weather');

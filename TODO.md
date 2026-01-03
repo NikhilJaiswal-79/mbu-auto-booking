@@ -256,6 +256,7 @@
 - **WEATHER API CONNECTED:** Redeployed edge function (v3) with enhanced logging and retry functionality - fully operational! ✅
 - **WEATHER RETRY ADDED:** Added manual retry button with loading spinner for connection failures! ✅
 - **WEATHER JWT FIX:** Fixed 401 Invalid JWT error by adding Authorization header with user access token to edge function requests! ✅
+- **WEATHER ANON KEY FIX:** Switched from supabase.functions.invoke() to fetch API with explicit anon key authorization - weather now working! ✅
 
 ## Documentation Created
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
@@ -277,6 +278,8 @@
 - `docs/weather-feature.md` - Complete weather card feature implementation guide
 - `docs/weather-api-connection.md` - Weather API connection verification and troubleshooting guide
 - `WEATHER_JWT_FIX.md` - Fix for 401 Invalid JWT error in weather API authentication
+- `WEATHER_ANON_KEY_FIX.md` - Final fix using fetch API with explicit anon key authorization
+- `WEATHER_FINAL_FIX_SUMMARY.md` - Complete journey and final solution for weather API fix
 - `MISSING_AUTH_HEADER_FIXED.md` - Fix for Missing Authorization Header error using supabase.functions.invoke()
 - `AUTH_HEADER_QUICK_FIX.md` - Quick reference for authorization header fix
 - `API_KEY_CONFIGURED_READY.md` - Testing guide now that GEMINI_API_KEY is configured

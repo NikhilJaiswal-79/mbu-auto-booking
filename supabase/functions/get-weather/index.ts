@@ -80,9 +80,12 @@ Deno.serve(async (req) => {
   }
 
   try {
+    console.log('🌤️ Weather function called - fetching MBU campus weather');
+    
     // Fetch weather data from OpenWeather API
     const weatherUrl = `https://api-integrations.appmedo.com/app-8jbyerrqc64h/api-baBwZ1oA8Qz9/data/2.5/weather?lat=${MBU_LATITUDE}&lon=${MBU_LONGITUDE}&units=metric`;
 
+    console.log('📡 Calling OpenWeather API...');
     const response = await fetch(weatherUrl, {
       method: 'GET',
       headers: {
@@ -91,10 +94,12 @@ Deno.serve(async (req) => {
     });
 
     if (!response.ok) {
+      console.error(`❌ Weather API error: ${response.status} ${response.statusText}`);
       throw new Error(`Weather API error: ${response.status} ${response.statusText}`);
     }
 
     const weatherData: WeatherResponse = await response.json();
+    console.log('✅ Weather data fetched successfully');
 
     // Extract relevant data
     const temperature = Math.round(weatherData.main.temp);
@@ -111,6 +116,8 @@ Deno.serve(async (req) => {
       lastUpdated: new Date().toISOString(),
     };
 
+    console.log('📤 Returning weather data:', result);
+
     return new Response(JSON.stringify(result), {
       headers: {
         ...corsHeaders,
@@ -118,7 +125,7 @@ Deno.serve(async (req) => {
       },
     });
   } catch (error) {
-    console.error('Error fetching weather:', error);
+    console.error('❌ Error fetching weather:', error);
 
     return new Response(
       JSON.stringify({
