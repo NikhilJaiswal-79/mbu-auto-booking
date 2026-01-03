@@ -10,6 +10,7 @@ import { Separator } from '@/components/ui/separator';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Car, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import VideoBackground from '@/components/ui/VideoBackground';
 
 export default function LoginPage() {
   const { user, signInWithGoogle, signInWithEmail, signUpWithEmail } = useAuth();
@@ -97,8 +98,15 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-primary/10 via-background to-accent/10 p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
+      {/* Video Background with dark overlay */}
+      <VideoBackground 
+        videoUrl="https://drive.google.com/uc?id=19-GDN2Os8nGYA8ko4sQsHYmHYeeawGst&export=download"
+        overlayOpacity={0.65}
+      />
+      
+      {/* Content - positioned above video */}
+      <Card className="w-full max-w-md relative z-10 bg-card/95 backdrop-blur-sm">
         <CardHeader className="space-y-4 text-center">
           <div className="mx-auto w-16 h-16 bg-primary rounded-full flex items-center justify-center">
             <Car className="w-8 h-8 text-primary-foreground" />
