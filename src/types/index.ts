@@ -33,6 +33,7 @@ export interface Address {
   id: string;
   user_id: string;
   address_type: AddressType;
+  custom_address_type: string | null;
   address_line: string;
   landmark: string | null;
   is_default: boolean;

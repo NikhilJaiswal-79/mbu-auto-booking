@@ -74,6 +74,7 @@ export default function AddressesPage() {
       await createAddress({
         user_id: user.id,
         address_type: data.address_type,
+        custom_address_type: data.address_type === 'other' ? (data.custom_address_type || null) : null,
         address_line: data.address_line,
         landmark: data.landmark || null,
         is_default: addresses.length === 0,
@@ -217,7 +218,11 @@ export default function AddressesPage() {
               <Card key={address.id}>
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-lg capitalize">{address.address_type}</CardTitle>
+                    <CardTitle className="text-lg capitalize">
+                      {address.address_type === 'other' && address.custom_address_type
+                        ? address.custom_address_type
+                        : address.address_type}
+                    </CardTitle>
                     <Button
                       variant="ghost"
                       size="icon"
