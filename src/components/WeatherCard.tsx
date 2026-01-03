@@ -27,7 +27,15 @@ export default function WeatherCard() {
       setError(null);
 
       console.log('🌤️ Fetching weather data for MBU campus...');
-      const { data, error: functionError } = await supabase.functions.invoke('get-weather');
+      
+      // Get the current session to include auth token
+      const { data: { session } } = await supabase.auth.getSession();
+      
+      const { data, error: functionError } = await supabase.functions.invoke('get-weather', {
+        headers: session?.access_token ? {
+          Authorization: `Bearer ${session.access_token}`
+        } : {}
+      });
 
       if (functionError) {
         const errorMsg = await functionError?.context?.text();

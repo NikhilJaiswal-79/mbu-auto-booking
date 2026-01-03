@@ -255,6 +255,7 @@
 - **WEATHER CONDITIONS MAPPED:** Simple condition labels (Sunny, Rainy, Foggy, Cloudy) with emoji icons for better UX! ✅
 - **WEATHER API CONNECTED:** Redeployed edge function (v3) with enhanced logging and retry functionality - fully operational! ✅
 - **WEATHER RETRY ADDED:** Added manual retry button with loading spinner for connection failures! ✅
+- **WEATHER JWT FIX:** Fixed 401 Invalid JWT error by adding Authorization header with user access token to edge function requests! ✅
 
 ## Documentation Created
 - `docs/google-auth.md` - Detailed explanation of Google OAuth implementation
@@ -275,6 +276,7 @@
 - `INVALID_JWT_QUICK_FIX.md` - Quick fix guide for Invalid JWT error
 - `docs/weather-feature.md` - Complete weather card feature implementation guide
 - `docs/weather-api-connection.md` - Weather API connection verification and troubleshooting guide
+- `WEATHER_JWT_FIX.md` - Fix for 401 Invalid JWT error in weather API authentication
 - `MISSING_AUTH_HEADER_FIXED.md` - Fix for Missing Authorization Header error using supabase.functions.invoke()
 - `AUTH_HEADER_QUICK_FIX.md` - Quick reference for authorization header fix
 - `API_KEY_CONFIGURED_READY.md` - Testing guide now that GEMINI_API_KEY is configured
