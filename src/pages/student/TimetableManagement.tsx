@@ -594,13 +594,13 @@ export default function TimetableManagement() {
   };
 
   // Toggle holiday status for a date
-  const handleToggleHolidayStatus = (date: string, currentStatus: boolean) => {
+  const handleToggleHolidayStatus = (date: string, isCurrentlyHoliday: boolean) => {
     const updated = [...editedHolidays];
-    const index = updated.findIndex(h => new Date(h.holiday_date).toISOString().split('T')[0] === date);
     
-    if (index >= 0) {
-      if (currentStatus) {
-        // Remove from holidays (mark as working day)
+    if (isCurrentlyHoliday) {
+      // Remove from holidays (mark as working day)
+      const index = updated.findIndex(h => new Date(h.holiday_date).toISOString().split('T')[0] === date);
+      if (index >= 0) {
         updated.splice(index, 1);
       }
     } else {
@@ -1144,13 +1144,17 @@ export default function TimetableManagement() {
                       <div className="p-4 bg-accent/50 rounded-lg border border-accent">
                         <p className="text-sm font-medium mb-2">📝 Edit Mode</p>
                         <p className="text-xs text-muted-foreground">
-                          Click on any date in the holiday list below to toggle between holiday and working day.
+                          Click on any date in the calendar above or in the holiday list below to toggle between holiday and working day. Weekends cannot be changed.
                         </p>
                       </div>
                     )}
                     
                     <div>
-                      <HolidayCalendar holidays={editingHolidays ? editedHolidays : holidays} />
+                      <HolidayCalendar 
+                        holidays={editingHolidays ? editedHolidays : holidays} 
+                        editMode={editingHolidays}
+                        onDateClick={handleToggleHolidayStatus}
+                      />
                     </div>
 
                     <div className="border-t pt-6">

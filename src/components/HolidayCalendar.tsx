@@ -8,9 +8,11 @@ interface HolidayCalendarProps {
     holiday_date: string;
     holiday_name?: string;
   }>;
+  onDateClick?: (date: string, isHoliday: boolean) => void;
+  editMode?: boolean;
 }
 
-export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
+export default function HolidayCalendar({ holidays, onDateClick, editMode = false }: HolidayCalendarProps) {
   const [currentDate, setCurrentDate] = useState(new Date());
 
   // Get holidays as a Set for quick lookup
@@ -124,6 +126,8 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
           const holiday = isHoliday(day);
           const weekend = isWeekend(day);
           const today = isToday(day);
+          const date = new Date(currentDate.getFullYear(), currentDate.getMonth(), day);
+          const dateStr = date.toISOString().split('T')[0];
 
           return (
             <div
@@ -133,9 +137,15 @@ export default function HolidayCalendar({ holidays }: HolidayCalendarProps) {
                 ${today ? 'ring-2 ring-primary font-semibold' : ''}
                 ${holiday || weekend ? 'bg-green-500 text-white font-semibold' : ''}
                 ${!holiday && !weekend ? 'hover:bg-accent' : ''}
-                transition-colors cursor-pointer
+                ${editMode ? 'cursor-pointer' : ''}
+                transition-colors
               `}
-              title={holiday ? getHolidayName(new Date(currentDate.getFullYear(), currentDate.getMonth(), day)) : weekend ? 'Weekend' : ''}
+              title={holiday ? getHolidayName(date) : weekend ? 'Weekend' : ''}
+              onClick={() => {
+                if (editMode && onDateClick && !weekend) {
+                  onDateClick(dateStr, holiday);
+                }
+              }}
             >
               {day}
             </div>

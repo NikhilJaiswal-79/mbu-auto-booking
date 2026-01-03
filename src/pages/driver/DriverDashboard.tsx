@@ -186,17 +186,6 @@ export default function DriverDashboard() {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Total Rides</CardTitle>
-              <History className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{myBookings.filter(b => b.status === 'completed').length}</div>
-              <p className="text-xs text-muted-foreground">Completed rides</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Vehicle</CardTitle>
               <CreditCard className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
@@ -308,8 +297,8 @@ export default function DriverDashboard() {
                       </Badge>
                     </div>
 
-                    {/* Student Info & Contact (Show from confirmed until completed) */}
-                    {booking.student && (booking.status === 'confirmed' || booking.status === 'in_progress' || booking.status === 'completed') ? (
+                    {/* Student Info & Contact (Show from confirmed until in_progress, hide when completed) */}
+                    {booking.student && (booking.status === 'confirmed' || booking.status === 'in_progress') ? (
                       <div className="p-4 bg-primary/5 border-t border-b">
                         <div className="flex items-center justify-between">
                           <div className="space-y-2">
@@ -343,6 +332,13 @@ export default function DriverDashboard() {
                             <MessageCircle className="h-4 w-4" />
                             Chat with Student
                           </Button>
+                        </div>
+                      </div>
+                    ) : booking.student && booking.status === 'completed' ? (
+                      <div className="p-4 bg-muted/30 border-t border-b">
+                        <div className="flex items-center gap-2 text-sm">
+                          <User className="h-4 w-4" />
+                          <span>Student: {booking.student.full_name}</span>
                         </div>
                       </div>
                     ) : (
