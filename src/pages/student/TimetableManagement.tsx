@@ -430,7 +430,10 @@ export default function TimetableManagement() {
     
     // Group classes by day and find first/last times
     timetable.timetable_data.forEach((classItem: any) => {
-      const day = classItem.day;
+      // Normalize day name to lowercase for consistent comparison
+      const day = classItem.day?.toLowerCase() || '';
+      if (!day) return;
+      
       if (!dayMap.has(day)) {
         dayMap.set(day, {
           day,

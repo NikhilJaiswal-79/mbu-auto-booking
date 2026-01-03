@@ -162,6 +162,8 @@
   - [x] Format times from 24h to 12h format (AM/PM)
   - [x] Fix 409 conflict error when re-uploading timetable
   - [x] Add onConflict parameter to upsert operation
+  - [x] Fix timetable display not showing extracted classes
+  - [x] Normalize day names to lowercase for case-insensitive comparison
   - [ ] User should test timetable extraction and display with actual data
   - [x] Build frontend timetable management
   - [x] Implement settings & configuration
@@ -232,6 +234,7 @@
 - **DUPLICATE DATES FIXED:** Added deduplication logic to prevent duplicate holiday dates from being inserted! ✅
 - **TIMETABLE EXTRACTION FIXED:** Changed edge function response from {timetable} to {classes} to match frontend expectations! ✅
 - **HOLIDAY CALENDAR ADDED:** Created visual calendar component to display holidays in calendar format with color coding! ✅
+- **TIMETABLE DISPLAY FIXED:** Normalized day names to lowercase for case-insensitive comparison - extracted classes now show! ✅
 - **TIMETABLE TIME EXTRACTION FIXED:** Added processing logic to calculate first/last class times from timetable_data array! ✅
 - **TIME FORMAT CONVERSION:** Times now display in 12h format (AM/PM) instead of 24h format! ✅
 - **409 CONFLICT ERROR FIXED:** Added onConflict parameter to upsert operation to handle timetable re-uploads! ✅
