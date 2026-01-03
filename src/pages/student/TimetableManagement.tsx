@@ -145,14 +145,20 @@ export default function TimetableManagement() {
 
         console.log('Extracted classes:', data.classes);
 
-        // Save to database
+        // Save to database - use upsert with onConflict to handle updates
         const { error: dbError } = await supabase
           .from('timetables')
-          .upsert({
-            student_id: user.id,
-            timetable_data: data.classes,
-            updated_at: new Date().toISOString(),
-          });
+          .upsert(
+            {
+              student_id: user.id,
+              timetable_data: data.classes,
+              updated_at: new Date().toISOString(),
+            },
+            {
+              onConflict: 'student_id',
+              ignoreDuplicates: false
+            }
+          );
 
         if (dbError) {
           console.error('Database error:', dbError);
