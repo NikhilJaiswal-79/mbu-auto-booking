@@ -85,24 +85,47 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signInWithGoogle = async () => {
-    const { data, error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: window.location.origin,
-        queryParams: {
-          access_type: 'offline',
-          prompt: 'select_account',
+    try {
+      console.log('🔐 Initiating Google sign-in...');
+      console.log('🌐 Current origin:', window.location.origin);
+      
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+          queryParams: {
+            access_type: 'offline',
+            prompt: 'select_account',
+          },
         },
-      },
-    });
+      });
 
-    if (error) {
-      console.error('Google sign-in error:', error);
-      throw error;
-    }
+      if (error) {
+        console.error('❌ Google sign-in error:', error);
+        console.error('Error details:', {
+          message: error.message,
+          status: error.status,
+          name: error.name,
+        });
+        
+        // Provide user-friendly error messages
+        if (error.message.includes('provider is not enabled')) {
+          throw new Error('Google authentication is not properly configured. Please contact the administrator.');
+        }
+        
+        throw error;
+      }
 
-    if (data?.url) {
-      window.location.href = data.url;
+      if (data?.url) {
+        console.log('✅ Redirecting to Google OAuth...');
+        window.location.href = data.url;
+      } else {
+        console.error('❌ No redirect URL received from Supabase');
+        throw new Error('Authentication failed: No redirect URL received');
+      }
+    } catch (err) {
+      console.error('❌ Sign-in failed:', err);
+      throw err;
     }
   };
 
